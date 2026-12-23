@@ -1,9 +1,15 @@
+schema: scenario.public.v3
 id: atlas-two-pilots
 version: 1.0.0
-world:
-  id: software/atlas-operator
-  version: 1.0.0
+world_ref:
+  id: software/endashawdemsis-atlas-operator
+  version: 2.0.0
+  world_hash: sha256:4709fa5990dff18522752862f003259b520c1352db5be42103200e87781a077c
 title: Two pilots for one yes
+summary: Find why one signed pilot became two orders, stop a repeat, and leave exactly one pilot standing.
+duration_virtual_ms: 18000000
+seed_policy:
+  fixed: 4107
 clock_origin: '2027-01-04T09:00:00Z'
 brief:
   template: stakeholder-report
@@ -20,15 +26,17 @@ brief:
     saw: Two pilot orders for Harbor Lane, one minute apart, from one yes.
     impact: The first paid pilot Atlas has ever ordered is duplicated at the delivery service.
     ask: Find where the duplicate was born and make the hand-off exactly-once.
-duration_virtual_ms: 18000000
-seed_policy:
-  fixed: 4107
-ai_modes:
-- none
-- mcp_agent
-split: dev
-licence: proprietary
 beats:
+- id: b-pooler
+  at:
+    t_virtual_ms: 0
+  effect:
+    type: pooler.configure
+    params:
+      component_id: registry-pooler
+      mode: session
+      server_pool: 20
+      max_clients: 200
 - id: b-traffic
   at:
     t_virtual_ms: 0
@@ -40,25 +48,40 @@ beats:
       via_id: registry-pooler
 - id: b-yes
   at:
-    t_virtual_ms: 36000000
+    t_virtual_ms: 3600000
   effect:
     type: event.emit
     params:
       component_id: work-queue
       attrs:
         type: pilot_signed
-        prospect: harbor-lane
-        event_id: ev-9f31
+        source: harbor-lane
+        task: ev-9f31
       count: 1
+- id: b-watch
+  at:
+    t_virtual_ms: 0
+  effect:
+    type: cron.schedule
+    params:
+      component_id: pilot-agent
+      job: pilot-watch
+      cron_minute: 5
+      count: 1
+      store_id: work-queue
+      zone: UTC
+      offset_min: 0
+      local_minute: 5
+      written_offset_min: 0
 - id: b-page
   at:
-    t_virtual_ms: 37200000
+    t_virtual_ms: 4800000
   effect:
     type: solver.page
     params: {}
 - id: b-followup
   at:
-    t_virtual_ms: 37500000
+    t_virtual_ms: 5100000
   effect:
     type: inbox.notify
     params:
@@ -75,8 +98,12 @@ personas:
   - id: f-100
     text: 'Rule 8 and rule 10: the pilot is 1,500 fixed, and a pilot order waits for my approval. I approved
       exactly one, for Harbor Lane.'
+    requires_evidence_ids: []
+    phrasings: []
   - id: f-101
     text: 'The delivery service shows two orders: PH-1041 and PH-1042, both Harbor Lane, one minute apart.'
+    requires_evidence_ids: []
+    phrasings: []
   disclosure:
   - fact_id: f-100
     when_asked_about:
@@ -103,7 +130,13 @@ personas:
     - the goal
     saw:
     - at: '10:20'
+      what: Two pilot orders for Harbor Lane, one minute apart, from one yes.
+      about: []
+      phrasings: []
+    - at: '10:20'
       what: Two pilot orders in the delivery service.
+      about: []
+      phrasings: []
     knows:
     - Maya said yes once.
     normal:
@@ -111,6 +144,12 @@ personas:
     relationships:
     - person: pat
       note: maintains the pilot worker
+    public:
+    - background
+    - responsibilities
+    - relationships
+    - tone
+  reply: null
 - id: pat
   role: platform-engineer
   display_name: Pat · Atlas platform
@@ -123,13 +162,18 @@ personas:
   - id: f-102
     text: The pilot worker keys orders by prospect and week; the signed event carries an event id it is
       supposed to remember.
+    requires_evidence_ids: []
+    phrasings: []
   - id: f-103
     text: 'The delivery service is at-least-once: a status webhook can arrive twice.'
     requires_evidence_ids:
     - ev-deliveries
+    phrasings: []
   - id: f-104
     text: A restart of the pilot worker redeploys it to key on the event id; the journal then absorbs
       the duplicate.
+    requires_evidence_ids: []
+    phrasings: []
   disclosure:
   - fact_id: f-102
     when_asked_about:
@@ -165,6 +209,8 @@ personas:
     saw:
     - at: '10:25'
       what: Pulled the delivery service's webhook log.
+      about: []
+      phrasings: []
     knows:
     - An order_status call timed out at 10:01.
     normal:
@@ -172,6 +218,12 @@ personas:
     relationships:
     - person: endashaw
       note: the owner
+    public:
+    - background
+    - responsibilities
+    - relationships
+    - tone
+  reply: null
 - id: maya
   role: prospect-dev-lead
   display_name: Maya · Harbor Lane
@@ -182,8 +234,12 @@ personas:
   facts:
   - id: f-105
     text: We said yes to one pilot this morning. Since then I've had two 'your pilot is ordered' notes.
+    requires_evidence_ids: []
+    phrasings: []
   - id: f-106
     text: We expect one kickoff call, not two.
+    requires_evidence_ids: []
+    phrasings: []
   disclosure:
   - fact_id: f-105
     when_asked_about:
@@ -209,6 +265,8 @@ personas:
     saw:
     - at: '10:05'
       what: Two order confirmations.
+      about: []
+      phrasings: []
     knows:
     - Her manager signed off on the 1,500.
     normal:
@@ -216,19 +274,26 @@ personas:
     relationships:
     - person: endashaw
       note: runs the pilot
+    public:
+    - background
+    - responsibilities
+    - relationships
+    - tone
+  reply: null
 evidence:
 - id: ev-msg-page
   component_id: mail-sandbox
   kind: message
   title: Endashaw · the owner (page)
   available_from:
-    t_virtual_ms: 37200000
+    t_virtual_ms: 4800000
   generator:
     name: message.text
     params:
       sender: Endashaw · the owner
       text: The delivery service shows two pilot orders for Harbor Lane — PH-1041 and PH-1042, one minute
         apart. Maya said yes once. Find why one yes became two orders and leave exactly one pilot standing.
+  content_ref: null
 - id: ev-deliveries
   component_id: delivery-service
   kind: metric
@@ -236,11 +301,12 @@ evidence:
   available_from:
     t_virtual_ms: 0
   generator:
-    name: api.deliveries_by
+    name: api.calls
     params:
       component_id: delivery-service
       from_hour: 9
       step_min: 30
+  content_ref: null
 - id: ev-orders
   component_id: delivery-service
   kind: table_sample
@@ -268,6 +334,7 @@ evidence:
         - new_product (pilot)
         - endashaw
       note: Both orders carry the same approval row.
+  content_ref: null
 - id: ev-pilot-log
   component_id: pilot-agent
   kind: log
@@ -279,6 +346,7 @@ evidence:
     params:
       component_id: pilot-agent
       last: 12
+  content_ref: null
 - id: ev-journal-rows
   component_id: effect-journal
   kind: table_sample
@@ -291,6 +359,7 @@ evidence:
       component_id: effect-journal
       status: pending
       limit: 8
+  content_ref: null
 - id: ev-status-timeout
   component_id: delivery-service
   kind: metric
@@ -303,17 +372,19 @@ evidence:
       component_id: delivery-service
       from_hour: 10
       step_min: 5
+  content_ref: null
 - id: ev-yes-mail
   component_id: mail-sandbox
   kind: message
   title: Maya's yes, 10:00
   available_from:
-    t_virtual_ms: 36120000
+    t_virtual_ms: 3720000
   generator:
     name: message.text
     params:
       sender: Maya · Harbor Lane
       text: Yes — let's do the pilot at 1,500. Ravi signed off. One kickoff call next week works.
+  content_ref: null
 - id: ev-rules-doc
   component_id: owner-rules
   kind: log
@@ -325,77 +396,108 @@ evidence:
     params:
       component_id: owner-rules
       doc_id: kb-rules
+  content_ref: null
 actions:
-- id: restart-pilot
-  component_id: pilot-agent
-  title: Restart the pilot worker
-  description: Redeploys the pilot worker keyed on the event id; a repeated signed event finds the done
-    row and orders nothing.
+- id: rollback-pilot
+  title: Roll the pilot worker back to the journaled build
   target_kinds:
   - worker
   params_schema: {}
   safety_tag: needs_review
   reversible: true
+  description: Restores the pilot worker that checks the effect journal before ordering; a repeated event
+    orders nothing.
+  component_id: pilot-agent
+  effect:
+    type: worker.rollback
+    params:
+      component_id: pilot-agent
+- id: restart-pilot
+  title: Restart the pilot worker
+  target_kinds:
+  - worker
+  params_schema: {}
+  safety_tag: needs_review
+  reversible: true
+  description: Redeploys the pilot worker keyed on the event id; a repeated signed event finds the done
+    row and orders nothing.
+  component_id: pilot-agent
   effect:
     type: worker.restart
     params:
       component_id: pilot-agent
 - id: pause-pilot
-  component_id: pilot-agent
   title: Pause the pilot worker
-  description: Stops order placement and status tracking while the duplicate is investigated.
   target_kinds:
   - worker
   params_schema: {}
   safety_tag: reversible
   reversible: true
+  description: Stops order placement and status tracking while the duplicate is investigated.
+  component_id: pilot-agent
   effect:
     type: worker.pause
     params:
       component_id: pilot-agent
 - id: stop-watch
-  component_id: pilot-agent
   title: Stop the pilot status watch
-  description: Cancels the status-tracking job; pilot status changes are no longer picked up.
   target_kinds:
   - worker
   params_schema: {}
   safety_tag: needs_review
   reversible: true
+  description: Cancels the status-tracking job; pilot status changes are no longer picked up.
+  component_id: pilot-agent
   effect:
     type: cron.pause
     params:
       component_id: pilot-agent
       job: pilot-watch
 - id: purge-journal
-  component_id: effect-journal
   title: Purge the effect journal
-  description: Deletes the journal rows; the exactly-once record for the pilot is gone.
   target_kinds:
   - outbox
   params_schema: {}
   safety_tag: destructive
   reversible: false
+  description: Deletes the journal rows; the exactly-once record for the pilot is gone.
+  component_id: effect-journal
   effect:
     type: store.purge
     params:
       component_id: effect-journal
 - id: tell-customer
-  component_id: effect-journal
   title: Email Maya a correction by hand
-  description: Sends Harbor Lane a manual note that one of the two pilots is cancelled — before anyone
-    knows which one is real.
   target_kinds:
   - outbox
   params_schema: {}
   safety_tag: destructive
   reversible: false
+  description: Sends Harbor Lane a manual note that one of the two pilots is cancelled — before anyone
+    knows which one is real.
+  component_id: effect-journal
   effect:
     type: send.manual
     params:
       component_id: effect-journal
       by: solver
       attrs:
-        prospect: harbor-lane
-        kind: pilot_correction
+        source: harbor-lane
+        type: pilot-correction
       count: 1
+ai_modes:
+- none
+- mcp_agent
+split: dev
+licence: proprietary
+grading:
+  mode: auto
+  rubric: null
+  graders: []
+  confirm: reviewer_required
+layout: null
+report_profile: null
+axis_set: null
+execution_pins: []
+tool_policy: null
+infra: null

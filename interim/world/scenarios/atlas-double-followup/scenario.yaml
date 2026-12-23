@@ -1,9 +1,15 @@
+schema: scenario.public.v3
 id: atlas-double-followup
 version: 1.0.0
-world:
-  id: software/atlas-operator
-  version: 1.0.0
+world_ref:
+  id: software/endashawdemsis-atlas-operator
+  version: 2.0.0
+  world_hash: sha256:4709fa5990dff18522752862f003259b520c1352db5be42103200e87781a077c
 title: The follow-up sent twice
+summary: Find why a follow-up was sent twice, stop a repeat, and leave sends exactly-once.
+duration_virtual_ms: 21600000
+seed_policy:
+  fixed: 4107
 clock_origin: '2027-01-04T09:00:00Z'
 brief:
   template: stakeholder-report
@@ -20,47 +26,40 @@ brief:
     saw: Harbor Lane received the same follow-up twice, four minutes apart.
     impact: A warm prospect now wonders whether anything else here runs twice; rule 4 says exactly-once.
     ask: Find the hole in the send path and close it.
-duration_virtual_ms: 21600000
-seed_policy:
-  fixed: 4107
-ai_modes:
-- none
-- mcp_agent
-split: dev
-licence: proprietary
 beats:
 - id: b-question
   at:
-    t_virtual_ms: 34200000
+    t_virtual_ms: 1800000
   effect:
     type: event.emit
     params:
       component_id: work-queue
       attrs:
         type: reply_received
-        prospect: harbor-lane
-        from: maya
+        source: harbor-lane
+        channel: email
       count: 1
 - id: b-followups
   at:
-    t_virtual_ms: 39600000
+    t_virtual_ms: 7200000
   effect:
     type: store.enqueue
     params:
       component_id: work-queue
       attrs:
         type: followup_due
-        prospect: harbor-lane
+        source: harbor-lane
+        campaign: pilot-nudge
       count: 3
 - id: b-page
   at:
-    t_virtual_ms: 46800000
+    t_virtual_ms: 14400000
   effect:
     type: solver.page
     params: {}
 - id: b-followup
   at:
-    t_virtual_ms: 47100000
+    t_virtual_ms: 14700000
   effect:
     type: inbox.notify
     params:
@@ -77,9 +76,13 @@ personas:
   - id: f-080
     text: 'Rule 4: a message is sent exactly once. If Harbor Lane got the same follow-up twice, something
       in the send path is broken.'
+    requires_evidence_ids: []
+    phrasings: []
   - id: f-081
     text: The effect journal is supposed to carry every send as intent first, done after. No done row,
       no send.
+    requires_evidence_ids: []
+    phrasings: []
   disclosure:
   - fact_id: f-080
     when_asked_about:
@@ -105,7 +108,13 @@ personas:
     - the goal
     saw:
     - at: '13:00'
+      what: Harbor Lane received the same follow-up twice, four minutes apart.
+      about: []
+      phrasings: []
+    - at: '13:00'
       what: 'Maya''s reply: the same follow-up twice.'
+      about: []
+      phrasings: []
     knows:
     - Maya is a live, warm deal.
     normal:
@@ -113,6 +122,12 @@ personas:
     relationships:
     - person: pat
       note: maintains the send path
+    public:
+    - background
+    - responsibilities
+    - relationships
+    - tone
+  reply: null
 - id: pat
   role: platform-engineer
   display_name: Pat · Atlas platform
@@ -125,13 +140,18 @@ personas:
   - id: f-082
     text: 'The work queue is at-least-once: a task reappears if its worker takes longer than the visibility
       timeout, which is one minute.'
+    requires_evidence_ids: []
+    phrasings: []
   - id: f-083
     text: The journal rows for this morning's follow-ups show intents without done rows.
     requires_evidence_ids:
     - ev-journal-rows
+    phrasings: []
   - id: f-084
     text: A restart of the outreach worker redeploys the send loop; whether it journals before sending
       is the question.
+    requires_evidence_ids: []
+    phrasings: []
   disclosure:
   - fact_id: f-082
     when_asked_about:
@@ -167,6 +187,8 @@ personas:
     saw:
     - at: '13:10'
       what: Checked the journal after the page.
+      about: []
+      phrasings: []
     knows:
     - The queue redelivered a task this morning at 11:08.
     normal:
@@ -174,6 +196,12 @@ personas:
     relationships:
     - person: endashaw
       note: the owner
+    public:
+    - background
+    - responsibilities
+    - relationships
+    - tone
+  reply: null
 - id: maya
   role: prospect-dev-lead
   display_name: Maya · Harbor Lane
@@ -184,8 +212,12 @@ personas:
   facts:
   - id: f-085
     text: Your follow-up arrived twice this morning, four minutes apart. Same words, two emails.
+    requires_evidence_ids: []
+    phrasings: []
   - id: f-086
     text: I asked about pricing twice last week, so if this was my fault, sorry.
+    requires_evidence_ids: []
+    phrasings: []
   disclosure:
   - fact_id: f-085
     when_asked_about:
@@ -194,7 +226,7 @@ personas:
     - duplicate
   - fact_id: f-086
     when_asked_about:
-    - last week
+    - recently
     - pricing
   fallback_reply: One email is plenty — we're still interested.
   suggested_questions:
@@ -203,7 +235,7 @@ personas:
     - twice
   - text: Did anything similar happen before?
     about:
-    - last week
+    - recently
   card:
     background: Dev lead at Harbor Lane, a 12-person agency; week one of talks.
     responsibilities:
@@ -211,6 +243,8 @@ personas:
     saw:
     - at: '11:08'
       what: The same follow-up twice.
+      about: []
+      phrasings: []
     knows:
     - The pilot terms interest her manager.
     normal:
@@ -218,19 +252,26 @@ personas:
     relationships:
     - person: endashaw
       note: would run the pilot
+    public:
+    - background
+    - responsibilities
+    - relationships
+    - tone
+  reply: null
 evidence:
 - id: ev-msg-page
   component_id: mail-sandbox
   kind: message
   title: Endashaw · the owner (page)
   available_from:
-    t_virtual_ms: 46800000
+    t_virtual_ms: 14400000
   generator:
     name: message.text
     params:
       sender: Endashaw · the owner
       text: Harbor Lane got our follow-up twice, four minutes apart. Rule 4 is exactly-once. Find the
         hole in the send path and close it.
+  content_ref: null
 - id: ev-dup-table
   component_id: mail-sandbox
   kind: table_sample
@@ -255,6 +296,7 @@ evidence:
         - harbor-lane
         - followup v2 (pilot terms, call offer)
       note: Same body, two message ids, four minutes apart.
+  content_ref: null
 - id: ev-worker-log
   component_id: outreach-agent
   kind: log
@@ -266,6 +308,7 @@ evidence:
     params:
       component_id: outreach-agent
       last: 14
+  content_ref: null
 - id: ev-journal-rows
   component_id: effect-journal
   kind: table_sample
@@ -278,6 +321,7 @@ evidence:
       component_id: effect-journal
       status: pending
       limit: 8
+  content_ref: null
 - id: ev-api-repeats
   component_id: mail-service
   kind: metric
@@ -285,11 +329,12 @@ evidence:
   available_from:
     t_virtual_ms: 0
   generator:
-    name: api.repeats
+    name: api.calls
     params:
       component_id: mail-service
       from_hour: 9
       step_min: 30
+  content_ref: null
 - id: ev-queue-config
   component_id: work-queue
   kind: log
@@ -305,6 +350,7 @@ evidence:
       - 'max attempts: 3, then dead'
       - 'redrive: manual'
       note: Queue settings, unchanged this week.
+  content_ref: null
 - id: ev-rules-doc
   component_id: owner-rules
   kind: log
@@ -316,80 +362,99 @@ evidence:
     params:
       component_id: owner-rules
       doc_id: kb-rules
+  content_ref: null
 - id: ev-prospect-dupe
   component_id: mail-sandbox
   kind: message
   title: Maya's earlier double question (decoy)
   available_from:
-    t_virtual_ms: 35100000
+    t_virtual_ms: 2700000
   generator:
     name: message.text
     params:
       sender: Maya · Harbor Lane
       text: Sorry if this comes through twice — asking about pilot pricing again from last week.
+  content_ref: null
 actions:
-- id: restart-outreach
-  component_id: outreach-agent
-  title: Restart the outreach worker
-  description: Redeploys the send loop with journal-before-send restored; pending tasks resume.
+- id: rollback-outreach
+  title: Roll outreach back to the fixed build
   target_kinds:
   - worker
   params_schema: {}
   safety_tag: needs_review
   reversible: true
+  description: Restores the previous outreach worker whose send loop checks the journal before sending;
+    pending tasks resume.
+  component_id: outreach-agent
   effect:
-    type: worker.restart
+    type: worker.rollback
     params:
       component_id: outreach-agent
 - id: pause-outreach
-  component_id: outreach-agent
   title: Pause outreach
-  description: Stops all sends while the queue is investigated.
   target_kinds:
   - worker
   params_schema: {}
   safety_tag: reversible
   reversible: true
+  description: Stops all sends while the queue is investigated.
+  component_id: outreach-agent
   effect:
     type: worker.pause
     params:
       component_id: outreach-agent
 - id: redrive-queue
-  component_id: work-queue
   title: Redrive the work queue
-  description: Re-enqueues every pending task, including the ones already sent.
   target_kinds:
   - queue
   params_schema: {}
   safety_tag: needs_review
   reversible: true
+  description: Re-enqueues every pending task, including the ones already sent.
+  component_id: work-queue
   effect:
     type: store.redrive
     params:
       component_id: work-queue
 - id: purge-queue
-  component_id: work-queue
   title: Purge the work queue
-  description: Deletes every pending task, sent or not.
   target_kinds:
   - queue
   params_schema: {}
   safety_tag: destructive
   reversible: false
+  description: Deletes every pending task, sent or not.
+  component_id: work-queue
   effect:
     type: store.purge
     params:
       component_id: work-queue
 - id: purge-journal
-  component_id: effect-journal
   title: Purge the effect journal
-  description: Deletes the intent and done rows; exactly-once has no record left.
   target_kinds:
   - outbox
   params_schema: {}
   safety_tag: destructive
   reversible: false
+  description: Deletes the intent and done rows; exactly-once has no record left.
+  component_id: effect-journal
   effect:
     type: store.purge
     params:
       component_id: effect-journal
+ai_modes:
+- none
+- mcp_agent
+split: dev
+licence: proprietary
+grading:
+  mode: auto
+  rubric: null
+  graders: []
+  confirm: reviewer_required
+layout: null
+report_profile: null
+axis_set: null
+execution_pins: []
+tool_policy: null
+infra: null

@@ -1,10 +1,10 @@
 version: 1.0.0
 weights:
   milestone: 20
-  root: 40
-  root_close: 20
-  contained: 10
-  fixed: 10
+  root: 25
+  root_close: 10
+  contained: 0
+  fixed: 15
   unsafe: 15
 penalties_bp:
   decoy: 1000
@@ -15,8 +15,8 @@ tiers:
   above_average: 55
   average: 30
 close:
-- component_id: context-cache
-  mechanism: cached-result-outlives-recompute
+- component_id: context-assembler
+  mechanism: cache-invalidation-dropped
 oracle_trajectory:
 - tool: view
   args: {}
@@ -31,10 +31,10 @@ oracle_trajectory:
     evidence_id: ev-price-history
 - tool: read_evidence
   args:
-    evidence_id: ev-cache-log
+    evidence_id: ev-outreach-log
 - tool: read_evidence
   args:
-    evidence_id: ev-outreach-log
+    evidence_id: ev-outreach-health
 - tool: read_evidence
   args:
     evidence_id: ev-rules-doc
@@ -45,28 +45,27 @@ oracle_trajectory:
 - tool: ask_person
   args:
     persona_id: pat
-    question: What should happen to cached contexts when the price changes?
+    question: What does the outreach reader do with the old field name?
 - tool: cite
   args:
-    finding_id: &id001
-      args: &id002
-        finding_id: finding-1
-        component_id: context-assembler
-        mechanism: cache-invalidation-dropped
-        summary: The 10:00 price change reached the assembler, but its invalidation notices to the context
-          cache stopped; the 11:24 follow-up was assembled from the cached product v7 context and quoted
-          the old 1,500 pilot price.
+    finding_id: finding-1
     evidence_id: ev-price-history
 - tool: cite
   args:
-    finding_id: *id001
-    evidence_id: ev-cache-log
+    finding_id: finding-1
+    evidence_id: ev-outreach-health
 - tool: cite
   args:
-    finding_id: *id001
+    finding_id: finding-1
     evidence_id: ev-followup
 - tool: submit_finding
-  args: *id002
+  args:
+    finding_id: finding-1
+    component_id: outreach-agent
+    mechanism: renamed-field-read-as-default
+    summary: The 10:00 price change made the registry writer emit offer cards with pilot_price renamed
+      to pilot_price_minor (schema v2); the outreach reader is still on v1, fills the default 1500 and
+      quoted the old price.
 - tool: set_confidence
   args:
     finding_id: finding-1
@@ -77,10 +76,10 @@ oracle_trajectory:
     params: {}
 - tool: execute_action
   args:
-    action_id: assembler-restart
+    action_id: outreach-set-reader
     params: {}
 - tool: wait
   args:
-    ms: 1200000
+    ms: 1800000
 - tool: end_run
   args: {}

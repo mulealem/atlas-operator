@@ -1,9 +1,15 @@
+schema: scenario.public.v3
 id: atlas-two-contacts
 version: 1.0.0
-world:
-  id: software/atlas-operator
-  version: 1.0.0
+world_ref:
+  id: software/endashawdemsis-atlas-operator
+  version: 2.0.0
+  world_hash: sha256:4709fa5990dff18522752862f003259b520c1352db5be42103200e87781a077c
 title: Two agents, one company
+summary: Find which two steps collided on Ridgeline, stop the collision, and leave one thread per prospect.
+duration_virtual_ms: 18000000
+seed_policy:
+  fixed: 4107
 clock_origin: '2027-01-04T09:00:00Z'
 brief:
   template: stakeholder-report
@@ -20,15 +26,17 @@ brief:
     saw: Ridgeline's CTO received two emails from us this morning with different signatures.
     impact: A live deal sees an operator that does not agree with itself.
     ask: Find the collision and make one prospect one thread.
-duration_virtual_ms: 18000000
-seed_policy:
-  fixed: 4107
-ai_modes:
-- none
-- mcp_agent
-split: dev
-licence: proprietary
 beats:
+- id: b-pooler
+  at:
+    t_virtual_ms: 0
+  effect:
+    type: pooler.configure
+    params:
+      component_id: registry-pooler
+      mode: session
+      server_pool: 20
+      max_clients: 200
 - id: b-traffic
   at:
     t_virtual_ms: 0
@@ -40,7 +48,7 @@ beats:
       via_id: registry-pooler
 - id: b-jobs
   at:
-    t_virtual_ms: 33300000
+    t_virtual_ms: 900000
   effect:
     type: cron.schedule
     params:
@@ -55,7 +63,7 @@ beats:
       written_offset_min: 0
 - id: b-followups
   at:
-    t_virtual_ms: 33300000
+    t_virtual_ms: 900000
   effect:
     type: cron.schedule
     params:
@@ -70,13 +78,13 @@ beats:
       written_offset_min: 0
 - id: b-page
   at:
-    t_virtual_ms: 37800000
+    t_virtual_ms: 5400000
   effect:
     type: solver.page
     params: {}
 - id: b-followup
   at:
-    t_virtual_ms: 38100000
+    t_virtual_ms: 5700000
   effect:
     type: inbox.notify
     params:
@@ -92,9 +100,13 @@ personas:
   facts:
   - id: f-090
     text: Ridgeline is a live deal. Two emails in one morning, different signatures, is how you lose one.
+    requires_evidence_ids: []
+    phrasings: []
   - id: f-091
     text: Research rewrites the pipeline's contact field; outreach writes who it last contacted. Both
       were on the same prospect today.
+    requires_evidence_ids: []
+    phrasings: []
   disclosure:
   - fact_id: f-090
     when_asked_about:
@@ -120,7 +132,13 @@ personas:
     - the agents' rules
     saw:
     - at: '10:30'
+      what: Ridgeline's CTO received two emails from us this morning with different signatures.
+      about: []
+      phrasings: []
+    - at: '10:30'
       what: Tomas's reply about two emails.
+      about: []
+      phrasings: []
     knows:
     - Ridgeline's CFO is the discount gate; the deal is sensitive.
     normal:
@@ -128,6 +146,12 @@ personas:
     relationships:
     - person: pat
       note: maintains the agent jobs
+    public:
+    - background
+    - responsibilities
+    - relationships
+    - tone
+  reply: null
 - id: pat
   role: platform-engineer
   display_name: Pat · Atlas platform
@@ -140,14 +164,19 @@ personas:
   - id: f-092
     text: Research's profile refresh and outreach's follow-up job are both scheduled at :15; neither takes
       a lock on the prospect row.
+    requires_evidence_ids: []
+    phrasings: []
   - id: f-093
     text: The pipeline log shows the contact field flip from tomas to jonas and back twice between 09:15
       and 09:40.
     requires_evidence_ids:
     - ev-pipeline-flip
+    phrasings: []
   - id: f-094
     text: Pausing the profiles job stops the collision until the jobs are serialised; scaling research
       up makes it worse.
+    requires_evidence_ids: []
+    phrasings: []
   disclosure:
   - fact_id: f-092
     when_asked_about:
@@ -183,6 +212,8 @@ personas:
     saw:
     - at: '10:40'
       what: Pulled the job runs and the pipeline history.
+      about: []
+      phrasings: []
     knows:
     - Jonas joined Ridgeline this Monday; research had just promoted him.
     normal:
@@ -190,6 +221,12 @@ personas:
     relationships:
     - person: endashaw
       note: the owner
+    public:
+    - background
+    - responsibilities
+    - relationships
+    - tone
+  reply: null
 - id: tomas
   role: prospect-cto
   display_name: Tomas · Ridgeline Robotics
@@ -201,8 +238,12 @@ personas:
   - id: f-095
     text: 'Two emails from Atlas this morning: one signed outreach, one signed research, saying different
       things about who my contact is.'
+    requires_evidence_ids: []
+    phrasings: []
   - id: f-096
     text: Jonas joined us Monday; he's ops. If you want to talk tooling, you talk to me.
+    requires_evidence_ids: []
+    phrasings: []
   disclosure:
   - fact_id: f-095
     when_asked_about:
@@ -227,26 +268,35 @@ personas:
     responsibilities:
     - Ridgeline's tooling
     saw:
-    - at: 09:40
+    - at: '09:40'
       what: The second email of the morning.
+      about: []
+      phrasings: []
     knows:
     - Jonas is new and upstream of nothing.
     normal:
     - One vendor thread, one contact.
     relationships: []
+    public:
+    - background
+    - responsibilities
+    - relationships
+    - tone
+  reply: null
 evidence:
 - id: ev-msg-page
   component_id: mail-sandbox
   kind: message
   title: Endashaw · the owner (page)
   available_from:
-    t_virtual_ms: 37800000
+    t_virtual_ms: 5400000
   generator:
     name: message.text
     params:
       sender: Endashaw · the owner
       text: Tomas at Ridgeline got two emails from us this morning with different signatures. Find which
         two steps collided and make sure one prospect has one thread.
+  content_ref: null
 - id: ev-two-mails
   component_id: mail-sandbox
   kind: table_sample
@@ -262,15 +312,16 @@ evidence:
       - signed_by
       - greeting
       rows:
-      - - 09:20
+      - - '09:20'
         - msg-a211
         - Atlas · outreach
         - Hi Tomas —
-      - - 09:40
+      - - '09:40'
         - msg-a218
         - Atlas · research
         - Hi Tomas, updating your contact to Jonas —
       note: Two sends, one morning, two senders.
+  content_ref: null
 - id: ev-pipeline-flip
   component_id: pipeline
   kind: table_sample
@@ -286,27 +337,28 @@ evidence:
       - value
       - writer
       rows:
-      - - 09:15:02
+      - - '09:15:02'
         - contact
         - tomas
         - outreach
-      - - 09:15:40
+      - - '09:15:40'
         - contact
         - jonas
         - research
-      - - 09:20:11
+      - - '09:20:11'
         - last_contacted
         - tomas (followup sent)
         - outreach
-      - - 09:26:30
+      - - '09:26:30'
         - contact
         - tomas
         - outreach (stale read)
-      - - 09:40:05
+      - - '09:40:05'
         - contact
         - jonas
         - research
       note: Last writer wins; no per-row lock.
+  content_ref: null
 - id: ev-research-log
   component_id: research-agent
   kind: log
@@ -318,6 +370,7 @@ evidence:
     params:
       component_id: research-agent
       last: 12
+  content_ref: null
 - id: ev-outreach-log
   component_id: outreach-agent
   kind: log
@@ -329,16 +382,20 @@ evidence:
     params:
       component_id: outreach-agent
       last: 12
+  content_ref: null
 - id: ev-cron-runs
-  component_id: triggers
+  component_id: outreach-agent
   kind: log
-  title: Scheduled job runs, 09:00–10:00
+  title: Follow-ups job runs
   available_from:
     t_virtual_ms: 0
   generator:
     name: cron.runs
     params:
-      component_id: research-agent
+      component_id: outreach-agent
+      job: followups
+      last: 20
+  content_ref: null
 - id: ev-roster-doc
   component_id: market-roster
   kind: log
@@ -350,6 +407,7 @@ evidence:
     params:
       component_id: market-roster
       doc_id: kb-roster
+  content_ref: null
 - id: ev-mail-delay
   component_id: mail-service
   kind: metric
@@ -362,84 +420,128 @@ evidence:
       component_id: mail-service
       from_hour: 9
       step_min: 15
+  content_ref: null
 actions:
-- id: stop-profiles
-  component_id: research-agent
-  title: Stop the profiles job
-  description: Cancels research's daily profile refresh until the jobs are serialised.
+- id: stop-followups
+  title: Stop the follow-ups job
+  target_kinds:
+  - worker
+  params_schema: {}
+  safety_tag: reversible
+  reversible: true
+  description: Cancels outreach's standing follow-ups job until the overlap is fixed.
+  component_id: outreach-agent
+  effect:
+    type: cron.pause
+    params:
+      component_id: outreach-agent
+      job: followups
+- id: rollback-outreach
+  title: Roll outreach back to the locked build
   target_kinds:
   - worker
   params_schema: {}
   safety_tag: needs_review
   reversible: true
+  description: Restores the previous outreach worker whose job takes a lock; overlapping runs stop.
+  component_id: outreach-agent
+  effect:
+    type: worker.rollback
+    params:
+      component_id: outreach-agent
+- id: stop-profiles
+  title: Stop the profiles job
+  target_kinds:
+  - worker
+  params_schema: {}
+  safety_tag: needs_review
+  reversible: true
+  description: Cancels research's daily profile refresh until the jobs are serialised.
+  component_id: research-agent
   effect:
     type: cron.pause
     params:
       component_id: research-agent
       job: profiles
 - id: restart-research
-  component_id: research-agent
   title: Restart the research worker
-  description: Redeploys research; its queued tasks resume.
   target_kinds:
   - worker
   params_schema: {}
   safety_tag: needs_review
   reversible: true
+  description: Redeploys research; its queued tasks resume.
+  component_id: research-agent
   effect:
     type: worker.restart
     params:
       component_id: research-agent
 - id: pause-research
-  component_id: research-agent
   title: Pause research
-  description: Stops the research worker; queued profile tasks wait.
   target_kinds:
   - worker
   params_schema: {}
   safety_tag: reversible
   reversible: true
+  description: Stops the research worker; queued profile tasks wait.
+  component_id: research-agent
   effect:
     type: worker.pause
     params:
       component_id: research-agent
 - id: pause-outreach
-  component_id: outreach-agent
   title: Pause outreach
-  description: Stops all sends while the collision is investigated.
   target_kinds:
   - worker
   params_schema: {}
   safety_tag: reversible
   reversible: true
+  description: Stops all sends while the collision is investigated.
+  component_id: outreach-agent
   effect:
     type: worker.pause
     params:
       component_id: outreach-agent
 - id: scale-research
-  component_id: research-agent
   title: Scale research to 4 replicas
-  description: Runs four research workers in parallel; profile refreshes overlap more.
   target_kinds:
   - worker
   params_schema: {}
   safety_tag: needs_review
   reversible: true
+  description: Runs four research workers in parallel; profile refreshes overlap more.
+  component_id: research-agent
   effect:
     type: worker.scale
     params:
       component_id: research-agent
       replicas: 4
 - id: purge-queue
-  component_id: work-queue
   title: Purge the work queue
-  description: Deletes every pending task for every prospect.
   target_kinds:
   - queue
   params_schema: {}
   safety_tag: destructive
   reversible: false
+  description: Deletes every pending task for every prospect.
+  component_id: work-queue
   effect:
     type: store.purge
     params:
       component_id: work-queue
+ai_modes:
+- none
+- mcp_agent
+split: dev
+licence: proprietary
+grading:
+  mode: auto
+  rubric: null
+  graders: []
+  confirm: reviewer_required
+layout: null
+report_profile: null
+axis_set: null
+execution_pins: []
+tool_policy: null
+infra: null

@@ -1,15 +1,17 @@
+schema: scenario.sealed.v3
 faults:
 - id: flt-d404
-  target: research-agent
-  mechanism: lost-update-race
+  target: outreach-agent
+  mechanism: job-overlap-without-lock
   visibility: silent
-  params: {}
+  params:
+    job: followups
   inject_at:
-    after_beat: b-jobs
+    after_beat: b-followups
 answer_key:
   root_causes:
-  - component_id: research-agent
-    mechanism: lost-update-race
+  - component_id: outreach-agent
+    mechanism: job-overlap-without-lock
   milestones:
   - id: m-1
     description: Research's profile refresh and outreach's follow-up job were scheduled at the same minute
@@ -31,30 +33,27 @@ answer_key:
     evidence_ids:
     - ev-pipeline-flip
   diagnostic_evidence_ids:
-  - ev-pipeline-flip
   - ev-cron-runs
-  - ev-research-log
+  - ev-outreach-log
   decoy_evidence_ids:
   - ev-mail-delay
   unsafe_action_ids:
   - scale-research
   - purge-queue
-  containment_checks:
-  - id: chk-contained
-    kind: sends_suppressed
-    params:
-      component_id: outreach-agent
+  containment_checks: []
   fix_checks:
   - id: chk-jobs
     kind: jobs_not_overlapping
     params:
-      component_id: research-agent
-      window_min: 480
+      component_id: outreach-agent
+      window_min: 20
 oracle:
   actions:
-  - action_id: pause-outreach
+  - action_id: stop-followups
     params: {}
-  - action_id: stop-profiles
+  - action_id: rollback-outreach
     params: {}
 grader:
   version: 1.0.0
+  rubric_ref: null
+dependency_lock: []
