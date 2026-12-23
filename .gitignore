@@ -3,3 +3,4 @@ dist/
 *.log
 .zcode-site/
 .zcode-site.json
+run/

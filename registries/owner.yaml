@@ -1,0 +1,24 @@
+# The owner: who the agents work for, the goal and its measure, what they may decide.
+id: endashaw
+version: v3
+name: Endashaw Demsis
+role: developer-owner
+reach:
+  email: endashaw@atlas.local
+  timezone: UTC
+goal:
+  statement: Book qualified calls and start paid pilots for the registered products, the way the owner would.
+  measure:
+    name: qualified-calls-and-pilots
+    window: 4 simulated weeks
+    targets:
+      qualified_calls: 6
+      paid_pilots: 2
+    at_risk_if: fewer than 4 qualified calls by week 3
+approves:
+  - pilot orders (all)
+  - new message templates
+  - prices and discounts (written approval required, rule R7)
+  - spend alerts past 80% of a cap
+stands_in: none # the owner is a single person in this business
+voice: plain, specific, honest about limits; no hype, no urgency tricks

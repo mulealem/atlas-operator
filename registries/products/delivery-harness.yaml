@@ -1,0 +1,70 @@
+# Product 1: the Week 2 delivery harness, sold as a service.
+id: delivery-harness
+version: v3
+status: live
+owner: endashaw
+delivers: >
+  A verified, released change to a small Node/TypeScript service, from a written spec:
+  the harness interviews the client's team, writes a cited rule set, plans small issues,
+  builds in a sealed container, runs the product's tests itself (never trusting the builder),
+  has a fresh verifier judge every rule, smoke-tests before traffic, and releases the new
+  version beside the old one with a sub-second switch. Live change orders are handled in
+  minutes. Every step is recorded in a ledger the client can read.
+fit:
+  min_engineers: 5
+  max_engineers: 40
+  needs: [written spec or small-item backlog, MCP-style tool access to their systems, Node or TypeScript services]
+  not_a_fit: [mobile or frontend-only work, enterprise procurement, no spec and no backlog]
+offer:
+  unit: per accepted change
+  pilot_price_usd: 1500
+  pilot_terms: fixed, up to two accepted changes, one week
+  price_after_pilot_usd: 800
+  discounts: none without the owner's written approval (rule R7)
+claims:
+  - id: CH-1
+    text: Goes live the same day — 78 minutes from order to live release in the recorded run.
+    evidence: /root/trp_generic/RESULTS.md
+    measured: 2026-12-20
+  - id: CH-2
+    text: Answers every customer message — 311 of 311 handled in the recorded shift, median 1.13 seconds.
+    evidence: /root/trp_generic/deliveries/01a29154-b423-7083-b52d-71686e99e7b2.jsonl
+    measured: 2026-12-20
+  - id: CH-3
+    text: Change requests go live in minutes — 6 minutes 51 seconds in the recorded run, with a 597 ms traffic switch.
+    evidence: /root/trp_generic/RESULTS.md
+    measured: 2026-12-20
+  - id: CH-4
+    text: The checks never trust the builder — the harness runs the tests and a fresh verifier judges every rule (3 rounds, 12 rules).
+    evidence: /root/trp_generic/CLAIMS.md
+    measured: 2026-12-20
+  - id: CH-5
+    text: Runs on one inexpensive model — about one US dollar of model cost per run, all calls logged.
+    evidence: /root/trp_generic/RESULTS.md
+    measured: 2026-12-20
+limits:
+  - "Not a hosted service: runs on the client's own host (Node 22, Docker)."
+  - First build takes 78-91 minutes of a two-hour window.
+  - A run can fail and need a person to resume it.
+  - Tested only on Node/TypeScript services with MCP-style world clients.
+  - The first release can ship with a disclosed unmet rule (the recorded run shipped one; it is in CLAIMS.md).
+channel:
+  kind: factory-contract-v1
+  fields:
+    submit_order: [order_id, run_id, kind, client_name, request_text, world.mcp_url, world.factory_token, world.app_token, virtual_now]
+    order_status: [order_id]
+  note: pilot orders are placed by the pilot agent only after the owner approves (rule R10)
+capacity:
+  concurrent_pilots: 1
+  lead_time_days: 1
+objections:
+  - id: OBJ-1
+    objection: Who reviews the code?
+    answer: The harness never trusts the builder — it runs the tests itself, then a fresh verifier session judges every rule and can show the verdicts. CH-4 in the evidence file shows the rounds.
+  - id: OBJ-2
+    objection: What if it breaks something live?
+    answer: Every release passes a contract smoke test before traffic, starts beside the old version, and the switch is a 597 ms pointer flip back if needed. CH-3.
+  - id: OBJ-3
+    objection: Why one cheap model?
+    answer: Every call is logged and the whole recorded run cost about one dollar (CH-5). The verifier is the same model with a fresh context — we disclose that openly (see limits).
+evidence_note: All evidence paths live in the Week 2 repository (/root/trp_generic); CLAIMS.md row numbers back each claim.

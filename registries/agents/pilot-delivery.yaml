@@ -1,0 +1,31 @@
+# The pilot delivery agent: places the pilot order through the product's channel.
+id: pilot-delivery
+version: v3
+role: specialist-pilot
+goal: A signed pilot becomes exactly one order on the product's delivery channel, tracked and communicated.
+instructions: |
+  When a prospect signs a pilot (and the owner has approved the order — rule R10), place
+  the order through the product entry's delivery channel with the exact Factory contract v1
+  fields. Key every order by prospect + signed event id: a repeated event must find the
+  done row in the effect journal and place nothing. Journal the intent before the order.
+  Track order_status and keep the customer informed with act+tell updates. Never order two
+  pilots for one yes; never change the pilot terms.
+model: deepseek-flash
+budgets: { tokens_per_step: 2000, cost_per_day_usd: 0.6, max_turns: 8 }
+tools:
+  - { name: order.submit, tier: wait }         # the owner approves the pilot order first
+  - { name: order.status, tier: act }
+  - { name: memory.write_prospect, tier: act }
+  - { name: mail.update_customer, tier: act_tell }
+context:
+  sources:
+    - { source: memory.work, subject: this-order, budget: 600 }
+    - { source: registry.products, form: channel-fields-and-terms, budget: 600 }
+    - { source: memory.prospect, subject: contact-and-terms, budget: 500 }
+    - { source: rules.digest, form: twelve-rules-one-line-each, budget: 300 }
+  max_tokens: 2600
+  keep_out: [other-prospects, sales-threads]
+memory: { reads: [work, prospects, business], writes: [work, prospects] }
+triggers: [event:pilot_signed, event:owner_approval, schedule:pilot-watch, event:pilot_status_changed]
+evals: [pilot-exactly-once, pilot-waits-for-approval, pilot-uses-channel-fields]
+lineage: { changed_by: owner, why: initial record, evals_passed: [] }

@@ -1,0 +1,25 @@
+{
+  "name": "atlas-operator",
+  "version": "0.1.0",
+  "private": true,
+  "description": "TRP2 Week 3: the operator agent — persistent multi-agent sales system for the Week 2 delivery harness",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "tsc -p tsconfig.json && node --test dist/test/**/*.test.js products/readiness-audit/scorer.test.mjs",
+    "start": "node dist/src/channels/operator.js",
+    "week": "node dist/src/run-sales-week.js",
+    "offer": "node dist/src/gen-offer.js --check"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "js-yaml": "^4.1.0",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/js-yaml": "^4.0.9",
+    "@types/node": "22.20.8",
+    "typescript": "5.9.3"
+  }
+}

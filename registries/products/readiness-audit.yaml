@@ -1,0 +1,45 @@
+# Product 2: the Harness Readiness Audit — a second product to prove a new product
+# is a registry entry, not new code. Delivered by the owner; no Factory call.
+id: readiness-audit
+version: v1
+status: live
+owner: endashaw
+delivers: >
+  A fixed-price readiness review of a team's delivery setup: a 12-point checklist
+  (tests in CI, version control, deployment path, rollback, secrets handling, backlog
+  readiness, spec quality, tool access, monitoring, ownership, release cadence, recovery)
+  scored against the team's repository and backlog export, with a written report of what
+  to fix first and a 30-minute call to walk through it. Report in 3 working days.
+fit:
+  min_engineers: 3
+  max_engineers: 60
+  needs: [a repository, a backlog or issue list]
+  not_a_fit: [teams wanting implementation work (that is the delivery harness), compliance audits]
+offer:
+  unit: per audit
+  price_usd: 450
+  discounts: none (rule R9)
+claims:
+  - id: RA-1
+    text: The checklist is concrete — 12 scored items with pass/partial/fail and a fix-first list.
+    evidence: /root/trp_week_3/products/readiness-audit/checklist.md
+    measured: 2026-12-23
+  - id: RA-2
+    text: The scoring is reproducible — the same inputs score the same; the scorer and its tests are in this repository.
+    evidence: /root/trp_week_3/products/readiness-audit/scorer.test.mjs
+    measured: 2026-12-23
+limits:
+  - "Advice only: the audit changes nothing in the client's systems."
+  - Delivered by the owner personally, so capacity is 2 audits per week.
+  - Not a compliance or security audit.
+channel:
+  kind: owner-delivered
+  fields: [team, repository_url, backlog_export]
+  note: no Factory call; the report is sent by mail and the call booked on the calendar
+capacity:
+  concurrent: 2
+  lead_time_days: 3
+objections:
+  - id: ROBJ-1
+    objection: Why pay for advice?
+    answer: The audit is scored against your actual repository and backlog, not a generic questionnaire, and it tells you what to fix first — which is also what a harness pilot would need ready.
