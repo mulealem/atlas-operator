@@ -4,3 +4,6 @@ dist/
 .zcode-site/
 .zcode-site.json
 run/
+
+__pycache__/
+*.pyc

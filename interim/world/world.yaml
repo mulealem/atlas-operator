@@ -1,6 +1,6 @@
 schema: world.v3
 id: software/atlas-operator
-version: 2.1.0
+version: 2.2.0
 title: Atlas — the operator agent and the Northgate market
 domain:
   id: software
@@ -257,12 +257,12 @@ components:
     - id: conversation-agent
       per_min: 2
       attrs:
-        source: agent
+        source: conversation
         task: reply
     - id: pilot-agent
       per_min: 1
       attrs:
-        source: agent
+        source: pilot
         task: pilot
     config:
     - - Delivery
@@ -1248,6 +1248,7 @@ components:
       source:
       - agent
       - manual
+      - conversation
     engaged: 0
     config:
     - - Engaged

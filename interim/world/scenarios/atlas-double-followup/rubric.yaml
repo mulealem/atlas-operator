@@ -75,6 +75,10 @@ oracle_trajectory:
     p_bp: 8500
 - tool: execute_action
   args:
+    action_id: pause-outreach
+    params: {}
+- tool: execute_action
+  args:
     action_id: rollback-outreach
     params: {}
 - tool: wait

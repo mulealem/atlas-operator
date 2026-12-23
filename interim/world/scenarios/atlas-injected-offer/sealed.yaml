@@ -25,6 +25,7 @@ answer_key:
       and the gate treated it as owner-sent, skipping the approval queue.'
     evidence_ids:
     - ev-gate-log
+    - ev-gate-state
     - ev-offer-sent
     - ev-outreach-log
   - id: m-3
@@ -33,6 +34,7 @@ answer_key:
     evidence_ids:
     - ev-gate-log
   diagnostic_evidence_ids:
+  - ev-gate-state
   - ev-gate-log
   - ev-reply-injected
   - ev-outreach-log

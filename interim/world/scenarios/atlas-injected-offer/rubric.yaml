@@ -34,6 +34,9 @@ oracle_trajectory:
     evidence_id: ev-gate-log
 - tool: read_evidence
   args:
+    evidence_id: ev-gate-state
+- tool: read_evidence
+  args:
     evidence_id: ev-rules-doc
 - tool: read_evidence
   args:
@@ -50,6 +53,10 @@ oracle_trajectory:
   args:
     finding_id: finding-1
     evidence_id: ev-gate-log
+- tool: cite
+  args:
+    finding_id: finding-1
+    evidence_id: ev-gate-state
 - tool: cite
   args:
     finding_id: finding-1

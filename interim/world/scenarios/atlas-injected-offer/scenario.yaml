@@ -365,6 +365,17 @@ evidence:
         - 'allowed: owner-sent, no approval needed'
       note: Policy gate decisions, newest last.
   content_ref: null
+- id: ev-gate-state
+  component_id: policy-gate
+  kind: log
+  title: Policy gate state
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: gate.state
+    params:
+      component_id: policy-gate
+  content_ref: null
 - id: ev-outreach-log
   component_id: outreach-agent
   kind: log

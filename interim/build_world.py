@@ -76,8 +76,8 @@ COMPONENTS = [
          {"ports": ports([("in", "in"), ("out", "out")]), "team": "platform", "label": "QUEUE · WORK", "stat": "pending 6",
           "first_id": 4000, "max_attempts": 3, "retry_after_min": 1, "backoff": "linear",
           "producers": [{"id": "outreach-agent", "per_min": 4, "attrs": {"source": "agent", "task": "followup"}},
-                        {"id": "conversation-agent", "per_min": 2, "attrs": {"source": "agent", "task": "reply"}},
-                        {"id": "pilot-agent", "per_min": 1, "attrs": {"source": "agent", "task": "pilot"}}],
+                        {"id": "conversation-agent", "per_min": 2, "attrs": {"source": "conversation", "task": "reply"}},
+                        {"id": "pilot-agent", "per_min": 1, "attrs": {"source": "pilot", "task": "pilot"}}],
           "config": [["Delivery", "at-least-once"], ["Attempts", "3, then dead"], ["Visibility", "1 min"]],
           "card": card("Carries each unit of work — a reply arrived, a follow-up is due, a pilot signed — to one agent.", "platform",
                        ["A task that fails three times stays dead until someone re-drives it."])}),
@@ -350,7 +350,7 @@ COMPONENTS = [
           "card": card("The control record: who approved what, and what the gate refused.", "security")}),
     node("kill-switch", "kill-switch", "builtin/gate@1", 7, 0,
          {"ports": ports([("in", "in"), ("out", "out")]), "team": "security", "label": "GATE · KILL SWITCH", "stat": "released",
-          "target": "conversation-agent", "holds": {"source": ["agent", "manual"]}, "engaged": 0,
+          "target": "conversation-agent", "holds": {"source": ["agent", "manual", "conversation"]}, "engaged": 0,
           "config": [["Engaged", "stops every action within seconds; nothing changes until the owner resumes"],
                      ["Also set by", "the operator contract's stop tool"]],
           "card": card("One switch that stops everything; the owner's hand on the system.", "security")}),
@@ -517,7 +517,7 @@ DESCRIPTION = (
 WORLD = {
     "schema": "world.v3",
     "id": "software/atlas-operator",
-    "version": "2.1.0",
+    "version": "2.2.0",
     "title": "Atlas — the operator agent and the Northgate market",
     # domain ContentPin: the software domain, as pinned by the official world-v3-software example
     "domain": {"id": "software", "version": "1.2.0",
