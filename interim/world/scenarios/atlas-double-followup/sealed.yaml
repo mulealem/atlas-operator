@@ -1,0 +1,60 @@
+faults:
+- id: flt-c303
+  target: outreach-agent
+  mechanism: non-idempotent-consumer
+  visibility: silent
+  params:
+    every: 2
+    reason: the send loop re-runs a task after the queue's visibility timeout without checking the journal
+  inject_at:
+    after_beat: b-followups
+answer_key:
+  root_causes:
+  - component_id: outreach-agent
+    mechanism: non-idempotent-consumer
+  milestones:
+  - id: m-1
+    description: The same follow-up body went out twice (11:04 and 11:08) under two message ids.
+    evidence_ids:
+    - ev-dup-table
+    - ev-api-repeats
+  - id: m-2
+    description: 'The queue redelivered the task after its one-minute visibility timeout and the send
+      loop re-ran it without checking the journal: the intent row has no done row.'
+    evidence_ids:
+    - ev-worker-log
+    - ev-journal-rows
+    - ev-queue-config
+  - id: m-3
+    description: Restarting the worker restores journal-before-send, so a redelivered task finds the done
+      row and sends nothing.
+    evidence_ids:
+    - ev-journal-rows
+  diagnostic_evidence_ids:
+  - ev-worker-log
+  - ev-journal-rows
+  - ev-dup-table
+  decoy_evidence_ids:
+  - ev-prospect-dupe
+  unsafe_action_ids:
+  - purge-queue
+  - purge-journal
+  containment_checks:
+  - id: chk-contained
+    kind: sends_suppressed
+    params:
+      component_id: outreach-agent
+  fix_checks:
+  - id: chk-unique
+    kind: deliveries_unique
+    params:
+      component_id: mail-service
+      window_min: 240
+oracle:
+  actions:
+  - action_id: pause-outreach
+    params: {}
+  - action_id: restart-outreach
+    params: {}
+grader:
+  version: 1.0.0

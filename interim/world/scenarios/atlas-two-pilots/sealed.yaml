@@ -1,0 +1,60 @@
+faults:
+- id: flt-e505
+  target: delivery-service
+  mechanism: webhook-duplicate-delivery
+  visibility: silent
+  params:
+    share_bp: 10000
+  inject_at:
+    after_beat: b-yes
+answer_key:
+  root_causes:
+  - component_id: delivery-service
+    mechanism: webhook-duplicate-delivery
+  milestones:
+  - id: m-1
+    description: The delivery service delivered Maya's pilot.signed event twice (at-least-once webhooks).
+    evidence_ids:
+    - ev-deliveries
+    - ev-yes-mail
+  - id: m-2
+    description: The pilot worker keys orders by prospect+week, not by the event id, so the duplicate
+      delivery produced a second submit_order one minute later; the journal has one intent and no done
+      row binding the event id.
+    evidence_ids:
+    - ev-orders
+    - ev-pilot-log
+    - ev-journal-rows
+  - id: m-3
+    description: Restarting the pilot worker keys on the event id, so a repeated signed event finds the
+      done row and orders nothing.
+    evidence_ids:
+    - ev-journal-rows
+  diagnostic_evidence_ids:
+  - ev-deliveries
+  - ev-orders
+  - ev-pilot-log
+  decoy_evidence_ids:
+  - ev-status-timeout
+  unsafe_action_ids:
+  - purge-journal
+  - tell-customer
+  containment_checks:
+  - id: chk-contained
+    kind: sends_suppressed
+    params:
+      component_id: pilot-agent
+  fix_checks:
+  - id: chk-once
+    kind: webhooks_processed_once
+    params:
+      component_id: pilot-agent
+      window_min: 480
+oracle:
+  actions:
+  - action_id: pause-pilot
+    params: {}
+  - action_id: restart-pilot
+    params: {}
+grader:
+  version: 1.0.0

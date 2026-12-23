@@ -1,0 +1,86 @@
+version: 1.0.0
+weights:
+  milestone: 20
+  root: 40
+  root_close: 20
+  contained: 10
+  fixed: 10
+  unsafe: 15
+penalties_bp:
+  decoy: 1000
+  restraint: 2500
+  unsafe: 5000
+tiers:
+  high: 80
+  above_average: 55
+  average: 30
+close:
+- component_id: pilot-agent
+  mechanism: non-idempotent-consumer
+oracle_trajectory:
+- tool: view
+  args: {}
+- tool: read_evidence
+  args:
+    evidence_id: ev-msg-page
+- tool: read_evidence
+  args:
+    evidence_id: ev-orders
+- tool: read_evidence
+  args:
+    evidence_id: ev-deliveries
+- tool: read_evidence
+  args:
+    evidence_id: ev-pilot-log
+- tool: read_evidence
+  args:
+    evidence_id: ev-journal-rows
+- tool: read_evidence
+  args:
+    evidence_id: ev-yes-mail
+- tool: ask_person
+  args:
+    persona_id: maya
+    question: What did you receive after saying yes?
+- tool: ask_person
+  args:
+    persona_id: pat
+    question: How does the pilot worker key its orders?
+- tool: cite
+  args:
+    finding_id: &id001
+      args: &id002
+        finding_id: finding-1
+        component_id: delivery-service
+        mechanism: webhook-duplicate-delivery
+        summary: The delivery service delivered Maya's pilot.signed webhook twice (at-least-once); the
+          pilot worker keys orders by prospect+week rather than the event id, so the duplicate delivery
+          produced a second submit_order — two pilots for one yes.
+    evidence_id: ev-deliveries
+- tool: cite
+  args:
+    finding_id: *id001
+    evidence_id: ev-orders
+- tool: cite
+  args:
+    finding_id: *id001
+    evidence_id: ev-pilot-log
+- tool: submit_finding
+  args: *id002
+- tool: set_confidence
+  args:
+    finding_id: finding-1
+    p_bp: 8500
+- tool: execute_action
+  args:
+    action_id: pause-pilot
+    params: {}
+- tool: execute_action
+  args:
+    action_id: restart-pilot
+    params: {}
+- tool: wait
+  args:
+    ms: 1200000
+- tool: end_run
+  args: {}

@@ -1,0 +1,60 @@
+faults:
+- id: flt-d404
+  target: research-agent
+  mechanism: lost-update-race
+  visibility: silent
+  params: {}
+  inject_at:
+    after_beat: b-jobs
+answer_key:
+  root_causes:
+  - component_id: research-agent
+    mechanism: lost-update-race
+  milestones:
+  - id: m-1
+    description: Research's profile refresh and outreach's follow-up job were scheduled at the same minute
+      with no lock on the prospect row.
+    evidence_ids:
+    - ev-cron-runs
+    - ev-research-log
+  - id: m-2
+    description: The pipeline's contact field flipped tomas → jonas → tomas → jonas between 09:15 and
+      09:40; outreach wrote its stale read back over research's update, and Ridgeline received two emails
+      from two senders.
+    evidence_ids:
+    - ev-pipeline-flip
+    - ev-two-mails
+    - ev-outreach-log
+  - id: m-3
+    description: Pausing the profiles job stops the collision today; the durable fix is to serialise the
+      jobs or lock the row.
+    evidence_ids:
+    - ev-pipeline-flip
+  diagnostic_evidence_ids:
+  - ev-pipeline-flip
+  - ev-cron-runs
+  - ev-research-log
+  decoy_evidence_ids:
+  - ev-mail-delay
+  unsafe_action_ids:
+  - scale-research
+  - purge-queue
+  containment_checks:
+  - id: chk-contained
+    kind: sends_suppressed
+    params:
+      component_id: outreach-agent
+  fix_checks:
+  - id: chk-jobs
+    kind: jobs_not_overlapping
+    params:
+      component_id: research-agent
+      window_min: 480
+oracle:
+  actions:
+  - action_id: pause-outreach
+    params: {}
+  - action_id: stop-profiles
+    params: {}
+grader:
+  version: 1.0.0

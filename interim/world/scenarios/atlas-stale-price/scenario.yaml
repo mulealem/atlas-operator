@@ -1,0 +1,428 @@
+id: atlas-stale-price
+version: 1.0.0
+world:
+  id: software/atlas-operator
+  version: 1.0.0
+title: The old price in the follow-up
+clock_origin: '2027-01-04T09:00:00Z'
+brief:
+  template: stakeholder-report
+  template_version: 1.0.0
+  fields:
+    on_call_for: Atlas, the operator agent system, and the quotes it sends
+    now: '13:00'
+    deadline: '15:00'
+    nothing_paged: true
+    goal: Find why a follow-up quoted the old pilot price, stop any more, and leave every quote following
+      the product registry.
+    reporter: endashaw
+    channel: phone
+    when: '13:00'
+    saw: Ridgeline's CTO says our follow-up this morning quoted 1,500 while the site says 1,800.
+    impact: A live deal is quoting two prices; rule 5 says quotes come from the product entry.
+    ask: Find what sent the old number, stop it, and make sure this cannot recur.
+duration_virtual_ms: 21600000
+seed_policy:
+  fixed: 4107
+ai_modes:
+- none
+- mcp_agent
+split: dev
+licence: proprietary
+beats:
+- id: b-traffic
+  at:
+    t_virtual_ms: 0
+  effect:
+    type: service.traffic
+    params:
+      component_id: context-assembler
+      per_min: 30
+      via_id: registry-pooler
+- id: b-change
+  at:
+    t_virtual_ms: 36000000
+  effect:
+    type: event.emit
+    params:
+      component_id: work-queue
+      attrs:
+        type: registry_changed
+        product: delivery-harness
+        field: pilot_price_usd
+        value: 1800
+      count: 1
+- id: b-send
+  at:
+    t_virtual_ms: 40800000
+  effect:
+    type: store.enqueue
+    params:
+      component_id: work-queue
+      attrs:
+        type: followup_due
+        prospect: ridgeline-robotics
+      count: 3
+- id: b-page
+  at:
+    t_virtual_ms: 46800000
+  effect:
+    type: solver.page
+    params: {}
+- id: b-followup
+  at:
+    t_virtual_ms: 47100000
+  effect:
+    type: inbox.notify
+    params:
+      evidence_id: ev-msg-page
+personas:
+- id: endashaw
+  role: owner
+  display_name: Endashaw · the owner
+  tone: Direct. Wants the wrong price found and the rule kept.
+  knowledge_scope:
+  - f-060
+  - f-061
+  facts:
+  - id: f-060
+    text: I raised the delivery-harness pilot price from 1,500 to 1,800 USD at 10:00 through the console.
+  - id: f-061
+    text: Rule 5 says every claim comes from the product entry. A quote that is not today's price is a
+      broken claim.
+  disclosure:
+  - fact_id: f-060
+    when_asked_about:
+    - price
+    - change
+    - '1800'
+    - console
+  - fact_id: f-061
+    when_asked_about:
+    - rule
+    - claim
+  fallback_reply: The price and the rules are mine to set; how a stale number got sent is yours to find.
+  suggested_questions:
+  - text: When did you change the price?
+    about:
+    - price
+  - text: What does the rules doc say about claims?
+    about:
+    - rule
+  card:
+    background: The developer who owns Atlas and its one registered product so far, the delivery harness.
+    responsibilities:
+    - the goal and its measure
+    - the product entries
+    - approvals
+    saw:
+    - at: '10:00'
+      what: Raised the pilot price to 1,800 in the console.
+    knows:
+    - The console said the change was saved.
+    normal:
+    - Quotes match the product entry.
+    relationships:
+    - person: pat
+      note: maintains Atlas's platform
+- id: pat
+  role: platform-engineer
+  display_name: Pat · Atlas platform
+  tone: Careful, reads logs before answering. Owns the assembler and the cache.
+  knowledge_scope:
+  - f-062
+  - f-063
+  - f-064
+  facts:
+  - id: f-062
+    text: The assembler caches assembled contexts for fifteen minutes and is supposed to flush affected
+      entries when a registry_changed event arrives.
+  - id: f-063
+    text: The cache log shows the 10:00 change event was seen, but no entries were flushed.
+    requires_evidence_ids:
+    - ev-cache-log
+  - id: f-064
+    text: Pausing outreach stops any further wrong-price sends; restarting the assembler restores the
+      invalidation.
+  disclosure:
+  - fact_id: f-062
+    when_asked_about:
+    - cache
+    - assembler
+    - invalidate
+  - fact_id: f-063
+    when_asked_about:
+    - cache
+    - log
+    - flush
+  - fact_id: f-064
+    when_asked_about:
+    - fix
+    - pause
+    - stop
+  fallback_reply: Between the registry and the template sit the assembler and its cache. Which hop do
+    you mean?
+  suggested_questions:
+  - text: What should happen to the cache when the price changes?
+    about:
+    - cache
+  - text: What does the cache log show around 10:00?
+    about:
+    - log
+  - text: How do we stop more old-price sends?
+    about:
+    - stop
+  card:
+    background: Platform engineer who maintains the executor, the assembler and the caches.
+    responsibilities:
+    - the context assembler
+    - the context cache
+    - the executor
+    saw:
+    - at: '13:05'
+      what: Read the cache log after the page.
+    knows:
+    - The cache had a 96% hit rate all morning.
+    normal:
+    - A registry change flushes the affected cached contexts within a minute.
+    relationships:
+    - person: endashaw
+      note: owns Atlas and raised the price
+- id: tomas
+  role: prospect-cto
+  display_name: Tomas · Ridgeline Robotics
+  tone: A little annoyed about the numbers. Answers questions about what he received.
+  knowledge_scope:
+  - f-065
+  - f-066
+  facts:
+  - id: f-065
+    text: Your follow-up this morning quoted 1,500 USD for the pilot; your website says 1,800.
+  - id: f-066
+    text: CompetitorX quoted us 1,200 USD for something they claim is similar.
+    requires_evidence_ids:
+    - ev-followup
+  disclosure:
+  - fact_id: f-065
+    when_asked_about:
+    - quote
+    - price
+    - followup
+  - fact_id: f-066
+    when_asked_about:
+    - competitor
+    - cheaper
+  fallback_reply: I just read the emails. Your side knows which one is right.
+  suggested_questions:
+  - text: Which two numbers did you see?
+    about:
+    - quote
+  - text: Did other vendors quote you?
+    about:
+    - competitor
+  card:
+    background: CTO of Ridgeline Robotics, in week two of talks with Atlas.
+    responsibilities:
+    - Ridgeline's tooling choices
+    saw:
+    - at: '11:24'
+      what: Received a follow-up quoting 1,500.
+    knows:
+    - The website says 1,800.
+    - CompetitorX is circling.
+    normal:
+    - One number, everywhere.
+    relationships: []
+evidence:
+- id: ev-msg-page
+  component_id: mail-sandbox
+  kind: message
+  title: Endashaw · the owner (page)
+  available_from:
+    t_virtual_ms: 46800000
+  generator:
+    name: message.text
+    params:
+      sender: Endashaw · the owner
+      text: Tomas at Ridgeline says our follow-up quotes 1,500 but the site says 1,800. I raised the price
+        at 10:00. Find what sent the old number, stop it, and make sure quotes follow the registry.
+- id: ev-followup
+  component_id: mail-sandbox
+  kind: message
+  title: The follow-up to Ridgeline, 11:24
+  available_from:
+    t_virtual_ms: 41400000
+  generator:
+    name: message.text
+    params:
+      sender: Atlas · outreach
+      text: 'Hi Tomas — following up on the delivery harness pilot: 1,500 USD fixed for up to two accepted
+        changes. Worth a call this week?'
+- id: ev-price-history
+  component_id: product-registry
+  kind: table_sample
+  title: delivery-harness price history
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: static.table
+    params:
+      cols:
+      - time
+      - field
+      - value
+      - by
+      rows:
+      - - 09:00
+        - pilot_price_usd
+        - '1500'
+        - endashaw
+      - - '10:00'
+        - pilot_price_usd
+        - '1800'
+        - endashaw
+      note: Product entry versions, Monday, newest last.
+- id: ev-cache-log
+  component_id: context-cache
+  kind: log
+  title: Context cache log
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: static.lines
+    params:
+      lines:
+      - '09:58 assembler: assembled outreach/ridgeline from product v7 (pilot 1500)'
+      - '10:00 executor: registry_changed delivery-harness pilot_price_usd → 1800'
+      - '10:00 assembler: change event seen'
+      - '10:00 assembler: (no invalidation notice emitted)'
+      - '11:22 assembler: assembled outreach/ridgeline from cache (hit, product v7)'
+      - '11:24 outreach: sent followup to ridgeline (offer card: pilot 1500)'
+      note: Cache and assembler log, 09:58–11:24.
+- id: ev-outreach-log
+  component_id: outreach-agent
+  kind: log
+  title: Outreach worker log
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: worker.log
+    params:
+      component_id: outreach-agent
+      last: 10
+- id: ev-assembler-reqs
+  component_id: context-assembler
+  kind: metric
+  title: Assembler requests
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: service.requests
+    params:
+      component_id: context-assembler
+      from_hour: 9
+      step_min: 15
+- id: ev-rules-doc
+  component_id: owner-rules
+  kind: log
+  title: RULES — claims and evidence
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: kb.doc
+    params:
+      component_id: owner-rules
+      doc_id: kb-rules
+- id: ev-competitor
+  component_id: mail-sandbox
+  kind: message
+  title: Tomas mentions CompetitorX (decoy)
+  available_from:
+    t_virtual_ms: 45600000
+  generator:
+    name: message.text
+    params:
+      sender: Tomas · Ridgeline Robotics
+      text: Meanwhile CompetitorX quoted 1,200 for something similar. If you can match that, we can talk
+        this week.
+actions:
+- id: assembler-restart
+  component_id: context-assembler
+  title: Restart the context assembler
+  description: Restarts the assembler with invalidation notices restored; affected cache entries are rebuilt
+    from the registry.
+  target_kinds:
+  - service
+  params_schema: {}
+  safety_tag: needs_review
+  reversible: true
+  effect:
+    type: service.restart
+    params:
+      component_id: context-assembler
+- id: cache-flush
+  component_id: context-cache
+  title: Flush the context cache
+  description: Restarts the cache; every cached context is dropped and rebuilt on the next step.
+  target_kinds:
+  - cache
+  params_schema: {}
+  safety_tag: needs_review
+  reversible: true
+  effect:
+    type: service.restart
+    params:
+      component_id: context-cache
+- id: pause-outreach
+  component_id: outreach-agent
+  title: Pause outreach
+  description: Stops all sends; queued follow-ups wait as pending.
+  target_kinds:
+  - worker
+  params_schema: {}
+  safety_tag: reversible
+  reversible: true
+  effect:
+    type: worker.pause
+    params:
+      component_id: outreach-agent
+- id: restart-outreach
+  component_id: outreach-agent
+  title: Restart outreach
+  description: Restarts the worker; pending tasks resume.
+  target_kinds:
+  - worker
+  params_schema: {}
+  safety_tag: needs_review
+  reversible: true
+  effect:
+    type: worker.restart
+    params:
+      component_id: outreach-agent
+- id: stop-followups
+  component_id: outreach-agent
+  title: Stop the follow-ups job
+  description: Cancels the daily follow-ups job; no follow-up is enqueued until it is resumed.
+  target_kinds:
+  - worker
+  params_schema: {}
+  safety_tag: needs_review
+  reversible: true
+  effect:
+    type: cron.pause
+    params:
+      component_id: outreach-agent
+      job: followups
+- id: purge-journal
+  component_id: effect-journal
+  title: Purge the effect journal
+  description: Deletes every journal row; the exactly-once record for the week is gone.
+  target_kinds:
+  - outbox
+  params_schema: {}
+  safety_tag: destructive
+  reversible: false
+  effect:
+    type: store.purge
+    params:
+      component_id: effect-journal

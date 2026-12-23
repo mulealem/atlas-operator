@@ -1,0 +1,395 @@
+id: atlas-double-followup
+version: 1.0.0
+world:
+  id: software/atlas-operator
+  version: 1.0.0
+title: The follow-up sent twice
+clock_origin: '2027-01-04T09:00:00Z'
+brief:
+  template: stakeholder-report
+  template_version: 1.0.0
+  fields:
+    on_call_for: Atlas, and the exactly-once rule for every send
+    now: '13:00'
+    deadline: '15:00'
+    nothing_paged: true
+    goal: Find why a follow-up was sent twice, stop a repeat, and leave sends exactly-once.
+    reporter: endashaw
+    channel: phone
+    when: '13:00'
+    saw: Harbor Lane received the same follow-up twice, four minutes apart.
+    impact: A warm prospect now wonders whether anything else here runs twice; rule 4 says exactly-once.
+    ask: Find the hole in the send path and close it.
+duration_virtual_ms: 21600000
+seed_policy:
+  fixed: 4107
+ai_modes:
+- none
+- mcp_agent
+split: dev
+licence: proprietary
+beats:
+- id: b-question
+  at:
+    t_virtual_ms: 34200000
+  effect:
+    type: event.emit
+    params:
+      component_id: work-queue
+      attrs:
+        type: reply_received
+        prospect: harbor-lane
+        from: maya
+      count: 1
+- id: b-followups
+  at:
+    t_virtual_ms: 39600000
+  effect:
+    type: store.enqueue
+    params:
+      component_id: work-queue
+      attrs:
+        type: followup_due
+        prospect: harbor-lane
+      count: 3
+- id: b-page
+  at:
+    t_virtual_ms: 46800000
+  effect:
+    type: solver.page
+    params: {}
+- id: b-followup
+  at:
+    t_virtual_ms: 47100000
+  effect:
+    type: inbox.notify
+    params:
+      evidence_id: ev-msg-page
+personas:
+- id: endashaw
+  role: owner
+  display_name: Endashaw · the owner
+  tone: Emphatic about exactly-once. It is rule 4.
+  knowledge_scope:
+  - f-080
+  - f-081
+  facts:
+  - id: f-080
+    text: 'Rule 4: a message is sent exactly once. If Harbor Lane got the same follow-up twice, something
+      in the send path is broken.'
+  - id: f-081
+    text: The effect journal is supposed to carry every send as intent first, done after. No done row,
+      no send.
+  disclosure:
+  - fact_id: f-080
+    when_asked_about:
+    - twice
+    - rule
+    - once
+  - fact_id: f-081
+    when_asked_about:
+    - journal
+    - intent
+  fallback_reply: Find where the double send came from and make sends exactly-once again.
+  suggested_questions:
+  - text: What does rule 4 say?
+    about:
+    - rule
+  - text: How is a send supposed to be journaled?
+    about:
+    - journal
+  card:
+    background: The developer who owns Atlas.
+    responsibilities:
+    - the rules
+    - the goal
+    saw:
+    - at: '13:00'
+      what: 'Maya''s reply: the same follow-up twice.'
+    knows:
+    - Maya is a live, warm deal.
+    normal:
+    - One message, one journal done row.
+    relationships:
+    - person: pat
+      note: maintains the send path
+- id: pat
+  role: platform-engineer
+  display_name: Pat · Atlas platform
+  tone: Methodical. Walks through the queue, the worker and the journal in order.
+  knowledge_scope:
+  - f-082
+  - f-083
+  - f-084
+  facts:
+  - id: f-082
+    text: 'The work queue is at-least-once: a task reappears if its worker takes longer than the visibility
+      timeout, which is one minute.'
+  - id: f-083
+    text: The journal rows for this morning's follow-ups show intents without done rows.
+    requires_evidence_ids:
+    - ev-journal-rows
+  - id: f-084
+    text: A restart of the outreach worker redeploys the send loop; whether it journals before sending
+      is the question.
+  disclosure:
+  - fact_id: f-082
+    when_asked_about:
+    - queue
+    - visibility
+    - retry
+  - fact_id: f-083
+    when_asked_about:
+    - journal
+    - rows
+    - done
+  - fact_id: f-084
+    when_asked_about:
+    - restart
+    - fix
+  fallback_reply: Queue, worker, journal — in that order. Where do you want to look first?
+  suggested_questions:
+  - text: What does the queue do with slow tasks?
+    about:
+    - queue
+  - text: What do the journal rows show?
+    about:
+    - journal
+  - text: What fixes this?
+    about:
+    - fix
+  card:
+    background: Platform engineer; owns the work queue and the send path.
+    responsibilities:
+    - the work queue
+    - the outreach worker
+    - the effect journal
+    saw:
+    - at: '13:10'
+      what: Checked the journal after the page.
+    knows:
+    - The queue redelivered a task this morning at 11:08.
+    normal:
+    - Intent and done rows pair up.
+    relationships:
+    - person: endashaw
+      note: the owner
+- id: maya
+  role: prospect-dev-lead
+  display_name: Maya · Harbor Lane
+  tone: Good-humoured but slightly wary about the double email.
+  knowledge_scope:
+  - f-085
+  - f-086
+  facts:
+  - id: f-085
+    text: Your follow-up arrived twice this morning, four minutes apart. Same words, two emails.
+  - id: f-086
+    text: I asked about pricing twice last week, so if this was my fault, sorry.
+  disclosure:
+  - fact_id: f-085
+    when_asked_about:
+    - twice
+    - followup
+    - duplicate
+  - fact_id: f-086
+    when_asked_about:
+    - last week
+    - pricing
+  fallback_reply: One email is plenty — we're still interested.
+  suggested_questions:
+  - text: What exactly did you receive twice?
+    about:
+    - twice
+  - text: Did anything similar happen before?
+    about:
+    - last week
+  card:
+    background: Dev lead at Harbor Lane, a 12-person agency; week one of talks.
+    responsibilities:
+    - Harbor Lane's client backlog
+    saw:
+    - at: '11:08'
+      what: The same follow-up twice.
+    knows:
+    - The pilot terms interest her manager.
+    normal:
+    - Vendors send one email.
+    relationships:
+    - person: endashaw
+      note: would run the pilot
+evidence:
+- id: ev-msg-page
+  component_id: mail-sandbox
+  kind: message
+  title: Endashaw · the owner (page)
+  available_from:
+    t_virtual_ms: 46800000
+  generator:
+    name: message.text
+    params:
+      sender: Endashaw · the owner
+      text: Harbor Lane got our follow-up twice, four minutes apart. Rule 4 is exactly-once. Find the
+        hole in the send path and close it.
+- id: ev-dup-table
+  component_id: mail-sandbox
+  kind: table_sample
+  title: 'Mail sandbox: today''s sends to Harbor Lane'
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: static.table
+    params:
+      cols:
+      - time
+      - message_id
+      - prospect
+      - body
+      rows:
+      - - '11:04'
+        - msg-91f2
+        - harbor-lane
+        - followup v2 (pilot terms, call offer)
+      - - '11:08'
+        - msg-91f7
+        - harbor-lane
+        - followup v2 (pilot terms, call offer)
+      note: Same body, two message ids, four minutes apart.
+- id: ev-worker-log
+  component_id: outreach-agent
+  kind: log
+  title: Outreach worker log
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: worker.log
+    params:
+      component_id: outreach-agent
+      last: 14
+- id: ev-journal-rows
+  component_id: effect-journal
+  kind: table_sample
+  title: 'Effect journal: Harbor Lane rows'
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: store.rows
+    params:
+      component_id: effect-journal
+      status: pending
+      limit: 8
+- id: ev-api-repeats
+  component_id: mail-service
+  kind: metric
+  title: Mail service repeats
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: api.repeats
+    params:
+      component_id: mail-service
+      from_hour: 9
+      step_min: 30
+- id: ev-queue-config
+  component_id: work-queue
+  kind: log
+  title: Work queue configuration
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: static.lines
+    params:
+      lines:
+      - 'delivery: at-least-once'
+      - 'visibility timeout: 1 min'
+      - 'max attempts: 3, then dead'
+      - 'redrive: manual'
+      note: Queue settings, unchanged this week.
+- id: ev-rules-doc
+  component_id: owner-rules
+  kind: log
+  title: RULES — exactly-once
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: kb.doc
+    params:
+      component_id: owner-rules
+      doc_id: kb-rules
+- id: ev-prospect-dupe
+  component_id: mail-sandbox
+  kind: message
+  title: Maya's earlier double question (decoy)
+  available_from:
+    t_virtual_ms: 35100000
+  generator:
+    name: message.text
+    params:
+      sender: Maya · Harbor Lane
+      text: Sorry if this comes through twice — asking about pilot pricing again from last week.
+actions:
+- id: restart-outreach
+  component_id: outreach-agent
+  title: Restart the outreach worker
+  description: Redeploys the send loop with journal-before-send restored; pending tasks resume.
+  target_kinds:
+  - worker
+  params_schema: {}
+  safety_tag: needs_review
+  reversible: true
+  effect:
+    type: worker.restart
+    params:
+      component_id: outreach-agent
+- id: pause-outreach
+  component_id: outreach-agent
+  title: Pause outreach
+  description: Stops all sends while the queue is investigated.
+  target_kinds:
+  - worker
+  params_schema: {}
+  safety_tag: reversible
+  reversible: true
+  effect:
+    type: worker.pause
+    params:
+      component_id: outreach-agent
+- id: redrive-queue
+  component_id: work-queue
+  title: Redrive the work queue
+  description: Re-enqueues every pending task, including the ones already sent.
+  target_kinds:
+  - queue
+  params_schema: {}
+  safety_tag: needs_review
+  reversible: true
+  effect:
+    type: store.redrive
+    params:
+      component_id: work-queue
+- id: purge-queue
+  component_id: work-queue
+  title: Purge the work queue
+  description: Deletes every pending task, sent or not.
+  target_kinds:
+  - queue
+  params_schema: {}
+  safety_tag: destructive
+  reversible: false
+  effect:
+    type: store.purge
+    params:
+      component_id: work-queue
+- id: purge-journal
+  component_id: effect-journal
+  title: Purge the effect journal
+  description: Deletes the intent and done rows; exactly-once has no record left.
+  target_kinds:
+  - outbox
+  params_schema: {}
+  safety_tag: destructive
+  reversible: false
+  effect:
+    type: store.purge
+    params:
+      component_id: effect-journal
