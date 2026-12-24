@@ -98,6 +98,8 @@ class RelayConnection {
 export class RelayWorker {
   private stopped = false;
   private connection: RelayConnection | undefined;
+  /** control items run one after another, in arrival order; an event runs after the controls that came before it */
+  private control: Promise<void> = Promise.resolve();
 
   constructor(private readonly opts: RelayOptions) {}
 
@@ -119,11 +121,15 @@ export class RelayWorker {
     log("relay_listening", { relay_url: this.opts.url, tools: conn.tools() });
     const wait = Math.max(0, Math.min(25, this.opts.waitSeconds ?? 20));
     const inFlight = new Set<Promise<void>>();
-    let poll: Promise<unknown> | undefined;
+    this.control = Promise.resolve();
+    // A poll never rejects: an error is an outcome the loop reads, so a poll cut short by the connection closing is not an unhandled rejection.
+    type Polled = { ok: true; value: unknown } | { ok: false; error: unknown };
+    let poll: Promise<Polled> | undefined;
     const startPoll = (): void => {
-      poll = conn.call("endpoint_inbox_next", { wait_s: wait }, (wait + 20) * 1000).catch((error: unknown) => {
-        throw error;
-      });
+      poll = conn.call("endpoint_inbox_next", { wait_s: wait }, (wait + 20) * 1000).then(
+        (value): Polled => ({ ok: true, value }),
+        (error: unknown): Polled => ({ ok: false, error }),
+      );
     };
     startPoll();
     while (!this.stopped && signal?.aborted !== true) {
@@ -132,25 +138,29 @@ export class RelayWorker {
         startPoll();
         continue;
       }
-      let polled: unknown;
-      try {
-        polled = await current;
-      } catch (error) {
-        if (this.stopped) break;
-        log("relay_poll_error", { error: error instanceof Error ? error.message : String(error) });
+      const result = await current;
+      if (!result.ok) {
+        if (this.stopped || signal?.aborted) break;
+        log("relay_poll_error", { error: result.error instanceof Error ? result.error.message : String(result.error) });
         await sleep(1_500);
         startPoll();
         continue;
       }
+      const polled = result.value;
       startPoll(); // the next poll waits while this item is worked on
       for (const item of extractItems(polled)) {
-        // control items in order; events concurrently, so a slow turn never holds back the next event or a stop
-        const task = this.handle(item).catch((error: unknown) => log("relay_item_error", { error: error instanceof Error ? error.message : String(error) }));
+        // start_session must open the session before an event of the same batch is claimed; two events never wait for each other,
+        // and a stop is never held behind a slow turn
+        const kind = String(item.kind ?? item.item_kind ?? "").toLowerCase();
+        const isEvent = kind === "webhook" || kind === "event" || extractTool(item).toLowerCase() === "deliver";
+        const run = (): Promise<void> => this.handle(item).catch((error: unknown) => log("relay_item_error", { error: error instanceof Error ? error.message : String(error) }));
+        const task = isEvent ? this.control.then(run) : (this.control = this.control.then(run));
         inFlight.add(task);
-        void task.finally(() => inFlight.delete(task));
+        void task.then(() => inFlight.delete(task));
       }
     }
     await Promise.allSettled([...inFlight]);
+    if (poll) await Promise.race([poll, sleep(500)]);
     await conn.close();
   }
 

@@ -187,7 +187,9 @@ export class WorldServices implements Services {
     this.cards.clear();
     this.people.clear();
     for (const c of this.companies) {
-      for (const p of c.people) this.people.set(p.email.toLowerCase(), { person: p, company: c });
+      for (const p of c.people) {
+        for (const key of [p.email.toLowerCase(), p.id.toLowerCase()]) if (key) this.people.set(key, { person: p, company: c });
+      }
       // a rich listing carries its own card; a thin one is asked for each company's card
       if (c.people.length > 0 || !this.bound.companyCard) this.cards.set(c.id, cardOf(c));
     }
@@ -219,6 +221,7 @@ export class WorldServices implements Services {
     if (!this.bound.resolve) return this.ledger().resolve(email);
     const found = await this.call("resolve", { email, person: email, address: email }, (p) => toResolution(p));
     this.people.set(email.toLowerCase(), found);
+    if (found.person?.id) this.people.set(found.person.id.toLowerCase(), found);
     return found;
   }
 
@@ -363,10 +366,13 @@ export function projectArgs(schema: Record<string, unknown> | undefined, args: R
   const props = (schema.properties ?? {}) as Record<string, unknown>;
   const names = Object.keys(props);
   if (names.length === 0) return clean;
+  // A door may name a field by one of our synonyms ("message" for our "body"): find the canonical name too.
+  const reverse: Record<string, string[]> = {};
+  for (const [canonical, aliases] of Object.entries(SYNONYMS)) for (const alias of aliases) (reverse[alias] ??= []).push(canonical);
   const out: Record<string, unknown> = {};
   for (const name of names) {
     const n = norm(name);
-    const source = [name, ...(SYNONYMS[n] ?? []), ...Object.keys(clean).filter((k) => k !== name && overlaps(k, name))].find((k) => clean[k] !== undefined);
+    const source = [name, ...(SYNONYMS[n] ?? []), ...(reverse[n] ?? []), ...Object.keys(clean).filter((k) => k !== name && overlaps(k, name))].find((k) => clean[k] !== undefined);
     if (source !== undefined) out[name] = clean[source];
   }
   return out;
@@ -416,8 +422,8 @@ function scrub(value: unknown): unknown {
 }
 
 function toCompanies(payload: unknown): Company[] {
-  const single = payload && typeof payload === "object" && !Array.isArray(payload) && !Object.values(payload).some(Array.isArray) ? [payload] : undefined;
-  return listOf(single ? [single] : payload).map((c, i) => {
+  const one = payload && typeof payload === "object" && !Array.isArray(payload) && !Object.values(payload).some(Array.isArray) ? (payload as Record<string, unknown>) : undefined;
+  return listOf(one ? [one] : payload).map((c, i) => {
     const id = str(pick(c, ["id", "company_id", "prospect_id", "slug", "key"])) || norm(str(pick(c, ["name", "company_name"]))) || `company-${i + 1}`;
     const stackRaw = pick(c, ["stack", "tech", "technologies", "tech_stack", "tools", "languages"]);
     const notesRaw = pick(c, ["public_notes", "notes"]);
