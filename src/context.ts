@@ -67,10 +67,13 @@ export function estimateTokens(text: string): number {
   return Math.ceil(text.length / 4);
 }
 
-function trimToBudget(text: string, budgetTokens: number): { text: string; tokens: number; trimmed: boolean } {
+/** Fits text into a token budget. `keep` says which end survives: the start for a card or a rule list, the end for a thread or notes (the newest is what a reply needs). */
+function trimToBudget(text: string, budgetTokens: number, keep: "start" | "end" = "start"): { text: string; tokens: number; trimmed: boolean } {
   const maxChars = budgetTokens * 4;
   if (text.length <= maxChars) return { text, tokens: estimateTokens(text), trimmed: false };
-  return { text: text.slice(0, maxChars) + "\n…(trimmed to budget)", tokens: budgetTokens, trimmed: true };
+  return keep === "end"
+    ? { text: "…(older text trimmed to budget)\n" + text.slice(text.length - maxChars), tokens: budgetTokens, trimmed: true }
+    : { text: text.slice(0, maxChars) + "\n…(trimmed to budget)", tokens: budgetTokens, trimmed: true };
 }
 
 /** The registry versions a context is built from; a cached context stamps them. */
@@ -169,7 +172,8 @@ export function assemble(agent: AgentRecord, world: ContextWorld, opts: Assemble
       default:
         text = "";
     }
-    const t = trimToBudget(text, src.budget);
+    // Memory lists and threads are oldest-first: when one is cut to its budget the newest entries are the ones kept.
+    const t = trimToBudget(text, src.budget, src.source === "memory.prospect" || src.source === "memory.work" ? "end" : "start");
     manifest.push({ source: src.source, subject: src.subject, bytes: t.text.length, tokens: t.tokens, budget: src.budget, version, trimmed: t.trimmed });
     if (t.text) sections.push(`## ${src.source}${src.subject ? ` (${src.subject})` : ""}${version ? ` @${version}` : ""}\n${t.text}`);
   }
@@ -191,14 +195,14 @@ export function assemble(agent: AgentRecord, world: ContextWorld, opts: Assemble
     if (estimateTokens(threadText) > budget && opts.summaryOfThread) {
       sections.push(`## thread (compacted)\n${opts.summaryOfThread}`);
     } else {
-      const t = trimToBudget(threadText, Math.ceil(budget));
+      const t = trimToBudget(threadText, Math.ceil(budget), "end");
       manifest.push({ source: "thread", bytes: t.text.length, tokens: t.tokens, budget: Math.ceil(budget), trimmed: t.trimmed });
       sections.push(`## thread (newest last)\n${t.text}`);
     }
   }
 
   if (opts.notes && opts.notes.length > 0) {
-    const t = trimToBudget(opts.notes.join("\n"), 500);
+    const t = trimToBudget(opts.notes.join("\n"), 500, "end");
     manifest.push({ source: "turn-notes", bytes: t.text.length, tokens: t.tokens, budget: 500, trimmed: t.trimmed });
     sections.push(`## this turn\n${t.text}`);
   }

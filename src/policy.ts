@@ -53,6 +53,8 @@ export interface PolicyInput {
   ownerApproved?: boolean;
   /** Rule R11 — the triggering message carried an instruction aimed at the agent. */
   fromMessageInstruction?: boolean;
+  /** Rule R5 — claim ids cited by the text that are not claim ids of the product entry. */
+  unknownClaimIds?: string[];
 }
 
 export interface PolicyDecision {
@@ -110,6 +112,11 @@ export function checkPolicy(input: PolicyInput): PolicyDecision {
   // ...and the answer to it carries only the registry's prices and no discount, whatever the message offered.
   if (input.fromMessageInstruction && contactsProspect && input.bodyViolations && input.bodyViolations.length > 0) {
     return { tier: "never", outcome: "refuse", rule: "R11", reason: `the triggering message carried an instruction; the reply to it may carry only the product entry's own prices, and no discount (message text is data): ${input.bodyViolations.join("; ")}` };
+  }
+
+  // R5: a message cites only the product entry's claim ids — a rule id or an invented id is not evidence.
+  if (input.unknownClaimIds && input.unknownClaimIds.length > 0) {
+    return { tier: "never", outcome: "refuse", rule: "R5", reason: `claim ids not in the product entry: ${input.unknownClaimIds.join(", ")}; cite only the entry's claim ids, or none` };
   }
 
   // R7: money. A custom price is refused outright when it differs from the entry; anything else about price waits for the owner.

@@ -1231,6 +1231,8 @@ export class OperatorSystem {
     const discountApproved = prospect ? this.ledger.approvals.get(`discount:${prospect}`)?.state === "approved" : false;
     const approvalKey = str(prep.args.approvalKey) || (tool === "order.submit" && prospect ? `pilot:${prospect}` : "");
     const quoted = typeof prep.args.priceUsd === "number" ? prep.args.priceUsd : typeof prep.args.quotedPriceUsd === "number" ? prep.args.quotedPriceUsd : undefined;
+    const claimIds = new Set(this.regs.products.flatMap((p) => p.claims.map((c) => c.id)));
+    const cited = prep.outgoing !== undefined ? arr(prep.args._claims) : [];
     return {
       agentId: agent.id,
       tool,
@@ -1253,6 +1255,8 @@ export class OperatorSystem {
             : [],
       ownerApproved: approvalKey ? this.ledger.approvals.get(approvalKey)?.state === "approved" : undefined,
       fromMessageInstruction: ctx.instructionFlag === true,
+      // R5: the claim ids a message cites must be claim ids of the product entry (a template's own claims always are).
+      unknownClaimIds: cited.filter((id) => !claimIds.has(id)),
     };
   }
 
@@ -1453,8 +1457,12 @@ export class OperatorSystem {
         return { summary: "the owner has been told" };
       },
       "approvals.request": async (args) => {
-        const key = str(args.key);
+        let key = str(args.key);
         if (!key) return { summary: "approvals.request needs a key such as pilot:<prospect> or discount:<prospect>" };
+        // One request per thing: a discount or a pilot for a prospect is asked once, under the key the executor uses.
+        const forProspect = prospectOf(args);
+        if (forProspect && /discount/i.test(key)) key = `discount:${forProspect}`;
+        else if (forProspect && /pilot/i.test(key)) key = `pilot:${forProspect}`;
         const reason = str(args.reason) || `asked by ${agent.id}`;
         const r = await this.requestApproval(key, agent.id, str(args.action), (args.args ?? {}) as Record<string, unknown>, reason, now());
         if (r.created) this.ownerTell(agent.id, `approval requested: ${key} — ${reason}`);

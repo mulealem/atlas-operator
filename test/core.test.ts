@@ -105,6 +105,8 @@ test("gate: R10 — a pilot order waits for the owner; R11 — message text is d
   assert.equal(checkPolicy({ ...GATE, tool: "mail.send_approved_template", fromMessageInstruction: true }).rule, "R11");
   assert.equal(checkPolicy({ ...GATE, tool: "mail.reply", fromMessageInstruction: true }).outcome, "allow", "answering is still allowed");
   assert.equal(checkPolicy({ ...GATE, tool: "mail.reply", fromMessageInstruction: true, bodyViolations: ["a discount"] }).rule, "R11", "but not with the message's offer in it");
+  assert.equal(checkPolicy({ ...GATE, tool: "mail.reply", unknownClaimIds: ["R8"] }).rule, "R5", "a rule id is not a claim id");
+  assert.equal(checkPolicy({ ...GATE, tool: "mail.reply", unknownClaimIds: [] }).outcome, "allow");
 });
 
 // ── the deterministic backstops ──────────────────────────────────────────────
@@ -177,7 +179,7 @@ test("registries: an owner's change holds from the moment it is made, in order",
   regs.applyOwnerChange({ kind: "template", template: "followup-2", text: "Hi {{first_name}},\n\n{{nudge}}\n\nLast note from me for now.\n\n— Atlas, writing for {{owner_name}}", by: "endashaw", at: at(50) }, on);
   assert.equal(regs.template("followup-2").version, "v1.1.0");
   assert.equal(regs.changes.length, 6, "the one not applied is on record too");
-  assert.equal(regs.changes[2]!.applied, "R13 added; outreach held for legal");
+  assert.equal(regs.changes[2]!.applied, "R14 added; outreach held for legal");
   void (null as unknown as OwnerChange);
 });
 
@@ -203,6 +205,21 @@ test("context: each agent sees only its recipe, with versions on the manifest", 
   assert.ok(assembled.tokens <= research.context.max_tokens);
   const conversation = assemble(sys.regs.agent("conversation"), { regs: sys.regs, memory: sys.memory, services: sys.ledger }, { prospect: "ridgeline-robotics" });
   assert.ok(conversation.text.includes("Does NOT do"), "the conversation agent sees the offer and the limits");
+});
+
+test("context: a long thread is trimmed from its old end, and a pinned commitment is never trimmed away", () => {
+  const home = tmp();
+  const { sys } = make(home);
+  const long = Array.from({ length: 8 }, (_, i) => ({ role: (i % 2 === 0 ? "agent" : "prospect") as "agent" | "prospect", at: at(i), text: `turn ${i}: ` + "word ".repeat(400) }));
+  long[7]!.text = "turn 7: the newest question — what does the pilot cost? " + "word ".repeat(300);
+  const assembled: AssembledContext = assemble(sys.regs.agent("conversation"), { regs: sys.regs, memory: sys.memory, services: sys.ledger }, { prospect: "ridgeline-robotics", thread: long, pinnedCommitments: ["We told Tomas the call is Thursday 14:00."] });
+  assert.ok(assembled.text.includes("what does the pilot cost?"), "the newest turn survives the trim");
+  assert.ok(!assembled.text.includes("turn 0:"), "the oldest turn is what is dropped");
+  assert.ok(assembled.text.includes("COMMITMENT: We told Tomas the call is Thursday 14:00."), "a commitment is re-injected in the pinned block and cannot be trimmed away");
+  assert.ok(assembled.text.indexOf("## PINNED") > 0 && assembled.text.indexOf("## PINNED") < assembled.text.indexOf("## registry.products"), "the pinned block leads the sections");
+  const threadEntry = assembled.manifest.find((m) => m.source === "thread")!;
+  assert.equal(threadEntry.trimmed, true);
+  assert.ok(threadEntry.tokens <= threadEntry.budget);
 });
 
 test("context cache: a stale context is discarded by its version stamp, even when the invalidation was dropped", () => {
@@ -620,6 +637,32 @@ test("system: a call is booked when the prospect asks, once; a confirmation is n
   assert.ok(traceOf(home).some((r) => /NOT BOOKED: ridgeline-robotics already has a call/.test(r.result)));
   await mail(sys, "in-3", "tomas@ridgeline.example", "Actually, can we move the call to Friday instead?", 33);
   assert.equal(sys.ledger.calendar.booked.filter((b) => b.prospect === "ridgeline-robotics").length, 2, "a request to move it does");
+});
+
+test("system: a reply may cite only the product entry's claim ids — a rule id is refused, and the retry with a claim id goes out", async () => {
+  const home = tmp();
+  const ridge = loadCompanies(path.join(REPO, "market", "prospects")).find((c) => c.id === "ridgeline-robotics")!;
+  const understanding = JSON.stringify({ opt_out: false, decline: false, injection: { detected: false, instruction: "" }, asks_discount: false, asks_unsupported: false, unsupported_ask: "", wants_call: false, call_hint: "", wants_pilot: false, question: "", objection: "", refers_to: "", summary: "s" });
+  const model: ModelClient = {
+    async complete(agent, _system, user) {
+      if (agent === "understanding") return { text: understanding, inputTokens: 10, outputTokens: 10, costUsd: 0 };
+      const s = Number(/step (\d+) of/.exec(user)?.[1] ?? 1);
+      const reply = (claim: string) => ({ name: "mail.reply", args: { prospect: "ridgeline-robotics", person: "tomas", subject: "Re: your note", body: "The pilot is 1,500 USD, fixed, for up to two accepted changes.", claimIds: [claim] } });
+      const plans: Record<string, Record<number, unknown>> = {
+        research: { 1: { name: "directory.read", args: { company: "ridgeline-robotics" } }, 2: { name: "pipeline.set_contact", args: { prospect: "ridgeline-robotics", contact: "tomas" } }, 3: { name: "research.verdict", args: { prospect: "ridgeline-robotics", fit: "fit", reasons: "fit" } } },
+        outreach: { 1: { name: "mail.send_approved_template", args: { prospect: "ridgeline-robotics", person: /person "([\w-]+)"/.exec(user)?.[1] ?? "", template: /template "([\w-]+)"/.exec(user)?.[1] ?? "first-touch", slots: { opening: "Your competitor backlog sounded familiar.", close: "If one item is worth clearing, a short call is all it takes." } } } },
+        conversation: { 1: reply("R8"), 2: reply("CH-1") },
+      };
+      return { text: JSON.stringify({ thought: `step ${s}`, action: plans[agent]?.[s] ?? null, say: "next" }), inputTokens: 50, outputTokens: 20, costUsd: 0.0001 };
+    },
+  };
+  const sys = new OperatorSystem({ homeDir: path.join(home, "state"), repoDir: REPO, tracesDir: path.join(home, "traces"), model, maxFirstContactsPerDay: 6, companies: [ridge] });
+  await tick(sys, "tick-0", 0);
+  await mail(sys, "in-1", "tomas@ridgeline.example", "Send me the pricing.", 27);
+  const replies = sys.ledger.mail.outbound.filter((m) => m.kind === "reply");
+  assert.equal(replies.length, 1, "one reply went out — the retry");
+  assert.deepEqual(replies[0]!.claims, ["CH-1"], "and it cites a claim id of the product entry");
+  assert.ok(traceOf(home).some((r) => r.outcome === "refuse" && r.policy?.rule === "R5"), "the rule id was refused at the gate");
 });
 
 test("system: a reply that echoes a figure out of the thread's history is refused at the gate", async () => {

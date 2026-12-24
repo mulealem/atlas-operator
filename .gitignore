@@ -3,7 +3,8 @@ dist/
 *.log
 .zcode-site/
 .zcode-site.json
-run/
+run/*
+!run/sales-week.json
 
 __pycache__/
 *.pyc
