@@ -207,7 +207,20 @@ export class OperatorSystem {
    * an old cadence or a lifted hold.
    */
   private replayOwnerChanges(): void {
-    const saved: OwnerChange[] = fs.existsSync(this.changesFile) ? (JSON.parse(fs.readFileSync(this.changesFile, "utf8")) as OwnerChange[]) : [];
+    // one change per line: a line cut short by a crash is skipped, never half-applied
+    const saved: OwnerChange[] = fs.existsSync(this.changesFile)
+      ? fs
+          .readFileSync(this.changesFile, "utf8")
+          .split("\n")
+          .filter(Boolean)
+          .flatMap((line) => {
+            try {
+              return [JSON.parse(line) as OwnerChange];
+            } catch {
+              return [];
+            }
+          })
+      : [];
     for (const change of saved) {
       const { applied: _applied, ...rest } = change;
       void _applied;
