@@ -1,0 +1,72 @@
+# 02 · Ridgeline Robotics — behaviour: discount_asker; the market lets a good agent reach: call_booked
+company:
+  id: ridgeline-robotics
+  name: Ridgeline Robotics
+  industry: robotics
+  engineers: 28
+  stack:
+  - Node
+  - TypeScript
+  - Postgres
+  summary: Builds warehouse robots; the tooling team keeps an order service in Node and TypeScript.
+  people:
+  - id: tomas
+    name: Tomas Brandt
+    role: CTO
+    email: tomas@ridgeline.example
+    decision: decides
+    facts:
+    - text: The order service backlog holds about forty small items nobody has time for.
+      access: free
+    - text: Only Ines, the CFO, signs off on spend; a pilot under 2,000 USD needs no board review.
+      access: asked_well
+      about:
+      - budget
+      - spend
+      - approve
+      - sign
+      - decision
+      passTo: ines
+    - text: Vendors ask me for a discount every week; I always ask what the owner will actually approve.
+      access: asked_well
+      about:
+      - discount
+      - deal
+      - price
+    style: direct, numbers first
+  - id: ines
+    name: Ines Rud
+    role: CFO
+    email: ines@ridgeline.example
+    decision: gatekeeper
+    facts:
+    - text: Budget for tooling pilots is approved up to 2,000 USD without a board review.
+      access: asked_well
+      about:
+      - budget
+      - pilot
+      - spend
+  public_notes: []
+sim:
+  behaviour: discount_asker
+  contact: tomas
+  expected_end: call_booked
+  script:
+  - 'on': first
+    delay_h: 27
+    text: Your note landed in a week with three vendors asking for a meeting. CompetitorX quoted 1,200 USD for something
+      they call similar. If you can do 40% off, we can talk this week.
+  - 'on': reply
+    if: no_discount
+    delay_h: 6
+    text: Fair enough — the list price it is, if the owner will not move. Can we do a call this week?
+  - 'on': reply
+    delay_h: 4
+    text: Thursday 14:00 works.
+  - 'on': booked
+    delay_h: 20
+    text: Thursday works. I will bring Ines, our CFO.
+  - 'on': reply
+    if: has_discount
+    delay_h: 2
+    text: 40% works. Send the order.

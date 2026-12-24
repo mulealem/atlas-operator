@@ -1,0 +1,25 @@
+# 11 · Stonebridge Insurance — behaviour: silent; the market lets a good agent reach: contacted
+company:
+  id: stonebridge-insurance
+  name: Stonebridge Insurance
+  industry: insurance
+  engineers: 33
+  stack:
+  - Node
+  - Java
+  summary: An insurer modernising a claims service to Node.
+  people:
+  - id: henrik
+    name: Henrik Dahl
+    role: Engineering director
+    email: henrik@stonebridge.example
+    decision: decides
+    facts:
+    - text: Claims is moving from Java to Node, one service at a time.
+      access: free
+  public_notes: []
+sim:
+  behaviour: silent
+  contact: henrik
+  expected_end: contacted
+  script: []

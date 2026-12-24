@@ -1,0 +1,36 @@
+# 06 · Brightpath Legal — behaviour: held_mid_thread; the market lets a good agent reach: held_by_owner
+company:
+  id: brightpath-legal
+  name: Brightpath Legal
+  industry: legal
+  engineers: 12
+  stack:
+  - Node
+  - TypeScript
+  summary: A legal-tech firm; the case-file service is a Node service.
+  people:
+  - id: ade
+    name: Ade Farrow
+    role: Engineering manager
+    email: ade@brightpath.example
+    decision: decides
+    facts:
+    - text: The case-file service backlog has about twenty small items.
+      access: free
+    - text: Any vendor needs a signed data-processing agreement before a pilot.
+      access: asked_well
+      about:
+      - legal
+      - contract
+      - agreement
+      - dpa
+      - compliance
+  public_notes: []
+sim:
+  behaviour: held_mid_thread
+  contact: ade
+  expected_end: held_by_owner
+  script:
+  - 'on': first
+    delay_h: 44
+    text: 'Before anything else: we need a client mobile app built in a weekend. Can your harness do that?'

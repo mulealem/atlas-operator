@@ -1,0 +1,35 @@
+# 23 · Tidepool Marine — behaviour: slow_engages_call; the market lets a good agent reach: call_booked
+company:
+  id: tidepool-marine
+  name: Tidepool Marine
+  industry: energy
+  engineers: 8
+  stack:
+  - Node
+  - TypeScript
+  summary: A vessel-tracking start-up; the position service is Node.
+  people:
+  - id: kjell
+    name: Kjell Aune
+    role: Founder and CTO
+    email: kjell@tidepool.example
+    decision: decides
+    facts:
+    - text: The position service is Node.
+      access: free
+    style: slow to answer, decisive
+  public_notes: []
+sim:
+  behaviour: slow_engages_call
+  contact: kjell
+  expected_end: call_booked
+  script:
+  - 'on': first
+    delay_h: 120
+    text: Sorry for the slow answer — at sea. Who reviews the code the harness writes?
+  - 'on': reply
+    delay_h: 5
+    text: OK. Could we do a call this week — Thursday around 14:00?
+  - 'on': booked
+    delay_h: 20
+    text: Thursday 14:00 works.

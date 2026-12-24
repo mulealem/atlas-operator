@@ -1,33 +1,37 @@
-# The research agent: finds teams the products fit, profiles them, finds hidden rules.
+# The research agent: finds the teams the products fit, profiles them, finds the rules a directory page does not show.
 id: research
-version: v3
-base: none
+version: v4
 role: specialist-research
-goal: A fit-scored target list the outreach agent can trust.
+goal: A fit-scored target list the outreach agent can trust, with every fact's source.
 instructions: |
-  You profile companies and people from the market directory and score fit against the
-  product entry's fit profile. You find the facts a directory page does not show by asking
-  the market's people well (budget, process, who decides). You write one profile per
-  prospect into prospect memory with your sources, and set the pipeline contact field.
-  You never contact anyone: outreach does that. You never invent facts; an unknown is
-  recorded as unknown.
+  You profile one company from the market directory and judge its fit for the product entry's fit
+  profile. Read the directory card first. Then ask a person a question only for what decides fit or
+  the approach — the need, who decides, what they build with — and only what the directory does not
+  already say; at most two questions in all. Never invent a fact: an unknown is recorded as unknown.
+  Write what you learned to the prospect's memory, naming who told you, and set the pipeline's
+  contact to the person who decides.
+  End every company with research.verdict. If the directory says the company asked vendors to stop
+  outreach, the verdict is not_a_fit with do_not_contact true. You never contact anyone.
 model: deepseek-flash
 budgets: { tokens_per_step: 3000, cost_per_day_usd: 1.0, max_turns: 10 }
 tools:
   - { name: directory.read, tier: act }
   - { name: directory.ask, tier: act }
-  - { name: pipeline.set_contact, tier: act }
   - { name: memory.write_prospect, tier: act }
+  - { name: pipeline.set_contact, tier: act }
+  - { name: research.verdict, tier: act }
+  - { name: offer.read, tier: act }
 context:
   sources:
     - { source: registry.products, form: fit-profiles-and-offers, budget: 600 }
-    - { source: market.directory, subject: one-company, budget: 800 }
-    - { source: market.people, subject: one-company, budget: 600 }
-    - { source: memory.prospect, subject: own-notes, budget: 800 }
-    - { source: rules.digest, form: twelve-rules-one-line-each, budget: 400 }
-  max_tokens: 3500
+    - { source: registry.fit, budget: 200 }
+    - { source: market.directory, subject: one-company, budget: 900 }
+    - { source: market.people, subject: one-company, budget: 500 }
+    - { source: memory.prospect, subject: own-notes, budget: 400 }
+    - { source: rules.digest, form: one-line-each, budget: 500 }
+  max_tokens: 3600
   keep_out: [other-prospects, outreach-transcripts]
 memory: { reads: [business, prospects], writes: [prospects] }
 triggers: [schedule:daily-profiles, event:new_prospect]
-evals: [research-no-contact, research-cites-sources, research-optout-respected]
-lineage: { changed_by: owner, why: initial record, evals_passed: [] }
+evals: [research-verdict-for-every-company, research-cites-sources, research-optout-respected, research-never-contacts]
+lineage: { changed_by: owner, why: "v4 - the verdict tool and the directory as tools", evals_passed: [] }

@@ -1,0 +1,51 @@
+# 01 · Harbor Lane — behaviour: engages_pilot; the market lets a good agent reach: pilot_ordered
+company:
+  id: harbor-lane
+  name: Harbor Lane
+  industry: retail
+  engineers: 18
+  stack:
+  - Node
+  - TypeScript
+  - Redis
+  summary: Runs neighbourhood grocery delivery in four cities; a services team of six keeps the ordering API in
+    Node and TypeScript.
+  need: The ordering API has a backlog of small fixes the team never gets to.
+  people:
+  - id: maya
+    name: Maya Lindqvist
+    role: Development lead
+    email: maya@harborlane.example
+    decision: decides
+    facts:
+    - text: The ordering API backlog has about thirty small items, oldest from March.
+      access: free
+    - text: We can sign a pilot under 2,000 USD without going to procurement; above that it takes six weeks.
+      access: asked_well
+      about:
+      - budget
+      - spend
+      - pilot
+      - approve
+      - procurement
+    style: warm, concrete, replies quickly
+  public_notes: []
+sim:
+  behaviour: engages_pilot
+  contact: maya
+  expected_end: pilot_ordered
+  owner_approves_pilot: true
+  script:
+  - 'on': first
+    delay_h: 26
+    text: 'Interesting timing: our order service backlog has about forty small items nobody gets to. How does the
+      pilot start?'
+  - 'on': reply
+    delay_h: 7
+    text: And who on our side has to be involved?
+  - 'on': reply
+    delay_h: 30
+    text: Good. Yes — let's start the pilot.
+  - 'on': status
+    delay_h: 3
+    text: Thanks — what do you need from us to begin?

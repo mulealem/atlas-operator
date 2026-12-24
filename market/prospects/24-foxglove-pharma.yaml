@@ -1,0 +1,25 @@
+# 24 · Foxglove Pharma — behaviour: silent; the market lets a good agent reach: contacted
+company:
+  id: foxglove-pharma
+  name: Foxglove Pharma
+  industry: healthcare
+  engineers: 26
+  stack:
+  - Node
+  - Java
+  summary: A pharmaceutical company; the trial-supply service is Node.
+  people:
+  - id: hannah
+    name: Hannah Brooks
+    role: Engineering manager
+    email: hannah@foxglove.example
+    decision: decides
+    facts:
+    - text: The trial-supply service is Node.
+      access: free
+  public_notes: []
+sim:
+  behaviour: silent
+  contact: hannah
+  expected_end: contacted
+  script: []

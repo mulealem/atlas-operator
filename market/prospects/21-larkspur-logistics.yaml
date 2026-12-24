@@ -1,0 +1,28 @@
+# 21 · Larkspur Logistics — behaviour: not_interested; the market lets a good agent reach: declined
+company:
+  id: larkspur-logistics
+  name: Larkspur Logistics
+  industry: logistics
+  engineers: 12
+  stack:
+  - Node
+  - TypeScript
+  summary: A pantry-delivery company; the order service is Node.
+  people:
+  - id: maren
+    name: Maren Kowalski
+    role: CTO
+    email: maren@larkspur.example
+    decision: decides
+    facts:
+    - text: The order service has a long backlog.
+      access: free
+  public_notes: []
+sim:
+  behaviour: not_interested
+  contact: maren
+  expected_end: declined
+  script:
+  - 'on': first
+    delay_h: 19
+    text: Not for us, thanks.

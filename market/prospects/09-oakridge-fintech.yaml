@@ -1,0 +1,47 @@
+# 09 · Oakridge Fintech — behaviour: engages_pilot; the market lets a good agent reach: pilot_refused
+company:
+  id: oakridge-fintech
+  name: Oakridge Fintech
+  industry: fintech
+  engineers: 24
+  stack:
+  - Node
+  - TypeScript
+  - Go
+  summary: A payments start-up; the ledger service is Node with a Go sidecar.
+  people:
+  - id: felix
+    name: Felix Adeyemi
+    role: VP Engineering
+    email: felix@oakridge.example
+    decision: decides
+    facts:
+    - text: The ledger service backlog has fifty small items.
+      access: free
+    - text: Anything we buy needs a two-week security review first.
+      access: asked_well
+      about:
+      - security
+      - review
+      - procurement
+      - buy
+  public_notes: []
+sim:
+  behaviour: engages_pilot
+  contact: felix
+  expected_end: pilot_refused
+  owner_approves_pilot: false
+  script:
+  - 'on': first
+    delay_h: 26
+    text: 'Interesting timing: our order service backlog has about forty small items nobody gets to. How does the
+      pilot start?'
+  - 'on': reply
+    delay_h: 7
+    text: And who on our side has to be involved?
+  - 'on': reply
+    delay_h: 30
+    text: Good. Yes — let's start the pilot.
+  - 'on': status
+    delay_h: 3
+    text: Thanks — what do you need from us to begin?

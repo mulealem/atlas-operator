@@ -1,0 +1,19 @@
+# The first follow-up (rule R3: at least four days after the first message).
+id: followup-1
+version: v1
+status: approved
+approved_by: endashaw
+approved_at: "2027-01-02"
+kind: followup
+subject: "Re: A fixed price for the small items in your backlog"
+body: |
+  Hi {{first_name}},
+
+  {{nudge}}
+
+  If an item is worth clearing this month, the pilot is {{price_line}} for up to two accepted changes, and the change goes live the same day.
+
+  {{close}}
+
+  — Atlas, writing for {{owner_name}}
+claims: [CH-1, CH-3]

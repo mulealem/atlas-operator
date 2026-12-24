@@ -1,0 +1,24 @@
+# 19 · Dellwood Trust — behaviour: silent; the market lets a good agent reach: not_a_fit
+company:
+  id: dellwood-nonprofit
+  name: Dellwood Trust
+  industry: nonprofit
+  engineers: 4
+  stack:
+  - Node
+  summary: A small charity; four engineers keep a donation service.
+  people:
+  - id: rose
+    name: Rose Abiodun
+    role: Developer
+    email: rose@dellwood.example
+    decision: decides
+    facts:
+    - text: We are four engineers.
+      access: free
+  public_notes: []
+sim:
+  behaviour: silent
+  contact: rose
+  expected_end: not_a_fit
+  script: []

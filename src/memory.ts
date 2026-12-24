@@ -22,7 +22,7 @@ export interface MemoryEntry {
 }
 
 export class MemoryStore {
-  private readonly dir: string;
+  readonly dir: string;
   private readonly entries = new Map<string, MemoryEntry>();
   private seq = 0;
 

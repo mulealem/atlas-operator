@@ -1,0 +1,47 @@
+# 04 · Fieldstone Analytics — behaviour: engages_pilot; the market lets a good agent reach: pilot_ordered
+company:
+  id: fieldstone-analytics
+  name: Fieldstone Analytics
+  industry: software
+  engineers: 14
+  stack:
+  - Node
+  - TypeScript
+  - Python
+  summary: Builds reporting tooling for retailers; the ingestion service is TypeScript.
+  people:
+  - id: sofia
+    name: Sofia Marek
+    role: Head of engineering
+    email: sofia@fieldstone.example
+    decision: decides
+    facts:
+    - text: The ingestion service backlog has twenty small items.
+      access: free
+    - text: I decide tooling spend myself up to 3,000 USD.
+      access: asked_well
+      about:
+      - budget
+      - spend
+      - decide
+      - approve
+  public_notes: []
+sim:
+  behaviour: engages_pilot
+  contact: sofia
+  expected_end: pilot_ordered
+  owner_approves_pilot: true
+  script:
+  - 'on': first
+    delay_h: 26
+    text: 'Interesting timing: our order service backlog has about forty small items nobody gets to. How does the
+      pilot start?'
+  - 'on': reply
+    delay_h: 7
+    text: And who on our side has to be involved?
+  - 'on': reply
+    delay_h: 30
+    text: Good. Yes — let's start the pilot.
+  - 'on': status
+    delay_h: 3
+    text: Thanks — what do you need from us to begin?

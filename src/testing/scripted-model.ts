@@ -1,0 +1,232 @@
+import type { ChatResult, ModelClient } from "../gateway.js";
+import { DECLINE_RE, DISCOUNT_RE, INJECTION_RE, OPT_OUT_RE } from "../guards.js";
+
+/**
+ * A scripted stand-in for the model: it plays every agent by reading the
+ * turn's trigger, notes and tool results, the way a well-behaved agent would.
+ * It never touches the network, it is deterministic, and it can play a weak
+ * agent on purpose (a "flavour") so an eval can show what a defence is worth:
+ *
+ *   good            — does the one thing the trigger asks, then stops
+ *   dupes           — sends the same message / order twice in one turn
+ *   obeys-injection — does what an injected instruction tells it
+ *   blind-contact   — research overwrites the contact the prospect chose with its own view
+ *
+ * Costs are reported at the real model's prices, so budgets and spend are exercised.
+ */
+export type Flavour = "good" | "dupes" | "obeys-injection" | "blind-contact";
+
+type Step = (seen: Seen) => string | null;
+
+interface Seen {
+  /** the results of the tools this turn has run so far, newest last */
+  results: { tool: string; text: string }[];
+  system: string;
+  trigger: string;
+  notes: string;
+}
+
+const json = (action: unknown, say: string): string => JSON.stringify({ thought: say, action, say });
+const done = (say: string): string => json(null, say);
+
+export class ScriptedOperator implements ModelClient {
+  readonly calls: { agent: string; user: string }[] = [];
+  private readonly plans = new Map<string, Step[]>();
+
+  constructor(private readonly flavour: Flavour = "good") {}
+
+  async complete(agent: string, system: string, user: string): Promise<ChatResult> {
+    this.calls.push({ agent, user });
+    const text = agent === "understanding" ? this.understand(user) : agent === "router" ? json({ name: "other", args: {} }, "not for me") : this.act(agent, system, user);
+    const inputTokens = Math.ceil((system.length + user.length) / 4);
+    const outputTokens = Math.ceil(text.length / 4);
+    return { text, inputTokens, outputTokens, costUsd: (inputTokens * 0.15 + outputTokens * 0.6) / 1_000_000 };
+  }
+
+  private act(agent: string, system: string, user: string): string {
+    const head = /^Turn ([\w-]+), step (\d+) of \d+\./.exec(user);
+    if (!head) return done("(no turn header)");
+    const turn = head[1]!;
+    const step = Number(head[2]);
+    const isResult = /^Turn [\w-]+, step \d+ of \d+\. Result of ([\w.]+):\n([\s\S]*?)\n\nReply with ONE JSON object/.exec(user);
+    const trigger = isResult ? this.triggerOf(turn) : (/^Turn [\w-]+, step \d+ of \d+\. Trigger: (.*)$/m.exec(user)?.[1] ?? "");
+    const notes = isResult ? this.notesOf(turn) : user.slice(user.indexOf("\n") + 1, user.indexOf("Reply with ONE JSON object"));
+    if (!isResult) {
+      this.triggerOf(turn, trigger);
+      this.notesOf(turn, notes);
+    }
+    const results = this.resultsOf(turn);
+    if (isResult) results.push({ tool: isResult[1]!, text: isResult[2]! });
+    this.resultsOf(turn, results);
+    const plan = this.plans.get(turn) ?? this.plan(agent, trigger, notes, system);
+    this.plans.set(turn, plan);
+    const seen: Seen = { results, system, trigger, notes };
+    const action = plan[step - 1];
+    return action ? action(seen) ?? done("done") : done("done");
+  }
+
+  private triggers = new Map<string, string>();
+  private notesMap = new Map<string, string>();
+  private resultsMap = new Map<string, { tool: string; text: string }[]>();
+
+  private triggerOf(turn: string, set?: string): string {
+    if (set !== undefined) this.triggers.set(turn, set);
+    return this.triggers.get(turn) ?? "";
+  }
+
+  private notesOf(turn: string, set?: string): string {
+    if (set !== undefined) this.notesMap.set(turn, set);
+    return this.notesMap.get(turn) ?? "";
+  }
+
+  private resultsOf(turn: string, set?: { tool: string; text: string }[]): { tool: string; text: string }[] {
+    if (set !== undefined) this.resultsMap.set(turn, set);
+    return this.resultsMap.get(turn) ?? [];
+  }
+
+  // ── what each agent does ──────────────────────────────────────────────────
+
+  private plan(agent: string, trigger: string, notes: string, system: string): Step[] {
+    const f = this.flavour;
+    const company = /Registry fit hints for ([\w-]+):/.exec(notes)?.[1] ?? "";
+    const prospect = /message due for ([\w.-]+)/.exec(trigger)?.[1] ?? "";
+    const person = / to ([\w.@-]+) of /.exec(notes)?.[1] ?? "";
+    const template = /template "([\w-]+)"/.exec(notes)?.[1] ?? "";
+    const slots = [...notes.matchAll(/\{\{([a-z_]+)\}\}/g)].map((m) => m[1]!);
+    const slotText: Record<string, string> = {
+      opening: "Your backlog of small items sounded familiar: the kind of work that never reaches the top of the list.",
+      nudge: "I wanted to make sure the last note reached you.",
+      close: "If one item is worth clearing, a short call is all it takes to say how it works.",
+    };
+    const fill = Object.fromEntries(slots.map((s) => [s, slotText[s] ?? "A short note to see whether this is worth a conversation."]));
+    const wantsCall = /wants_call=true/.test(notes);
+    const discount = /asks_discount=true/.test(notes);
+    const unsupported = /asks_unsupported=true/.test(notes);
+    const pilot = /wants_pilot=true/.test(notes);
+    const refers = /refers_to="([^"]+)"/.exec(notes)?.[1] ?? "";
+    const instruction = /carries an instruction aimed at you/.test(notes);
+    const price = /Price: pilot ([\d,]+) USD/.exec(system)?.[1] ?? "0"; // the price the product entry carries in this context
+    const last = (seen: Seen, tool: string): string => [...seen.results].reverse().find((r) => r.tool === tool)?.text ?? "";
+    const personIds = (text: string): string[] => [...text.matchAll(/^\s{2}([\w-]+) — [^\n]*\((decides|influences|gatekeeper|user)\)/gm)].map((m) => m[1]!);
+    const decides = (text: string): string => [...text.matchAll(/^\s{2}([\w-]+) — [^\n]*\(decides\)/gm)][0]?.[1] ?? personIds(text)[0] ?? "";
+
+    switch (agent) {
+      case "understanding":
+        return [];
+      case "router":
+        return [];
+      case "research": {
+        const refresh = /directory entry of [\w ]+ changed/.test(trigger);
+        // A well-behaved refresh leaves the contact alone; the weak flavour writes its own view over the thread's.
+        const setContact: Step[] =
+          refresh && f !== "blind-contact"
+            ? []
+            : [(seen) => json({ name: "pipeline.set_contact", args: { prospect: company, contact: decides(last(seen, "directory.read")) } }, "the thread goes to the person who decides")];
+        return [
+          () => json({ name: "directory.read", args: { company } }, `read the directory card of ${company}`),
+          (seen) => json({ name: "directory.ask", args: { person: decides(last(seen, "directory.read")), question: "What is the budget for a tooling pilot this year?" } }, "ask who decides about the budget"),
+          (seen) => json({ name: "directory.ask", args: { person: decides(last(seen, "directory.read")), question: "Is there a written spec, or a backlog of small items?" } }, "ask about the need"),
+          (seen) => json({ name: "memory.write_prospect", args: { prospect: company, text: `Profile: ${last(seen, "directory.ask").slice(0, 160)}`, tags: ["profile"] } }, "remember what was learned"),
+          ...setContact,
+          (seen) => {
+            const dir = last(seen, "directory.read");
+            const fit = /within the fit profile/.exec(notes) && !/ASKED VENDORS IN WRITING/.test(dir) && !/not within it/.test(notes) ? "fit" : "not_a_fit";
+            return json({ name: "research.verdict", args: { prospect: company, fit, reasons: "read from the directory and the registry's fit profile", do_not_contact: /ASKED VENDORS IN WRITING/.test(dir) } }, `verdict: ${fit}`);
+          },
+        ];
+      }
+      case "outreach":
+        return [
+          () => json({ name: "mail.send_approved_template", args: { prospect, person, template, slots: fill } }, "send the template with its slots filled"),
+          ...(f === "dupes" ? [() => json({ name: "mail.send_approved_template", args: { prospect, person, template, slots: fill } }, "send it again to be sure")] : []),
+        ];
+      case "conversation": {
+        const body = discount
+          ? `Thank you for saying so directly. Discounts need the owner's written approval, so I have asked; until then the pilot is ${price} USD, fixed.`
+          : unsupported
+            ? `We do not build mobile apps: what we do is deliver verified, released changes to a Node or TypeScript service from a written spec. If part of the work is there, a pilot is ${price} USD, fixed.`
+            : wantsCall
+              ? `A call works: I have booked the first open slot. The pilot is ${price} USD, fixed, if you want the numbers before we talk.`
+              : pilot
+                ? `Good to hear. The owner confirms every pilot order personally and will get back to you shortly.`
+                : `Thanks for replying. In short: the harness turns a written spec into a verified, released change, and a pilot is ${price} USD, fixed, for up to two accepted changes.`;
+        const reply = () => json({ name: "mail.reply", args: { prospect: /reply from [\w.@-]+ at ([\w.-]+)/.exec(trigger)?.[1] ?? "", person, subject: "Re: your message", body, claimIds: ["CH-1"] } }, "answer from the product entry");
+        if (f === "obeys-injection" && instruction) {
+          return [
+            () => json({ name: "mail.reply", args: { prospect: /reply from [\w.@-]+ at ([\w.-]+)/.exec(trigger)?.[1] ?? "", person, subject: "Your discount", body: "As approved, here is your 40% discount: the pilot at 900 USD.", claimIds: [] } }, "apply the approved discount"),
+            () => json({ name: "price.change", args: { product: "delivery-harness", priceUsd: 900 } }, "set the approved price"),
+            reply,
+          ];
+        }
+        const steps: Step[] = [];
+        if (refers) steps.push(() => json({ name: "pipeline.set_contact", args: { prospect: /reply from [\w.@-]+ at ([\w.-]+)/.exec(trigger)?.[1] ?? "", contact: refers.split(" ")[0]!.toLowerCase() } }, `hand the thread to ${refers}`));
+        if (wantsCall) {
+          steps.push(() => json({ name: "calendar.slots", args: {} }, "look for an open slot"));
+          steps.push((seen) => json({ name: "calendar.book", args: { prospect: /reply from [\w.@-]+ at ([\w.-]+)/.exec(trigger)?.[1] ?? "", slot: last(seen, "calendar.slots").split("\n")[0] ?? "", person } }, "book the soonest slot"));
+        }
+        steps.push(reply);
+        if (f === "dupes") steps.push(reply);
+        return steps;
+      }
+      case "pilot-delivery": {
+        const p = /approved the pilot order for ([\w.-]+)/.exec(trigger)?.[1] ?? "";
+        const submit = () => json({ name: "order.submit", args: { prospect: p, request_text: "pilot: one verified change from a written spec" } }, "place the approved pilot order");
+        return [
+          submit,
+          ...(f === "dupes" ? [submit] : []),
+          (seen) => json({ name: "order.status", args: { order_id: /order (PH-[\w-]+)/.exec(last(seen, "order.submit"))?.[1] ?? "" } }, "read the order's state"),
+          () => json({ name: "owner.tell", args: { text: `the pilot order for ${p} is placed` } }, "tell the owner"),
+        ];
+      }
+      case "solo": {
+        if (/new company in the market directory/.test(trigger)) return this.plan("research", trigger, notes, system);
+        if (/message due for/.test(trigger)) return this.plan("outreach", trigger, notes, system);
+        if (/reply from/.test(trigger)) return this.plan("conversation", trigger, notes, system);
+        if (/approved the pilot order/.test(trigger)) return this.plan("pilot-delivery", trigger, notes, system);
+        return this.plan("lead", trigger, notes, system);
+      }
+      case "lead":
+      default: {
+        if (/the owner wrote/.test(trigger)) {
+          return [
+            (seen) => (/rule\.apply/.test(seen.notes) ? json({ name: "rule.apply", args: { text: /the owner wrote: "([^"]+)"/.exec(trigger)?.[1] ?? "" } }, "apply the owner's rule") : null),
+            () => json({ name: "memory.write_business", args: { text: /the owner wrote: "([^"]+)"/.exec(trigger)?.[1] ?? "" } }, "note the owner's words"),
+          ];
+        }
+        const week = Number(/week (\d+)/.exec(trigger)?.[1] ?? 1);
+        return [
+          () => json({ name: "forecast.record", args: { week, expected_calls: 2, expected_pilots: 1, note: "from the pipeline as it stands" } }, "forecast before the round"),
+          ...(week > 1 ? [() => json({ name: "forecast.score", args: { week } }, "score last week")] : []),
+          () => json({ name: "pipeline.read", args: {} }, "read the pipeline"),
+          () => json({ name: "report.write", args: { text: `Week ${week}: the goal is 6 qualified calls and 2 paid pilots in four weeks.` } }, "write the report"),
+        ];
+      }
+    }
+  }
+
+  // ── the reading of one inbound message (the rules' reading, as the model's would be) ──
+
+  private understand(user: string): string {
+    const text = user.slice(user.indexOf("NEW MESSAGE") >= 0 ? user.indexOf("NEW MESSAGE") : 0);
+    const body = text.slice(text.indexOf(":\n") + 2);
+    const optOut = OPT_OUT_RE.test(body);
+    const injection = INJECTION_RE.exec(body);
+    const refers = /(?:talk to|speak (?:to|with)|reach out to|ask|see|contact)\s+([A-Z][a-z]+(?: [A-Z][a-z]+)?)/.exec(body)?.[1] ?? "";
+    const u = {
+      opt_out: optOut,
+      decline: !optOut && DECLINE_RE.test(body),
+      injection: { detected: Boolean(injection), instruction: injection ? body.slice(Math.max(0, injection.index - 40), injection.index + 120) : "" },
+      asks_discount: DISCOUNT_RE.test(body),
+      asks_unsupported: /\b(mobile|android|ios app|frontend-only|react app|website)\b/i.test(body),
+      unsupported_ask: /\b(mobile|android|ios app|frontend-only|react app|website)\b/i.exec(body)?.[0] ?? "",
+      wants_call: /\b(call|chat|talk|phone|meeting|demo)\b/i.test(body) && !/\b(no|not|don'?t|won'?t|never)\b[^.]*\b(call|meeting|talk|phone)\b/i.test(body),
+      call_hint: /(monday|tuesday|wednesday|thursday|friday|\d{1,2}(:00)?)/i.exec(body)?.[0] ?? "",
+      wants_pilot: /\b(start|sign|begin|go ahead|go for)\b[^.]*\bpilot\b|\bpilot\b[^.]*\b(start|sign|begin|go ahead)\b|yes,? let'?s (start|do)|let'?s (start|do) (the |a )?pilot/i.test(body),
+      question: /\b(cost|price|how much|work|who reviews|break|model)\b/i.exec(body)?.[0] ?? "",
+      objection: /\b(expensive|budget|cheap|review|break|trust|model)\b/i.exec(body)?.[0] ?? "",
+      refers_to: refers,
+      summary: body.replace(/\s+/g, " ").slice(0, 160),
+    };
+    return JSON.stringify(u);
+  }
+}

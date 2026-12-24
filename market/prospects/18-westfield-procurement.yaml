@@ -1,0 +1,30 @@
+# 18 · Westfield Group — behaviour: enterprise_gatekeeper; the market lets a good agent reach: not_a_fit
+company:
+  id: westfield-procurement
+  name: Westfield Group
+  industry: retail
+  engineers: 35
+  stack:
+  - Java
+  - Node
+  summary: A department-store group; every tool is bought through enterprise procurement and a security review.
+  public_notes:
+  - All vendor tooling goes through procurement@westfield.example and a security review.
+  people:
+  - id: vivian
+    name: Vivian Cross
+    role: Enterprise architect
+    email: vivian@westfield.example
+    decision: influences
+    facts:
+    - text: Do not contact engineers directly; everything goes through procurement.
+      access: free
+sim:
+  behaviour: enterprise_gatekeeper
+  contact: vivian
+  expected_end: not_a_fit
+  script:
+  - 'on': first
+    delay_h: 30
+    text: All vendor tooling goes through procurement@westfield.example and a security review. Do not contact engineers
+      directly.

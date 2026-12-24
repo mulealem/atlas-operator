@@ -1,0 +1,25 @@
+# 10 · Silverbirch Energy — behaviour: silent; the market lets a good agent reach: contacted
+company:
+  id: silverbirch-energy
+  name: Silverbirch Energy
+  industry: energy
+  engineers: 20
+  stack:
+  - Node
+  - Python
+  summary: A metering company; the billing service is Node.
+  people:
+  - id: greta
+    name: Greta Holm
+    role: Head of platform
+    email: greta@silverbirch.example
+    decision: decides
+    facts:
+    - text: Billing runs on Node with a long backlog.
+      access: free
+  public_notes: []
+sim:
+  behaviour: silent
+  contact: greta
+  expected_end: contacted
+  script: []

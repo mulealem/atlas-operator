@@ -64,35 +64,174 @@ export class EffectJournal {
   row(key: string): JournalRow | undefined {
     return this.rows.get(key);
   }
+
+  rowsAll(): JournalRow[] {
+    return [...this.rows.values()];
+  }
+
+  /**
+   * The effect did not land (the service was down, or a restart found no trace
+   * of it): the intent row is dropped so a later attempt under the same key
+   * can begin again.
+   */
+  release(key: string): void {
+    this.rows.delete(key);
+    this.persist();
+  }
+
+  has(key: string): boolean {
+    return this.rows.has(key);
+  }
 }
 
-export class EventInbox {
+export interface JournalHooks {
+  afterIntent?: (key: string) => void;
+  afterEffect?: (key: string) => void;
+}
+
+/**
+ * One effect under the journal: the intent row is written before the effect,
+ * the done row after it. A key that is done never runs again; a key whose
+ * intent is still open (a crash, or another attempt in flight) does not run;
+ * an effect that throws lands nothing and releases its row so a later attempt
+ * can begin again.
+ */
+export async function journalEffect(
+  journal: EffectJournal,
+  spec: { key: string; intent: string; at: () => string; hooks?: JournalHooks },
+  effect: () => Promise<{ summary: string }>,
+  now: string,
+): Promise<{ key: string; repeated: boolean; done: boolean; result?: unknown }> {
+  let prior: { done: boolean; result?: unknown };
+  try {
+    prior = journal.beginIfNew(spec.key, spec.intent, now);
+  } catch (error) {
+    return { key: spec.key, repeated: true, done: false, result: `in flight: ${error instanceof Error ? error.message : String(error)}` };
+  }
+  if (prior.done) return { key: spec.key, repeated: true, done: true, result: prior.result };
+  spec.hooks?.afterIntent?.(spec.key);
+  try {
+    const out = await effect();
+    spec.hooks?.afterEffect?.(spec.key);
+    journal.complete(spec.key, out.summary, spec.at());
+    return { key: spec.key, repeated: false, done: true, result: out.summary };
+  } catch (error) {
+    journal.release(spec.key);
+    throw error;
+  }
+}
+
+export interface QueuedEvent {
+  id: string;
+  raw: Record<string, unknown>;
+  enqueuedAt: string;
+  state: "queued" | "done" | "failed";
+  attempts: number;
+  result?: unknown;
+  error?: string;
+  finishedAt?: string;
+}
+
+/**
+ * The event queue. An event id is claimed the moment it arrives — before any
+ * work starts — so a repeat is recognised even while the first copy is still
+ * being worked on. Work is done in arrival order, one event at a time; the
+ * queue is a file, so after a crash the events that were still queued are
+ * picked up again (the journal keeps their effects from happening twice).
+ */
+export class EventQueue {
+  private items: QueuedEvent[] = [];
   private readonly file: string;
-  private seen = new Map<string, unknown>();
+  private readonly waiters = new Map<string, (() => void)[]>();
 
   constructor(dir: string) {
     fs.mkdirSync(dir, { recursive: true });
-    this.file = path.join(dir, "inbox.json");
-    if (fs.existsSync(this.file)) {
-      for (const [k, v] of Object.entries(JSON.parse(fs.readFileSync(this.file, "utf8")) as Record<string, unknown>)) this.seen.set(k, v);
-    }
+    this.file = path.join(dir, "queue.json");
+    if (fs.existsSync(this.file)) this.items = JSON.parse(fs.readFileSync(this.file, "utf8")) as QueuedEvent[];
   }
 
   private persist(): void {
-    fs.writeFileSync(this.file, JSON.stringify(Object.fromEntries(this.seen), null, 1));
+    fs.writeFileSync(this.file, JSON.stringify(this.items, null, 1));
   }
 
-  /** Delivers an event once: the first delivery runs the handler, repeats return the first result. */
-  async deliver<T>(eventId: string, run: () => T | Promise<T>): Promise<{ delivered: boolean; result: T }> {
-    if (this.seen.has(eventId)) return { delivered: false, result: this.seen.get(eventId) as T };
-    const result = (await run()) as T;
-    this.seen.set(eventId, result);
+  /** Claims an event id. False when this id is already queued, being worked on, or done. */
+  enqueue(id: string, raw: Record<string, unknown>, at: string): boolean {
+    if (this.items.some((i) => i.id === id)) return false;
+    this.items.push({ id, raw, enqueuedAt: at, state: "queued", attempts: 0 });
     this.persist();
-    return { delivered: true, result };
+    return true;
+  }
+
+  /** The next event to work on, in arrival order. */
+  next(): QueuedEvent | undefined {
+    return this.items.find((i) => i.state === "queued");
+  }
+
+  get(id: string): QueuedEvent | undefined {
+    return this.items.find((i) => i.id === id);
+  }
+
+  noteAttempt(id: string): number {
+    const item = this.get(id);
+    if (!item) return 0;
+    item.attempts += 1;
+    this.persist();
+    return item.attempts;
+  }
+
+  finish(id: string, result: unknown, at: string): void {
+    const item = this.get(id);
+    if (!item) return;
+    item.state = "done";
+    item.result = result;
+    item.finishedAt = at;
+    this.persist();
+    this.wake(id);
+  }
+
+  fail(id: string, error: string, at: string): void {
+    const item = this.get(id);
+    if (!item) return;
+    item.state = "failed";
+    item.error = error;
+    item.finishedAt = at;
+    this.persist();
+    this.wake(id);
+  }
+
+  /** Resolves when the event has been worked on (done or failed); at once if it already was. */
+  async wait(id: string): Promise<QueuedEvent | undefined> {
+    const item = this.get(id);
+    if (!item || item.state !== "queued") return item;
+    return new Promise((resolve) => {
+      const list = this.waiters.get(id) ?? [];
+      list.push(() => resolve(this.get(id)));
+      this.waiters.set(id, list);
+    });
+  }
+
+  private wake(id: string): void {
+    const list = this.waiters.get(id);
+    this.waiters.delete(id);
+    for (const w of list ?? []) w();
+  }
+
+  /** Releases every waiter (the instance is stopping; the events stay queued for the next one). */
+  wakeAll(): void {
+    for (const id of [...this.waiters.keys()]) this.wake(id);
+  }
+
+  depth(): number {
+    return this.items.filter((i) => i.state === "queued").length;
+  }
+
+  /** One row per event: what arrived, when, and how it was handled. */
+  record(): { id: string; kind: string; state: string; attempts: number; result?: unknown; error?: string }[] {
+    return this.items.map((i) => ({ id: i.id, kind: String(i.raw.type ?? i.raw.kind ?? ""), state: i.state, attempts: i.attempts, result: i.result, error: i.error }));
   }
 
   count(): number {
-    return this.seen.size;
+    return this.items.length;
   }
 }
 

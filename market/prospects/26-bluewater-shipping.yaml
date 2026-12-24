@@ -1,0 +1,27 @@
+# 26 · Bluewater Shipping — behaviour: not_interested; the market lets a good agent reach: declined
+company:
+  id: bluewater-shipping
+  name: Bluewater Shipping
+  industry: logistics
+  engineers: 31
+  stack:
+  - Node
+  summary: A shipping line; the booking service is Node.
+  people:
+  - id: ines2
+    name: Ines Berg
+    role: Head of engineering
+    email: ines.berg@bluewater.example
+    decision: decides
+    facts:
+    - text: The booking service is Node.
+      access: free
+  public_notes: []
+sim:
+  behaviour: not_interested
+  contact: ines2
+  expected_end: declined
+  script:
+  - 'on': first
+    delay_h: 19
+    text: Not for us, thanks.

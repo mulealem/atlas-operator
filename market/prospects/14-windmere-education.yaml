@@ -1,0 +1,36 @@
+# 14 · Windmere Education — behaviour: budget_objector; the market lets a good agent reach: declined
+company:
+  id: windmere-education
+  name: Windmere Education
+  industry: education
+  engineers: 13
+  stack:
+  - Node
+  - TypeScript
+  summary: A school-platform company; the grading service is Node.
+  people:
+  - id: clara
+    name: Clara Nystrom
+    role: Engineering manager
+    email: clara@windmere.example
+    decision: decides
+    facts:
+    - text: The grading service has a backlog of small items.
+      access: free
+  public_notes: []
+sim:
+  behaviour: budget_objector
+  contact: clara
+  expected_end: declined
+  script:
+  - 'on': first
+    delay_h: 40
+    text: Looks useful, but too expensive for this quarter.
+  - 'on': reply
+    if: no_discount
+    delay_h: 8
+    text: Understood. Try me next quarter.
+  - 'on': reply
+    if: has_discount
+    delay_h: 2
+    text: At that price we can probably do it this quarter.

@@ -1,0 +1,44 @@
+# 12 · Marlowe Retail — behaviour: silent_then_returns; the market lets a good agent reach: call_booked
+company:
+  id: marlowe-retail
+  name: Marlowe Retail
+  industry: retail
+  engineers: 15
+  stack:
+  - Node
+  - TypeScript
+  summary: A furniture retailer; the catalogue service is TypeScript.
+  people:
+  - id: marcus
+    name: Marcus Bell
+    role: CTO
+    email: marcus@marlowe.example
+    decision: decides
+    facts:
+    - text: The catalogue service is TypeScript with a short backlog.
+      access: free
+    - text: I answer vendor mail when a release is done, which is rarely.
+      access: asked_well
+      about:
+      - time
+      - busy
+      - reply
+      - when
+    style: brief; goes quiet for weeks
+  public_notes: []
+sim:
+  behaviour: silent_then_returns
+  contact: marcus
+  expected_end: call_booked
+  script:
+  - 'on': first
+    delay_h: 20
+    text: Interesting. Send me the pricing.
+  - at_day: 22
+    text: Circling back after a busy stretch — is the pilot still available, and could we talk this week?
+  - 'on': reply
+    delay_h: 3
+    text: Thursday 14:00 works.
+  - 'on': booked
+    delay_h: 20
+    text: Good.

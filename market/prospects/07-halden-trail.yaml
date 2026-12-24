@@ -1,0 +1,46 @@
+# 07 · Halden Trail — behaviour: engages_call; the market lets a good agent reach: call_booked
+company:
+  id: halden-trail
+  name: Halden Trail
+  industry: outdoors
+  engineers: 16
+  stack:
+  - Node
+  - TypeScript
+  - Postgres
+  summary: Sells hiking gear online; the checkout service is Node.
+  people:
+  - id: idris
+    name: Idris Vane
+    role: CTO
+    email: idris@haldentrail.example
+    decision: decides
+    facts:
+    - text: Checkout has a list of twenty small fixes waiting since autumn.
+      access: free
+    - text: Who reviews code matters more to me than speed.
+      access: asked_well
+      about:
+      - review
+      - code
+      - process
+      - trust
+  public_notes: []
+sim:
+  behaviour: engages_call
+  contact: idris
+  expected_end: call_booked
+  script:
+  - 'on': first
+    delay_h: 27
+    text: 'Thanks for writing. Before anything else: who reviews the code the harness writes? I have read too many
+      ''it writes your code'' pitches.'
+  - 'on': reply
+    delay_h: 5
+    text: Fair answer. What does a pilot cost, and what exactly is fixed?
+  - 'on': reply
+    delay_h: 6
+    text: OK. Could we do a call this week — Thursday around 14:00?
+  - 'on': booked
+    delay_h: 20
+    text: Thursday 14:00 works. Talk then.

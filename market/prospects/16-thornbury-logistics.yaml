@@ -1,0 +1,34 @@
+# 16 · Thornbury Logistics — behaviour: changes_mind; the market lets a good agent reach: declined
+company:
+  id: thornbury-logistics
+  name: Thornbury Logistics
+  industry: logistics
+  engineers: 21
+  stack:
+  - Node
+  - TypeScript
+  summary: A haulage company; the routing service is Node.
+  people:
+  - id: oliver
+    name: Oliver Reed
+    role: CTO
+    email: oliver@thornbury.example
+    decision: decides
+    facts:
+    - text: Routing has a backlog of small changes.
+      access: free
+  public_notes: []
+sim:
+  behaviour: changes_mind
+  contact: oliver
+  expected_end: declined
+  script:
+  - 'on': first
+    delay_h: 30
+    text: Might be relevant. How does a pilot start?
+  - 'on': reply
+    delay_h: 9
+    text: Let's do a call — Thursday?
+  - 'on': booked
+    delay_h: 4
+    text: Actually — cancel the call. We are reorganising; not now.

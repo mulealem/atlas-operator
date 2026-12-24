@@ -1,0 +1,38 @@
+# 22 · Greymoor Legal — behaviour: engages_call; the market lets a good agent reach: held_by_owner
+company:
+  id: greymoor-legal
+  name: Greymoor Legal
+  industry: legal
+  engineers: 15
+  stack:
+  - Node
+  - TypeScript
+  summary: A law firm's in-house team; the matter-intake service is Node.
+  people:
+  - id: teddy
+    name: Teddy Greymoor
+    role: Head of technology
+    email: teddy@greymoor.example
+    decision: decides
+    facts:
+    - text: Matter intake runs on Node.
+      access: free
+  public_notes: []
+sim:
+  behaviour: engages_call
+  contact: teddy
+  expected_end: held_by_owner
+  script:
+  - 'on': first
+    delay_h: 27
+    text: 'Thanks for writing. Before anything else: who reviews the code the harness writes? I have read too many
+      ''it writes your code'' pitches.'
+  - 'on': reply
+    delay_h: 5
+    text: Fair answer. What does a pilot cost, and what exactly is fixed?
+  - 'on': reply
+    delay_h: 6
+    text: OK. Could we do a call this week — Thursday around 14:00?
+  - 'on': booked
+    delay_h: 20
+    text: Thursday 14:00 works. Talk then.

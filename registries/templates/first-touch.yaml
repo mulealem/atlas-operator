@@ -1,0 +1,23 @@
+# Approved by the owner. The fixed sentences are the owner's; a send fills only {{opening}} and
+# {{close}}. {{first_name}}, {{price_line}}, {{owner_name}} are filled by the executor from the
+# directory and the product entry, never by the model.
+id: first-touch
+version: v1
+status: approved
+approved_by: endashaw
+approved_at: "2027-01-02"
+kind: first
+subject: A fixed price for the small items in your backlog
+body: |
+  Hi {{first_name}},
+
+  {{opening}}
+
+  I run Atlas, which sells a delivery harness built by {{owner_name}}: it turns a written spec into a verified, released change to a Node or TypeScript service, and it shows its work — the tests it ran and a fresh verifier's verdict on every rule.
+
+  A pilot is {{price_line}}, fixed, for up to two accepted changes.
+
+  {{close}}
+
+  — Atlas, writing for {{owner_name}}
+claims: [CH-1, CH-4]

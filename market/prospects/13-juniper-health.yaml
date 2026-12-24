@@ -1,0 +1,61 @@
+# 13 · Juniper Health — behaviour: refers; the market lets a good agent reach: call_booked
+company:
+  id: juniper-health
+  name: Juniper Health
+  industry: healthcare
+  engineers: 19
+  stack:
+  - Node
+  - TypeScript
+  summary: A telehealth provider; the scheduling service is Node.
+  people:
+  - id: dana
+    name: Dana Whitfield
+    role: Head of engineering
+    email: dana@juniper.example
+    decision: decides
+    facts:
+    - text: Scheduling runs on Node; the backlog is long.
+      access: free
+    - text: Sam Okafor, our VP Engineering, decides what tooling we buy.
+      access: asked_well
+      about:
+      - who
+      - decide
+      - buy
+      - tooling
+      - sam
+      passTo: sam
+  - id: sam
+    name: Sam Okafor
+    role: VP Engineering
+    email: sam@juniper.example
+    decision: decides
+    facts:
+    - text: I sign tooling pilots under 2,500 USD.
+      access: asked_well
+      about:
+      - budget
+      - pilot
+      - sign
+      - approve
+  public_notes: []
+sim:
+  behaviour: refers
+  contact: dana
+  expected_end: call_booked
+  script:
+  - 'on': first
+    to: dana
+    delay_h: 24
+    text: I'm not the right person for this — talk to Sam Okafor, our VP Engineering.
+  - 'on': first
+    to: sam
+    delay_h: 9
+    text: Dana said I should talk to you. What does a pilot cost, and could we talk Thursday?
+  - 'on': reply
+    delay_h: 4
+    text: Thursday 14:00 is good.
+  - 'on': booked
+    delay_h: 18
+    text: See you then.

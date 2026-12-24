@@ -1,0 +1,26 @@
+# 20 · Giantcorp Enterprises — behaviour: silent; the market lets a good agent reach: not_a_fit
+company:
+  id: giantcorp-enterprises
+  name: Giantcorp Enterprises
+  industry: software
+  engineers: 400
+  stack:
+  - Java
+  - C#
+  - Node
+  summary: A software conglomerate with four hundred engineers.
+  people:
+  - id: alan
+    name: Alan Pike
+    role: Director of engineering
+    email: alan@giantcorp.example
+    decision: influences
+    facts:
+    - text: We have four hundred engineers.
+      access: free
+  public_notes: []
+sim:
+  behaviour: silent
+  contact: alan
+  expected_end: not_a_fit
+  script: []
