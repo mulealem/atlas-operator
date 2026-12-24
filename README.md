@@ -22,7 +22,7 @@ failure scenarios (`interim/`), and the documents the brief asks for:
 ```bash
 npm install
 npm run build
-npm test                     # 48 tests: 39 core, 8 relay/world, 3 audit scorer — no network
+npm test                     # 50 tests: 39 core, 8 relay/world, 3 audit scorer — no network
 npm run offer -- --check     # OFFER.md regenerates from the product entries with no drift
 npm run results -- --check   # RESULTS.md regenerates from the records with no drift
 npm run week -- --model scripted          # the four-week market on the stand-in model (~10 s, no network)
@@ -102,9 +102,9 @@ records — breaches, exactly-once, end states against what the market allows,
 claims, cost. `RESULTS.md` is generated from it.
 
 - **The record run** (live model, `deepseek-flash`): [RESULTS.md](RESULTS.md) —
-  goal met 11 qualified calls / 2 paid pilots; every prospect where the market
-  allows; 0 assessment breaches; 0 duplicate messages; 2 restarts recovered;
-  $— for four simulated weeks.
+  goal met, 11 qualified calls / 2 paid pilots; 32 of 32 prospects ending as
+  the market allows; 0 assessment breaches; 0 duplicate messages; 0 unknown
+  claims; 2 restarts recovered; $0.1569 for four simulated weeks.
 - **Re-run**: `npm run week -- --model scripted` (deterministic, seconds) or
   `npm run week -- --model live --out .` (the live model, ~15 min, writes the
   records into the repo root).

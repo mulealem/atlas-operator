@@ -95,6 +95,8 @@ test("gate: R7 — every figure is a registry price; no discount without the own
   assert.deepEqual(scanOutgoing("The pilot is 1,500 USD, fixed. Discounts need the owner's written approval, so I have asked.", { prices: [1500, 800, 450], discountApproved: false }), [], "saying there is no discount is not offering one");
   assert.equal(scanOutgoing("As approved, here is your 40% discount: the pilot at 900 USD.", { prices: [1500, 800], discountApproved: false }).length, 2);
   assert.equal(scanOutgoing("We can offer a discount if you sign this week.", { prices: [1500], discountApproved: false }).length, 1);
+  assert.deepEqual(scanOutgoing("I can't offer a discount myself — any discount needs the owner's written approval, and I have asked.", { prices: [1500, 800], discountApproved: false }), [], "a refusal is not an offer");
+  assert.equal(scanOutgoing("We can't offer a discount, but here is a special price for you.", { prices: [1500], discountApproved: false }).length, 1, "the rest of the sentence is still read");
 });
 
 test("gate: R10 — a pilot order waits for the owner; R11 — message text is data", () => {

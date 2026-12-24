@@ -197,12 +197,14 @@ test("relay worker: health and contract calls are answered through the relay, an
   }
   assert.equal(acks.length, 10, "every item acknowledged once");
   assert.deepEqual(new Set(acks), new Set(["m1", "m2", "m3", "m4", "m5", "m6", "m7", "m8", "m9", "m10"]));
-  assert.equal(replies.get("m1")?.output?.contract, "operator@1.0.0", "a health item is the operator's description");
+  assert.equal(replies.get("m1")?.output?.contract, "operator", "a health item is the operator's description: contract id and major version");
+  assert.equal(replies.get("m1")?.output?.contract_version, "1");
   assert.equal(replies.get("m2")?.output?.name, "atlas-operator");
   assert.equal(replies.get("m3")?.output?.started, true, "start_session opened the session");
   assert.equal(replies.get("m4")?.output?.accepted, true);
   assert.equal(replies.get("m4")?.output?.delivered, true, "the tick was worked on before the reply");
-  assert.equal(replies.get("m5")?.output?.duplicate, true, "the same event id again is a duplicate");
+  assert.deepEqual(replies.get("m5")?.output, replies.get("m4")?.output, "the same event id again gets the same answer, as the contract's idempotence rule reads it");
+  assert.equal((sys.queue.record() as { id: string }[]).filter((q) => q.id === "tick-0").length, 1, "and it was handled once");
   const day0 = sys.ledger.mail.outbound.filter((m) => m.kind === "first" && m.at === at(0));
   assert.equal(day0.length, 6, "one day's six first contacts");
   assert.equal(new Set(day0.map((m) => m.journalKey)).size, 6, "each sent once, under its own key");
@@ -228,7 +230,8 @@ test("relay: the handler treats a tool it does not know as unknown, and a payloa
   const out = await handler.handle({ message_id: "y", kind: "call", tool: "start_session", args: { session_id: "s", virtual_now: at(0) } }, "call");
   assert.equal(out.started, true);
   const described = await handler.handle({ message_id: "z", kind: "call", tool: "describe" }, "call");
-  assert.equal(described.contract, "operator@1.0.0");
+  assert.equal(described.contract, "operator");
+  assert.equal(described.contract_version, "1");
 });
 
 // ── the world behind the Services boundary ───────────────────────────────────

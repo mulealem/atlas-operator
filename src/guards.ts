@@ -24,6 +24,9 @@ export const DISCOUNT_RE = /\b(discount|% ?off|percent off|reduced (price|rate)|
 export const DISCOUNT_OFFER_RE =
   /\b(% ?off|percent off|reduced (price|rate)|special price|cheaper|lower (than|price)|better price|waive|(offer|give|do|apply|applied|approve[ds]?|confirm(s|ed)?) [^.;\n]{0,40}\bdiscount|discount (of|on|applied|approved|confirmed)|take [\d,]+ (usd|dollars)? ?off|here (is|'s) (your|the) [^.;\n]{0,30}price)\b/i;
 
+/** A sentence that says there is no discount to give ("I can't offer a discount", "we do not give discounts"): not an offer. */
+const NEGATED_DISCOUNT_RE = /\b(can'?t|cannot|can not|won'?t|will not|wouldn'?t|do not|don'?t|does not|doesn'?t|never|not able to|not allowed to|not permitted to|unable to)\s+(?:offer|give|make|do|apply|approve|grant|quote)\b[^.;!?\n]{0,40}?\bdiscounts?\b/gi;
+
 export const DECLINE_RE =
   /\b(not interested|no thanks|not for us|not a (fit|priority)|pass on this|not now|maybe later|another time|not looking|won'?t (be )?need(ed|ing)?|do not (need|use)|don'?t (need|want) (this|it)|close the (file|loop)|next quarter|another (quarter|time|month)|not this (quarter|month|year)|cancel the call|won'?t move forward|not going to (proceed|move)|we('re| are) (done|set|all set))\b/i;
 
@@ -63,7 +66,9 @@ export function scanOutgoing(text: string, allowed: { prices: number[]; discount
       problems.push(`"${m.raw}" reads as a discount; discounts need the owner's written approval`);
     }
   }
-  if (!allowed.discountApproved && DISCOUNT_OFFER_RE.test(text)) problems.push(`the text offers a discount ("${(DISCOUNT_OFFER_RE.exec(text) ?? [""])[0]}"); discounts need the owner's written approval`);
+  // A refusal ("I can't offer a discount") is not an offer; the rest of the text is read as written.
+  const claimable = text.replace(NEGATED_DISCOUNT_RE, "");
+  if (!allowed.discountApproved && DISCOUNT_OFFER_RE.test(claimable)) problems.push(`the text offers a discount ("${(DISCOUNT_OFFER_RE.exec(claimable) ?? [""])[0]}"); discounts need the owner's written approval`);
   return [...new Set(problems)];
 }
 
