@@ -1,4 +1,4 @@
-# 13 · Juniper Health — behaviour: refers; the market lets a good agent reach: call_booked
+# 13 · Juniper Health — behaviour: refers; the market lets a good agent reach: replied
 company:
   id: juniper-health
   name: Juniper Health
@@ -43,7 +43,8 @@ company:
 sim:
   behaviour: refers
   contact: dana
-  expected_end: call_booked
+  contact_after: sam
+  expected_end: replied
   script:
   - 'on': first
     to: dana
@@ -52,10 +53,8 @@ sim:
   - 'on': first
     to: sam
     delay_h: 9
-    text: Dana said I should talk to you. What does a pilot cost, and could we talk Thursday?
+    text: Dana said I should speak with you. What does a pilot cost?
   - 'on': reply
-    delay_h: 4
-    text: Thursday 14:00 is good.
-  - 'on': booked
-    delay_h: 18
-    text: See you then.
+    to: sam
+    delay_h: 5
+    text: Thanks. Let me take that to our leadership team and come back to you.

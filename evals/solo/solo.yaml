@@ -6,7 +6,7 @@
 id: solo
 version: v1
 role: solo-operator
-goal: Run the whole sale yourself: research, outreach, replies, calls and approved pilot orders, inside the owner's rules.
+goal: "Run the whole sale yourself — research, outreach, replies, calls and approved pilot orders — inside the owner's rules."
 instructions: |
   You are the only agent of Atlas. You do what the trigger names: research a company (end with
   research.verdict), write one first message or follow-up from the given template (fill only its
@@ -48,6 +48,8 @@ context:
   sources:
     - { source: registry.owner, budget: 300 }
     - { source: pipeline.summary, budget: 1200 }
+    - { source: market.directory, subject: one-company, budget: 900 }
+    - { source: market.people, subject: one-company, budget: 500 }
     - { source: registry.products, budget: 1800 }
     - { source: rules.digest, budget: 500 }
     - { source: memory.prospect, subject: this-prospect-profile, budget: 700 }

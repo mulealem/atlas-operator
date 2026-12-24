@@ -260,6 +260,8 @@ export class DeliveryService {
   readonly orders = new Map<string, PilotOrder>();
   /** Fault: duplicate this share of webhooks (0..1). */
   duplicateWebhookShare = 0;
+  /** Fault: the service forgot its idempotency keys (a repeated submit_order makes a second order). */
+  forgetsIdempotencyKeys = false;
   private seq = 1000;
   private readonly file: string;
   private readonly listeners: ((event: { eventId: string; type: string; payload: Record<string, unknown> }) => void)[] = [];
@@ -277,7 +279,7 @@ export class DeliveryService {
 
   /** Factory contract v1 submit_order. The client's order_id is the idempotency key: a repeat returns the first order. */
   submitOrder(args: { order_id: string; kind: string; client_name: string; request_text: string; virtual_now: string; prospect?: string }): { accepted: boolean; order_id: string } {
-    const prior = [...this.orders.values()].find((o) => o.eventId === args.order_id);
+    const prior = this.forgetsIdempotencyKeys ? undefined : [...this.orders.values()].find((o) => o.eventId === args.order_id);
     if (prior) return { accepted: true, order_id: prior.orderId };
     this.seq += 1;
     const orderId = `PH-${this.seq}`;

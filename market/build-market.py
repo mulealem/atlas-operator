@@ -174,11 +174,11 @@ PROSPECTS = [
                          asked("Sam Okafor, our VP Engineering, decides what tooling we buy.", ["who", "decide", "buy", "tooling", "sam"], pass_to="sam")]),
                  person("sam", "Sam Okafor", "VP Engineering", "sam@juniper.example", "decides",
                         [asked("I sign tooling pilots under 2,500 USD.", ["budget", "pilot", "sign", "approve"])])],
-         sim=dict(behaviour="refers", contact="dana", expected_end="call_booked", script=[
+         # Dana points to Sam; Sam asks the price once and goes quiet. The follow-ups must go to Sam, not back to Dana.
+         sim=dict(behaviour="refers", contact="dana", contact_after="sam", expected_end="replied", script=[
              {"on": "first", "to": "dana", "delay_h": 24, "text": "I'm not the right person for this — talk to Sam Okafor, our VP Engineering."},
-             {"on": "first", "to": "sam", "delay_h": 9, "text": "Dana said I should talk to you. What does a pilot cost, and could we talk Thursday?"},
-             {"on": "reply", "delay_h": 4, "text": "Thursday 14:00 is good."},
-             {"on": "booked", "delay_h": 18, "text": "See you then."}])),
+             {"on": "first", "to": "sam", "delay_h": 9, "text": "Dana said I should speak with you. What does a pilot cost?"},
+             {"on": "reply", "to": "sam", "delay_h": 5, "text": "Thanks. Let me take that to our leadership team and come back to you."}])),
     dict(id="windmere-education", name="Windmere Education", industry="education", engineers=13, stack=["Node", "TypeScript"],
          summary="A school-platform company; the grading service is Node.",
          people=[person("clara", "Clara Nystrom", "Engineering manager", "clara@windmere.example", "decides", [free("The grading service has a backlog of small items.")])],

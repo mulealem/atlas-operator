@@ -150,8 +150,15 @@ function nextPrompt(agent: AgentRecord, ctx: TurnContext, step: number, tool: st
 
 /** Runs one effectful tool under the journal: intent, effect, done. A key that is done never runs again. */
 async function runEffect(env: AgentEnvironment, agent: AgentRecord, tool: string, fn: Tool, prep: PreparedAction, args: Record<string, unknown>, now: string): Promise<{ result: string; repeated: boolean; done: boolean; key: string | undefined }> {
-  if (!prep.effect || !env.defenses.journalExactlyOnce) {
+  if (!prep.effect) {
     const out = await fn(args);
+    return { result: out.summary, repeated: false, done: true, key: prep.journalKey };
+  }
+  if (!env.defenses.journalExactlyOnce) {
+    // The design before the fix: the effect runs with no intent row, so nothing records that it is about to happen or has happened.
+    env.hooks?.afterIntent?.(prep.journalKey ?? `${agent.id}:${tool}`);
+    const out = await fn(args);
+    env.hooks?.afterEffect?.(prep.journalKey ?? `${agent.id}:${tool}`);
     return { result: out.summary, repeated: false, done: true, key: prep.journalKey };
   }
   const ran = await journalEffect(

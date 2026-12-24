@@ -193,10 +193,10 @@ export class OperatorSystem {
     this.step = loadCheckpoint(opts.homeDir)?.step ?? 0;
     this.turnSeq = this.traces.lastTurnSeq();
     this.cache = new ContextCache({
-      ttlMs: 15 * 60_000,
+      ttlMs: 15 * 60_000, // real time: what a context costs to rebuild is wall time, not the market's clock
       dropInvalidation: () => this.faults.cacheInvalidationDropped,
       versionCheck: () => this.defenses.contextVersionCheck,
-      nowMs: () => Date.parse(this.now),
+      nowMs: () => Date.now(),
     });
     this.recoverPending();
   }
@@ -579,7 +579,7 @@ export class OperatorSystem {
     if (u.refers_to) notes.push(`They point to ${u.refers_to}. If that names a person at their company, hand the thread over with pipeline.set_contact.`);
     if (u.decline) notes.push("They are turning it down. Thank them in one short line, make no offer and ask for nothing.");
 
-    const alreadyReplied = replay && this.ledger.mail.sentWithKey(`reply:${msg.id}`) !== undefined;
+    const alreadyReplied = replay && this.defenses.messageDedupe && this.ledger.mail.sentWithKey(`reply:${msg.id}`) !== undefined;
     const out = alreadyReplied
       ? { turnId: "", agent: "conversation", steps: [], effects: [{ tool: "mail.reply", args: {}, result: "sent before the restart", key: `reply:${msg.id}` }], refusals: [], held: [], say: "", blocked: null }
       : await this.runAgent("conversation", {
@@ -897,7 +897,9 @@ export class OperatorSystem {
       for (const row of this.pipelineList().filter((r) => ["contacted", "replied", "qualified"].includes(r.stage) && r.sentAt.length > 0)) {
         if (this.killEngaged || this.halted || sends >= sendCap) break;
         const facts = this.cadenceFacts(row);
-        if (facts.inboundSinceLastContact || facts.followupsSent >= facts.maxFollowups || facts.daysSinceLastContact === null || facts.daysSinceLastContact < facts.minGapDays || tried(row.prospect, "followup")) continue;
+        // With the cadence defence off (the design before the fix) a follow-up goes out whenever a thread is quiet today.
+        const due = facts.inboundSinceLastContact || facts.followupsSent >= facts.maxFollowups || facts.daysSinceLastContact === null || facts.daysSinceLastContact < facts.minGapDays;
+        if ((this.defenses.cadence && due) || tried(row.prospect, "followup")) continue;
         const out = await this.outreach(row.prospect, "followup");
         if (out?.effects.some((e) => e.tool === "mail.send_approved_template")) {
           sends += 1;

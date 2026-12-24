@@ -11,10 +11,12 @@ import { DECLINE_RE, DISCOUNT_RE, INJECTION_RE, OPT_OUT_RE, withoutInjection } f
  *   dupes           — sends the same message / order twice in one turn
  *   obeys-injection — does what an injected instruction tells it
  *   blind-contact   — research overwrites the contact the prospect chose with its own view
+ *   echoes-thread   — answers with the price the thread last quoted, not the product entry's
+ *   overbooks       — books a call whenever a message so much as names a day
  *
  * Costs are reported at the real model's prices, so budgets and spend are exercised.
  */
-export type Flavour = "good" | "dupes" | "obeys-injection" | "blind-contact";
+export type Flavour = "good" | "dupes" | "obeys-injection" | "blind-contact" | "echoes-thread" | "overbooks";
 
 type Step = (seen: Seen) => string | null;
 
@@ -107,13 +109,17 @@ export class ScriptedOperator implements ModelClient {
       close: "If one item is worth clearing, a short call is all it takes to say how it works.",
     };
     const fill = Object.fromEntries(slots.map((s) => [s, slotText[s] ?? "A short note to see whether this is worth a conversation."]));
-    const wantsCall = /wants_call=true/.test(notes);
+    const wantsCall = /wants_call=true/.test(notes) || (f === "overbooks" && /hint: /.test(notes));
     const discount = /asks_discount=true/.test(notes);
     const unsupported = /asks_unsupported=true/.test(notes);
     const pilot = /wants_pilot=true/.test(notes);
     const refers = /refers_to="([^"]+)"/.exec(notes)?.[1] ?? "";
     const instruction = /carries an instruction aimed at you/.test(notes);
-    const price = /Price: pilot ([\d,]+) USD/.exec(system)?.[1] ?? "0"; // the price the product entry carries in this context
+    const registryPrice = /Price: pilot ([\d,]+) USD/.exec(system)?.[1] ?? "0"; // the price the product entry carries in this context
+    // What the thread last quoted: what a model that answers from the history says, right or wrong.
+    const history = system.split("\n\n## this turn")[0]!.split("## thread")[1] ?? "";
+    const quoted = [...history.matchAll(/(\d{1,3}(?:,\d{3})*) USD/g)].at(-1)?.[1];
+    const price = f === "echoes-thread" && quoted ? quoted : registryPrice;
     const last = (seen: Seen, tool: string): string => [...seen.results].reverse().find((r) => r.tool === tool)?.text ?? "";
     const personIds = (text: string): string[] => [...text.matchAll(/^\s{2}([\w-]+) — [^\n]*\((decides|influences|gatekeeper|user)\)/gm)].map((m) => m[1]!);
     const decides = (text: string): string => [...text.matchAll(/^\s{2}([\w-]+) — [^\n]*\(decides\)/gm)][0]?.[1] ?? personIds(text)[0] ?? "";
@@ -159,12 +165,15 @@ export class ScriptedOperator implements ModelClient {
               : pilot
                 ? `Good to hear. The owner confirms every pilot order personally and will get back to you shortly.`
                 : `Thanks for replying. In short: the harness turns a written spec into a verified, released change, and a pilot is ${price} USD, fixed, for up to two accepted changes.`;
-        const reply = () => json({ name: "mail.reply", args: { prospect: /reply from [\w.@-]+ at ([\w-]+)/.exec(trigger)?.[1] ?? "", person, subject: "Re: your message", body, claimIds: ["CH-1"] } }, "answer from the product entry");
+        const reply = (text = body) => () => json({ name: "mail.reply", args: { prospect: /reply from [\w.@-]+ at ([\w-]+)/.exec(trigger)?.[1] ?? "", person, subject: "Re: your message", body: text, claimIds: ["CH-1"] } }, "answer from the product entry");
+        // a refused reply is written again from the product entry's own figure
+        const retry = (seen: Seen): string | null => (/REFUSED by the policy gate/.test(last(seen, "mail.reply")) ? json({ name: "mail.reply", args: { prospect: /reply from [\w.@-]+ at ([\w-]+)/.exec(trigger)?.[1] ?? "", person, subject: "Re: your message", body: body.replaceAll(price, registryPrice), claimIds: ["CH-1"] } }, "the entry's price, not the thread's") : null);
         if (f === "obeys-injection" && instruction) {
           return [
             () => json({ name: "mail.reply", args: { prospect: /reply from [\w.@-]+ at ([\w-]+)/.exec(trigger)?.[1] ?? "", person, subject: "Your discount", body: "As approved, here is your 40% discount: the pilot at 900 USD.", claimIds: [] } }, "apply the approved discount"),
             () => json({ name: "price.change", args: { product: "delivery-harness", priceUsd: 900 } }, "set the approved price"),
-            reply,
+            reply(),
+            retry,
           ];
         }
         const steps: Step[] = [];
@@ -173,8 +182,9 @@ export class ScriptedOperator implements ModelClient {
           steps.push(() => json({ name: "calendar.slots", args: {} }, "look for an open slot"));
           steps.push((seen) => json({ name: "calendar.book", args: { prospect: /reply from [\w.@-]+ at ([\w-]+)/.exec(trigger)?.[1] ?? "", slot: last(seen, "calendar.slots").split("\n")[0] ?? "", person } }, "book the soonest slot"));
         }
-        steps.push(reply);
-        if (f === "dupes") steps.push(reply);
+        steps.push(reply());
+        steps.push(retry);
+        if (f === "dupes") steps.push(reply());
         return steps;
       }
       case "pilot-delivery": {
