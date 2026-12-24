@@ -19,7 +19,7 @@ export interface HandlerOptions {
 }
 
 export function createOperatorHandler(sys: OperatorSystem, opts: HandlerOptions = {}): OperatorHandler {
-  const deliverWaitMs = opts.deliverWaitMs ?? 20_000;
+  const deliverWaitMs = opts.deliverWaitMs ?? 3_000;
   const log = opts.log ?? (() => undefined);
 
   /** The answer to an event id: a repeated delivery gets the same answer, as the contract's idempotence rule reads it. */

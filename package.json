@@ -10,10 +10,12 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "test": "tsc -p tsconfig.json && node --test dist/test/**/*.test.js products/readiness-audit/scorer.test.mjs",
-    "start": "node dist/src/channels/operator.js",
+    "start": "node scripts/start-operator.mjs",
     "week": "node dist/src/run-sales-week.js",
     "offer": "node dist/src/gen-offer.js --check",
-    "results": "node dist/src/gen-results.js"
+    "results": "node dist/src/gen-results.js",
+    "worker": "node dist/src/worker.js",
+    "evals": "node evals/run.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",

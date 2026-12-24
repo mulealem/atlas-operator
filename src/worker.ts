@@ -25,7 +25,8 @@ const repo = path.resolve(path.dirname(url.fileURLToPath(import.meta.url)), ".."
 const home = process.env.ATLAS_HOME ?? path.join(repo, "run", `operator-${new Date().toISOString().replace(/[:.]/g, "-")}`);
 fs.mkdirSync(path.join(home, "ledger"), { recursive: true });
 const relayUrl = process.env.RELAY_URL ?? "https://simhours.10academy.org/api/mcp/relay";
-const deliverWaitMs = Number(process.env.DELIVER_WAIT_MS ?? 20_000);
+// A deliver reply waits this long for the handling, then reports the claim: the market is never held up by a model turn (the event is claimed and durable).
+const deliverWaitMs = Number(process.env.DELIVER_WAIT_MS ?? 3_000);
 
 function log(event: string, fields: Record<string, unknown> = {}): void {
   const line = JSON.stringify({ at: new Date().toISOString(), event, ...fields });

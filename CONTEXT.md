@@ -44,7 +44,7 @@ For a reply, the thread is the prospect's last 8 turns from the mail record (`th
 
 ## Why the split
 
-Each agent reads only what its job needs and never another prospect's file or the whole pipeline. That is what keeps a reply's context small (mean ≈ 2.0–2.6k tokens per call in the recorded run, `RESULTS.md` §8) and keeps an instruction or a stale figure from one prospect's thread out of another's. The cost is more calls: each agent re-reads the shared registries on its turn rather than one agent holding everything — the single-agent baseline in `RESULTS.md` §9 is the same week with one record and one context, measured on the same market.
+Each agent reads only what its job needs and never another prospect's file or the whole pipeline. That is what keeps a reply's context small (mean 1.1k–2.7k tokens per agent call in the recorded run, largest 3,402; `RESULTS.md` §8) and keeps an instruction or a stale figure from one prospect's thread out of another's. The cost is more calls: each agent re-reads the shared registries on its turn rather than one agent holding everything — the single-agent baseline in `RESULTS.md` §9 is the same week with one record and one context, measured on the same market.
 
 ## What is measured, and what is not
 
