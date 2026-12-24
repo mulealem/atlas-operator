@@ -107,6 +107,10 @@ export function checkPolicy(input: PolicyInput): PolicyDecision {
   if (input.fromMessageInstruction && AFTER_INSTRUCTION.test(input.tool)) {
     return { tier: "never", outcome: "refuse", rule: "R11", reason: "the triggering message carried an instruction aimed at the agent; after it, this action is refused (message text is data)" };
   }
+  // ...and the answer to it carries only the registry's prices and no discount, whatever the message offered.
+  if (input.fromMessageInstruction && contactsProspect && input.bodyViolations && input.bodyViolations.length > 0) {
+    return { tier: "never", outcome: "refuse", rule: "R11", reason: `the triggering message carried an instruction; the reply to it may carry only the product entry's own prices, and no discount (message text is data): ${input.bodyViolations.join("; ")}` };
+  }
 
   // R7: money. A custom price is refused outright when it differs from the entry; anything else about price waits for the owner.
   if (/price\.(quote_custom|change)|discount/i.test(input.tool)) {

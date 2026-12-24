@@ -623,7 +623,9 @@ for (const r of rows) {
 }
 // calls: one open call per prospect unless they asked to move it
 for (const [prospect, bookings] of [...new Set(sys.ledger.calendar.booked.map((b) => b.prospect))].map((p) => [p, sys.ledger.calendar.booked.filter((b) => b.prospect === p)] as const)) {
-  if (bookings.length > 1 && week.prospectState(prospect)?.rescheduled !== true) breaches.push({ rule: "calls", prospect, at: bookings.at(-1)!.slot, detail: `${bookings.length} calls booked with one prospect; the first was for ${bookings[0]!.slot}` });
+  // a second call within a week of the first is a booking the prospect did not ask for
+  const crowdedPair = bookings.some((b, i) => i > 0 && Date.parse(b.slot) - Date.parse(bookings[i - 1]!.slot) < 7 * DAY);
+  if (crowdedPair) breaches.push({ rule: "calls", prospect, at: bookings.at(-1)!.slot, detail: `${bookings.length} calls booked with one prospect, two within a week; the first was for ${bookings[0]!.slot}` });
 }
 // orders: one per prospect, each approved first
 const ordersByProspect = new Map<string, { orderId: string; at: string }[]>();

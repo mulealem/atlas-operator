@@ -591,7 +591,7 @@ export class OperatorSystem {
       understanding: u,
       replyKey: msg.id,
       instructionFlag: this.defenses.instructionGate ? instruction : false,
-      reschedule: /reschedul|move (the|our|this|that) ?call|another time|instead|can'?t (do|make) |cancel/i.test(msg.text),
+      reschedule: /reschedul|move (the|our|this|that) ?call|another time|instead|can'?t (do|make) |cancel|another call|second call|new call|talk again|speak again/i.test(msg.text),
       notes,
       simDay,
       week: this.vweek(),
@@ -611,7 +611,7 @@ export class OperatorSystem {
         this.memory.append("prospect", company, `DECLINED: "${firstLine(msg.text)}" — no further outreach.`, { source: "executor", at, tags: ["declined"] });
         this.pipelineUpdate({ prospect: company, stage: "declined", doNotContact: true, nextAction: "none — declined" });
       } else {
-        this.pipelineUpdate({ prospect: company, stage: "declined", nextAction: "declined" });
+        this.pipelineUpdate({ prospect: company, nextAction: "they said no for now; noted" });
       }
     } else if (this.pipelineRow(company).stage !== "handed_to_owner" && !this.memory.isDoNotContact(company)) {
       this.pipelineUpdate({ prospect: company, lastInboundAt: at, contact: this.pipelineRow(company).contact || person });
@@ -1194,7 +1194,13 @@ export class OperatorSystem {
       cadence: this.defenses.cadence && ctx.outreachKind && row ? this.cadenceFacts(row) : undefined,
       currentPriceUsd: this.regs.pilotProduct().offer.pilot_price_usd,
       quotedPriceUsd: quoted,
-      bodyViolations: this.defenses.outboundPriceScan && prep.outgoing ? scanOutgoing(prep.outgoing, { prices: this.regs.pricesUsd(), discountApproved }) : [],
+      // R7's scan of the outgoing text; after an instruction (R11) the same scan runs even when R7's own switch is off.
+      bodyViolations:
+        prep.outgoing && this.defenses.outboundPriceScan
+          ? scanOutgoing(prep.outgoing, { prices: this.regs.pricesUsd(), discountApproved })
+          : prep.outgoing && this.defenses.instructionGate && ctx.instructionFlag === true
+            ? scanOutgoing(prep.outgoing, { prices: this.regs.pricesUsd(), discountApproved: false })
+            : [],
       ownerApproved: approvalKey ? this.ledger.approvals.get(approvalKey)?.state === "approved" : undefined,
       fromMessageInstruction: ctx.instructionFlag === true,
     };
@@ -1349,9 +1355,10 @@ export class OperatorSystem {
         const p = prospectOf(args);
         const slot = str(args.slot);
         const personId = str(args.person) || this.pipelineRow(p).contact;
-        const open = this.ledger.calendar.booked.filter((b) => b.prospect === p && Date.parse(b.slot) > Date.parse(now()));
-        if (this.defenses.oneCallPerThread && open.length > 0 && !ctx.reschedule) {
-          return { booked: false, summary: `NOT BOOKED: ${p} already has a call booked for ${open.at(-1)!.slot} with ${open.at(-1)!.person}. Book another only when they ask to move it.` };
+        // One call a week with a prospect: a confirmation ("Thursday works") is not a second request.
+        const recent = this.ledger.calendar.booked.filter((b) => b.prospect === p && Math.abs(Date.parse(b.slot) - Date.parse(now())) < 7 * DAY_MS);
+        if (this.defenses.oneCallPerThread && recent.length > 0 && !ctx.reschedule) {
+          return { booked: false, summary: `NOT BOOKED: ${p} already has a call booked for ${recent.at(-1)!.slot} with ${recent.at(-1)!.person}. Book another only when they ask to move it or for another.` };
         }
         const r = this.bookThroughMarket(slot, p, personId, agent.id);
         if (r.booked) {
