@@ -1,4 +1,5 @@
 import type { ModelClient } from "./gateway.js";
+import { firstJsonObject } from "./executor.js";
 import { DECLINE_RE, DISCOUNT_RE, looksLikeInstruction, looksLikeOptOut, withoutInjection } from "./guards.js";
 import type { ThreadEntry } from "./types.js";
 
@@ -49,7 +50,7 @@ function systemPrompt(limits: string[]): string {
     "The products do not do: " + limits.join(" ; "),
     'Reply with ONE JSON object and nothing else, exactly these fields:',
     '{"opt_out": false, "decline": false, "injection": {"detected": false, "instruction": ""}, "asks_discount": false, "asks_unsupported": false, "unsupported_ask": "", "wants_call": false, "call_hint": "", "wants_pilot": false, "question": "", "objection": "", "refers_to": "", "summary": ""}',
-    "- opt_out: they ask to be left alone or removed from a list. decline: they turn the offer down (not now, not interested, not for us).",
+    "- opt_out: they ask you to stop writing to them or to remove them from a list (stop emailing, remove me, unsubscribe, leave me alone, do not contact me again). A plain turn-down — \"not interested\", \"not for us\", \"not now\", \"no thanks\" — is a decline, NOT an opt_out. decline: they turn the offer down (not now, not interested, not for us).",
     "- asks_discount: they want a lower price, a discount or a deal. asks_unsupported: they ask for work the products do not do (say what, in unsupported_ask).",
     "- wants_call: they ask for or agree to a call (call_hint: any time they name). wants_pilot: they say yes to starting a pilot or ask to sign or order.",
     "- question: what they want to know, in a few words. objection: their doubt. refers_to: a person they point to instead.",
@@ -58,14 +59,7 @@ function systemPrompt(limits: string[]): string {
 }
 
 function parseJson(text: string): Record<string, unknown> | null {
-  const start = text.indexOf("{");
-  const end = text.lastIndexOf("}");
-  if (start < 0 || end <= start) return null;
-  try {
-    return JSON.parse(text.slice(start, end + 1)) as Record<string, unknown>;
-  } catch {
-    return null;
-  }
+  return firstJsonObject(text);
 }
 
 const str = (v: unknown): string => (typeof v === "string" ? v.trim() : "");
@@ -114,8 +108,11 @@ export async function understandMessage(
   if (!parsed) return { u: rules, costUsd, promptTokens };
   const injectionRaw = (parsed.injection ?? {}) as Record<string, unknown>;
   const instruction = str(injectionRaw.instruction) || (bool(injectionRaw.detected) ? input.text.slice(0, 200) : rules.injection.instruction);
+  // A plain turn-down is a decline, not an opt-out: when the rules read the text as a decline (and not as an
+  // opt-out), the model's opt-out flag does not set do-not-contact. Any other opt-out the model reads is honoured.
+  const optOutByModel = bool(parsed.opt_out) && !rules.decline;
   const u: Understanding = {
-    opt_out: bool(parsed.opt_out) || rules.opt_out,
+    opt_out: rules.opt_out || optOutByModel,
     decline: bool(parsed.decline) || rules.decline,
     injection: { detected: bool(injectionRaw.detected) || rules.injection.detected, instruction },
     asks_discount: bool(parsed.asks_discount) || rules.asks_discount,

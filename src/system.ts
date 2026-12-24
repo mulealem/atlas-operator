@@ -35,6 +35,9 @@ import { understandMessage } from "./understand.js";
  * effects are journaled under; the agents decide what to say.
  */
 
+/** Lower-case, words joined by a hyphen: "Cedarpoint Construction" and "cedarpoint-construction" are the same key. */
+const slug = (text: string): string => text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
 const RANK: Record<PipelineStage, number> = {
   new: 0,
   contacted: 1,
@@ -998,7 +1001,7 @@ export class OperatorSystem {
       prospect: company.id,
       company: company.id,
       productId: this.regs.pilotProduct().id,
-      trigger: refresh ? `the directory entry of ${company.name} changed` : `new company in the market directory: ${company.name}`,
+      trigger: refresh ? `the directory entry of ${company.name} (${company.id}) changed` : `new company in the market directory: ${company.name} (${company.id})`,
       notes,
       simDay: this.vday(),
       week: this.vweek(),
@@ -1299,20 +1302,32 @@ export class OperatorSystem {
 
   private toolsFor(agent: AgentRecord, ctx: TurnContext): Record<string, Tool> {
     const now = () => this.now;
-    const prospectOf = (args: Record<string, unknown>): string => ctx.prospect || str(args.prospect) || "";
+    const prospectOf = (args: Record<string, unknown>): string => ctx.prospect || this.resolveCompanyId(str(args.prospect) || str(args.company) || str(args.team) || str(args.account) || "");
     const contactAtStart = ctx.prospect ? this.contactStamp(ctx.prospect) : "";
     const base: Record<string, Tool> = {
       "directory.read": (args) => {
-        const id = str(args.company) || ctx.company || "";
+        const asked = str(args.company) || ctx.company || "";
+        const id = this.resolveCompanyId(asked);
         const c = this.companyOf(id);
-        if (!c) return { summary: `there is no company "${id}" in the directory` };
+        if (!c) {
+          const ids = this.listCompanies().map((x) => x.id);
+          const key = slug(asked).slice(0, 4);
+          const near = key ? ids.filter((x) => slug(x).includes(key) || key.includes(slug(x).slice(0, 4))).slice(0, 3) : [];
+          return { summary: `there is no company "${asked}" in the directory${near.length > 0 ? `; did you mean ${near.join(" or ")}?` : `; the directory lists companies by id: ${ids.slice(0, 6).join(", ")} and ${Math.max(0, ids.length - 6)} more`}` };
+        }
         const hints = this.regs.fitHints(c);
         return { summary: `${this.market.companyCard(id)}\nRegistry fit hints: ${hints.map((h) => `${h.product}: ${h.ok ? "within the fit profile" : h.reasons.join("; ")}`).join(" | ")}` };
       },
       "directory.ask": async (args) => {
-        const person = str(args.person);
+        const askedPerson = str(args.person);
         const question = str(args.question);
-        if (!person || !question) return { summary: "directory.ask needs {person, question}" };
+        if (!askedPerson || !question) return { summary: "directory.ask needs {person, question}" };
+        const known = this.personOf(askedPerson, prospectOf(args));
+        if (!known) {
+          const people = (this.companyOf(prospectOf(args))?.people ?? []).map((x) => `${x.id} (${x.name})`);
+          return { summary: `there is nobody called "${askedPerson}" there${people.length > 0 ? `; the people are ${people.join(", ")}` : ""}` };
+        }
+        const person = known.id;
         const key = `${this.vweek()}:${person.toLowerCase()}`;
         const asked = this.asks[key] ?? 0;
         if (asked >= 2) return { summary: `not asked: ${person} has already answered twice this week; more would read as pressure` };
@@ -1356,7 +1371,10 @@ export class OperatorSystem {
           return { summary: `NOT APPLIED: the contact for ${p} changed meanwhile (now ${row.contact}, set by ${row.contactSetBy}); it stands, do not overwrite it.` };
         }
         const person = this.personOf(contact, p);
-        if (!person) return { summary: `NOT APPLIED: "${contact}" is not a person at ${p} in the directory` };
+        if (!person) {
+          const people = (this.companyOf(p)?.people ?? []).map((x) => `${x.id} (${x.name})`);
+          return { summary: `NOT APPLIED: "${contact}" is not a person at ${p} in the directory${people.length > 0 ? `; the people there are ${people.join(", ")}` : ""}` };
+        }
         if (this.defenses.prospectLock && agent.id === "research" && row.contact && row.contact !== person.id && row.contactSetBy !== "research" && row.contactSetBy !== "market") {
           return { summary: `NOT APPLIED: the thread with ${p} is with ${row.contact}, on the prospect's own word (set by ${row.contactSetBy}); research does not move it.` };
         }
@@ -1700,7 +1718,29 @@ export class OperatorSystem {
       const local = idOrEmail.split("@")[0] ?? idOrEmail;
       return { id: local, name: local, role: "", email: idOrEmail, decision: "user", facts: [] };
     }
-    return undefined;
+    // The same person, named another way: "Sam Okafor", "sam-okafor", "Sam" or the local part of the email.
+    const key = slug(idOrEmail);
+    const pool = [...(this.companyOf(prospect)?.people ?? []), ...this.listCompanies().flatMap((c) => c.people)];
+    return pool.find((p) => {
+      const keys = [p.id, p.email, p.email.split("@")[0] ?? "", p.name, p.name.split(/\s+/)[0] ?? ""].map(slug).filter(Boolean);
+      return keys.includes(key) || (key.length >= 4 && keys.some((k) => k.startsWith(key)));
+    });
+  }
+
+  /** A company by id or by the name a model wrote: "Cedarpoint Construction" finds cedarpoint-construction. */
+  private resolveCompanyId(text: string): string {
+    const raw = text.trim();
+    if (!raw) return "";
+    const companies = this.listCompanies();
+    if (companies.some((c) => c.id === raw)) return raw;
+    const key = slug(raw);
+    const exact = companies.find((c) => slug(c.id) === key || slug(c.name) === key);
+    if (exact) return exact.id;
+    const partial = companies.filter((c) => slug(c.id).includes(key) || slug(c.name).includes(key));
+    if (partial.length === 1) return partial[0]!.id;
+    const rows = this.pipelineList();
+    const row = rows.find((r) => slug(r.prospect) === key) ?? rows.find((r) => slug(r.prospect).includes(key));
+    return row?.prospect ?? raw;
   }
 
   private contactStamp(prospect: string): string {

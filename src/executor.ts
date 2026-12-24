@@ -143,7 +143,7 @@ function closingBrace(text: string, start: number): number {
  * balanced object that parses wins. A bare {"name": ..., "args": ...} is taken
  * as the action itself.
  */
-export function parseAnswer(text: string): ParsedAnswer | null {
+export function firstJsonObject(text: string): Record<string, unknown> | null {
   for (let start = text.indexOf("{"); start >= 0; start = text.indexOf("{", start + 1)) {
     const end = closingBrace(text, start);
     if (end < 0) continue;
@@ -154,13 +154,18 @@ export function parseAnswer(text: string): ParsedAnswer | null {
       continue;
     }
     if (!value || typeof value !== "object" || Array.isArray(value)) continue;
-    const record = value as ParsedAnswer & { name?: unknown; args?: unknown };
-    if (!("action" in record) && !("say" in record) && !("thought" in record) && typeof record.name === "string") {
-      return { action: { name: record.name, args: record.args } };
-    }
-    return record;
+    return value as Record<string, unknown>;
   }
   return null;
+}
+
+export function parseAnswer(text: string): ParsedAnswer | null {
+  const record = firstJsonObject(text) as (ParsedAnswer & { name?: unknown; args?: unknown }) | null;
+  if (!record) return null;
+  if (!("action" in record) && !("say" in record) && !("thought" in record) && typeof record.name === "string") {
+    return { action: { name: record.name, args: record.args } };
+  }
+  return record;
 }
 
 function hash(text: string): string {
