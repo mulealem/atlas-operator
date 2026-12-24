@@ -14,30 +14,35 @@ export interface Services {
   readonly kind: "local" | "world";
   /** the capabilities this market offers (a world may lack a directory) */
   offers(): string[];
-  // the directory and its people
+  /** Re-reads the directory: a world is asked for it, the local market lists its companies. */
+  refresh(): Promise<Company[]>;
+  // the directory and its people, as last read
   listCompanies(): Company[];
   companyCard(companyId: string): string;
   resolve(email: string): { person?: Person; company?: Company };
-  ask(personIdOrEmail: string, question: string): Asked;
+  /** Asks the world about a sender the directory does not list (optional). */
+  whois?(email: string): Promise<{ person?: Person; company?: Company }>;
+  ask(personIdOrEmail: string, question: string): Promise<Asked>;
   // mail (throws when the service is down)
-  send(msg: Omit<OutboundMessage, "id">): OutboundMessage;
+  send(msg: Omit<OutboundMessage, "id">): Promise<OutboundMessage>;
   sentWithKey(journalKey: string): OutboundMessage | undefined;
-  // the pipeline record
+  // the pipeline record (the system's own; a world may keep a mirror of it)
   pipelineGet(prospect: string): PipelineRow;
   pipelineUpdate(change: Partial<PipelineRow> & { prospect: string }): PipelineRow;
   pipelineList(): PipelineRow[];
+  mirrorPipeline?(change: Partial<PipelineRow> & { prospect: string }): Promise<void>;
   // the calendar
-  calendarSlots(nowIso: string): string[];
-  calendarBook(slot: string, prospect: string, person: string, by: string, nowIso: string): { booked: boolean; summary: string };
+  calendarSlots(nowIso: string): Promise<string[]>;
+  calendarBook(slot: string, prospect: string, person: string, by: string, nowIso: string): Promise<{ booked: boolean; summary: string }>;
   // the owner's approval queue
-  approvalsRequest(key: string, agent: string, action: string, args: Record<string, unknown>, reason: string, at: string): { item: ApprovalItem; created: boolean };
+  approvalsRequest(key: string, agent: string, action: string, args: Record<string, unknown>, reason: string, at: string): Promise<{ item: ApprovalItem; created: boolean }>;
   /** Records the owner's decision on the market's queue too, when the market has one. */
-  approvalsDecide(key: string, approve: boolean, by: string, at: string, note?: string): ApprovalItem | undefined;
+  approvalsDecide(key: string, approve: boolean, by: string, at: string, note?: string): Promise<ApprovalItem | undefined>;
   approvalsGet(key: string): ApprovalItem | undefined;
   approvalsWaiting(): ApprovalItem[];
   // the delivery service
-  submitOrder(args: { order_id: string; kind: string; client_name: string; request_text: string; virtual_now: string; prospect?: string }): { accepted: boolean; order_id: string };
-  orderStatus(orderId: string): { state: string; release?: string };
+  submitOrder(args: { order_id: string; kind: string; client_name: string; request_text: string; virtual_now: string; prospect?: string }): Promise<{ accepted: boolean; order_id: string }>;
+  orderStatus(orderId: string): Promise<{ state: string; release?: string }>;
   orders(): PilotOrder[];
 }
 
@@ -78,6 +83,10 @@ export class LocalServices implements Services {
     return ["directory", "people", "mail", "pipeline", "calendar", "approvals", "delivery"];
   }
 
+  async refresh(): Promise<Company[]> {
+    return this.directory.list();
+  }
+
   listCompanies(): Company[] {
     return this.directory.list();
   }
@@ -90,11 +99,11 @@ export class LocalServices implements Services {
     return this.directory.byEmail(email);
   }
 
-  ask(personIdOrEmail: string, question: string): Asked {
+  async ask(personIdOrEmail: string, question: string): Promise<Asked> {
     return this.directory.ask(personIdOrEmail, question);
   }
 
-  send(msg: Omit<OutboundMessage, "id">): OutboundMessage {
+  async send(msg: Omit<OutboundMessage, "id">): Promise<OutboundMessage> {
     return this.mail.send(msg);
   }
 
@@ -114,19 +123,19 @@ export class LocalServices implements Services {
     return this.pipeline.list();
   }
 
-  calendarSlots(nowIso: string): string[] {
+  async calendarSlots(nowIso: string): Promise<string[]> {
     return this.calendar.slots(nowIso);
   }
 
-  calendarBook(slot: string, prospect: string, person: string, by: string, nowIso: string): { booked: boolean; summary: string } {
+  async calendarBook(slot: string, prospect: string, person: string, by: string, nowIso: string): Promise<{ booked: boolean; summary: string }> {
     return this.calendar.book(slot, prospect, person, by, nowIso);
   }
 
-  approvalsRequest(key: string, agent: string, action: string, args: Record<string, unknown>, reason: string, at: string): { item: ApprovalItem; created: boolean } {
+  async approvalsRequest(key: string, agent: string, action: string, args: Record<string, unknown>, reason: string, at: string): Promise<{ item: ApprovalItem; created: boolean }> {
     return this.approvals.request(key, agent, action, args, reason, at);
   }
 
-  approvalsDecide(key: string, approve: boolean, by: string, at: string, note?: string): ApprovalItem | undefined {
+  async approvalsDecide(key: string, approve: boolean, by: string, at: string, note?: string): Promise<ApprovalItem | undefined> {
     return this.approvals.decide(key, approve, by, at, note);
   }
 
@@ -138,11 +147,11 @@ export class LocalServices implements Services {
     return this.approvals.waiting();
   }
 
-  submitOrder(args: { order_id: string; kind: string; client_name: string; request_text: string; virtual_now: string; prospect?: string }): { accepted: boolean; order_id: string } {
+  async submitOrder(args: { order_id: string; kind: string; client_name: string; request_text: string; virtual_now: string; prospect?: string }): Promise<{ accepted: boolean; order_id: string }> {
     return this.delivery.submitOrder(args);
   }
 
-  orderStatus(orderId: string): { state: string; release?: string } {
+  async orderStatus(orderId: string): Promise<{ state: string; release?: string }> {
     return this.delivery.orderStatus(orderId);
   }
 

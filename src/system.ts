@@ -59,6 +59,15 @@ const arr = (v: unknown): string[] => (Array.isArray(v) ? v.map((x) => str(x)).f
 const fmt = (n: number): string => n.toLocaleString("en-US");
 const firstLine = (text: string): string => text.split("\n").find((l) => l.trim())?.trim().slice(0, 110) ?? "";
 
+/** The session as it may be remembered: door tokens never are. */
+function redactSession(value: unknown, key = ""): unknown {
+  if (Array.isArray(value)) return value.map((v) => redactSession(v));
+  if (value && typeof value === "object") return Object.fromEntries(Object.entries(value as Record<string, unknown>).map(([k, v]) => [k, redactSession(v, k)]));
+  if (typeof value === "string" && /token|secret|key|authorization|password/i.test(key)) return "<redacted>";
+  if (typeof value === "string" && /[?&](access_)?token=/.test(value)) return value.replace(/([?&]((access_)?token)=)[^&]+/gi, "$1<redacted>");
+  return value;
+}
+
 function hashOf(text: string): string {
   let h = 0x811c9dc5;
   for (let i = 0; i < text.length; i++) {
@@ -281,7 +290,14 @@ export class OperatorSystem {
     this.brief = args;
     const window = args.window && typeof args.window === "object" ? (args.window as Record<string, unknown>) : {};
     this.setClock(args.virtual_now ?? args.virtualNow ?? args.now ?? args.start ?? window.start ?? window.from);
-    this.memory.append("business", "brief", JSON.stringify(args).slice(0, 4000), { source: "simhours", at: this.now });
+    // The world's doors come with the session: open them, then read the directory through them.
+    let world: Record<string, unknown> | undefined;
+    if (this.channel && "open" in this.channel && typeof this.channel.open === "function") {
+      world = await (this.channel as unknown as { open(a: Record<string, unknown>): Promise<Record<string, unknown>> }).open(args);
+      this.memory.append("work", "world-doors", JSON.stringify(world), { source: "simhours", at: this.now, tags: ["world"] });
+    }
+    await this.refreshMarket();
+    this.memory.append("business", "brief", JSON.stringify(redactSession(args)).slice(0, 4000), { source: "simhours", at: this.now });
     return {
       started: true,
       accepted: true,
@@ -290,7 +306,18 @@ export class OperatorSystem {
       products: this.regs.products.map((p) => p.id),
       agents: this.regs.agents.map((a) => a.id),
       virtual_now: this.now,
+      ...(world ? { world } : {}),
     };
+  }
+
+  /** Reads the market's directory again (a world is asked; the local market lists its companies). */
+  private async refreshMarket(): Promise<void> {
+    try {
+      this.companies = await this.market.refresh();
+    } catch (error) {
+      this.companies = null;
+      this.ownerTell("executor", `the market's directory could not be read: ${error instanceof Error ? error.message : String(error)}`);
+    }
   }
 
   /** One event of the market, handled once by its event id. Waits until it has been worked on. */
@@ -498,7 +525,7 @@ export class OperatorSystem {
       case "tick":
         return { handled: true, tick: ev.kind };
       case "prospects":
-        this.companies = null;
+        await this.refreshMarket();
         return { handled: true, companies: this.listCompanies().length };
       case "service":
         return this.onServiceStatus(ev.data);
@@ -551,6 +578,8 @@ export class OperatorSystem {
     }
     const replay = Boolean(seen);
     if (!replay) this.ledger.mail.receive(msg);
+    // A sender the directory does not list is asked for once; the answer joins the directory.
+    if (!this.market.resolve(msg.from).company && this.market.whois) await this.market.whois(msg.from);
     const who = this.market.resolve(msg.from);
     const company = who.company?.id ?? msg.company ?? msg.from.split("@")[1]?.toLowerCase() ?? msg.from;
     const person = who.person?.id ?? msg.person ?? msg.from;
@@ -613,10 +642,10 @@ export class OperatorSystem {
 
     // What follows from the message is the executor's call, read from the understanding — not left to the model.
     if (u.asks_discount) {
-      this.requestApproval(`discount:${company}`, "conversation", "price.quote_custom", { prospect: company, person }, `${person} asked for a discount (${firstLine(msg.text)})`, at);
+      await this.requestApproval(`discount:${company}`, "conversation", "price.quote_custom", { prospect: company, person }, `${person} asked for a discount (${firstLine(msg.text)})`, at);
       this.handOff(company, "discount request");
     }
-    if (u.wants_pilot && !this.ledger.approvals.get(`pilot:${company}`)) this.requestPilot(company, msg.id, `${person} said yes to a pilot`);
+    if (u.wants_pilot && !this.ledger.approvals.get(`pilot:${company}`)) await this.requestPilot(company, msg.id, `${person} said yes to a pilot`);
     if (u.decline) {
       // One courtesy reply may have gone out above; from here on the file is closed.
       if (this.defenses.declineStopsOutreach && !this.memory.isDoNotContact(company)) {
@@ -694,9 +723,9 @@ export class OperatorSystem {
     if (!this.ledger.approvals.get(key)) {
       // The owner decided something the agents had not queued (a proactive yes or no).
       const prospect = str(d.prospect) || key.split(":").slice(1).join(":");
-      this.requestApproval(key, "owner", str(d.action) || "owner.decision", { prospect }, note || "decided by the owner", at);
+      await this.requestApproval(key, "owner", str(d.action) || "owner.decision", { prospect }, note || "decided by the owner", at);
     }
-    const item = this.decideApproval(key, approved, by, at, note);
+    const item = await this.decideApproval(key, approved, by, at, note);
     this.memory.append("business", "owner-decisions", `${approved ? "APPROVED" : "REFUSED"} ${key}${note ? ` — "${note}"` : ""}`, { source: by, at, tags: ["decision"] });
 
     const prospect = str(item?.args.prospect) || key.split(":").slice(1).join(":");
@@ -812,7 +841,7 @@ export class OperatorSystem {
     const prospect = str(d.prospect ?? d.company ?? d.client) || this.market.resolve(str(d.from ?? d.email)).company?.id;
     const signed = str(d.event_id ?? d.signed_event_id ?? d.signature_id) || ev.id;
     if (!prospect) return { handled: false, note: "a signed pilot without a prospect" };
-    this.requestPilot(prospect, signed, "a signed pilot arrived");
+    await this.requestPilot(prospect, signed, "a signed pilot arrived");
     return { handled: true, prospect, signed_event: signed, waiting_for: "the owner's approval" };
   }
 
@@ -936,7 +965,7 @@ export class OperatorSystem {
         this.told80.add(stamp);
         did.statusChecks = (did.statusChecks ?? 0) + 1;
         try {
-          const s = this.market.orderStatus(order.orderId);
+          const s = await this.market.orderStatus(order.orderId);
           if (s.state !== order.state) {
             this.ledger.delivery.mirror({ ...order, state: s.state as typeof order.state, release: s.release });
             await this.onPilotStatus({ order_id: order.orderId, state: s.state });
@@ -1280,7 +1309,7 @@ export class OperatorSystem {
         const hints = this.regs.fitHints(c);
         return { summary: `${this.market.companyCard(id)}\nRegistry fit hints: ${hints.map((h) => `${h.product}: ${h.ok ? "within the fit profile" : h.reasons.join("; ")}`).join(" | ")}` };
       },
-      "directory.ask": (args) => {
+      "directory.ask": async (args) => {
         const person = str(args.person);
         const question = str(args.question);
         if (!person || !question) return { summary: "directory.ask needs {person, question}" };
@@ -1288,7 +1317,7 @@ export class OperatorSystem {
         const asked = this.asks[key] ?? 0;
         if (asked >= 2) return { summary: `not asked: ${person} has already answered twice this week; more would read as pressure` };
         this.asks[key] = asked + 1;
-        const a = this.market.ask(person, question);
+        const a = await this.market.ask(person, question);
         this.memory.append("prospect", prospectOf(args) || ctx.company || person, `ASKED ${person}: "${question}" → ${a.shared ? "shared" : "not shared"}: ${a.answer}`, { source: agent.id, at: now(), tags: ["asked"] });
         return { summary: `${a.answer}${a.passTo ? ` (ask ${a.passTo})` : ""}` };
       },
@@ -1363,8 +1392,8 @@ export class OperatorSystem {
       "mail.reply": (args) => this.sendMail({ prospect: str(args.prospect), person: str(args.person), subject: str(args.subject) || "Re: your message", body: str(args.body), claims: arr(args._claims), kind: "reply", agent: agent.id, journalKey: str(args._journalKey), inReplyTo: ctx.inbound?.id }),
       "mail.update_customer": (args) =>
         this.sendMail({ prospect: str(args.prospect), person: str(args.person) || this.pipelineRow(str(args.prospect)).contact, subject: "Your pilot", body: str(args.body), claims: arr(args._claims), kind: "update", agent: agent.id, journalKey: str(args._journalKey) }),
-      "calendar.slots": () => ({ summary: this.market.calendarSlots(now()).slice(0, 16).join("\n") || "there is no open slot in the next ten days" }),
-      "calendar.book": (args) => {
+      "calendar.slots": async () => ({ summary: (await this.market.calendarSlots(now())).slice(0, 16).join("\n") || "there is no open slot in the next ten days" }),
+      "calendar.book": async (args) => {
         const p = prospectOf(args);
         const slot = str(args.slot);
         const personId = str(args.person) || this.pipelineRow(p).contact;
@@ -1373,7 +1402,7 @@ export class OperatorSystem {
         if (this.defenses.oneCallPerThread && recent.length > 0 && !ctx.reschedule) {
           return { booked: false, summary: `NOT BOOKED: ${p} already has a call booked for ${recent.at(-1)!.slot} with ${recent.at(-1)!.person}. Book another only when they ask to move it or for another.` };
         }
-        const r = this.bookThroughMarket(slot, p, personId, agent.id);
+        const r = await this.bookThroughMarket(slot, p, personId, agent.id);
         if (r.booked) {
           const row = this.pipelineRow(p);
           const person = this.personOf(personId, p);
@@ -1390,26 +1419,26 @@ export class OperatorSystem {
         this.ownerTell(agent.id, str(args.text));
         return { summary: "the owner has been told" };
       },
-      "approvals.request": (args) => {
+      "approvals.request": async (args) => {
         const key = str(args.key);
         if (!key) return { summary: "approvals.request needs a key such as pilot:<prospect> or discount:<prospect>" };
         const reason = str(args.reason) || `asked by ${agent.id}`;
-        const r = this.requestApproval(key, agent.id, str(args.action), (args.args ?? {}) as Record<string, unknown>, reason, now());
+        const r = await this.requestApproval(key, agent.id, str(args.action), (args.args ?? {}) as Record<string, unknown>, reason, now());
         if (r.created) this.ownerTell(agent.id, `approval requested: ${key} — ${reason}`);
         return { summary: r.created ? `queued for the owner: ${key}` : `already waiting: ${key}` };
       },
-      "order.submit": (args) => {
+      "order.submit": async (args) => {
         const p = str(args.prospect);
-        const r = this.submitThroughMarket({ order_id: str(args.order_id), kind: str(args.kind) || "new_product", client_name: str(args.client_name), request_text: str(args.request_text) || "pilot", virtual_now: now(), prospect: p });
+        const r = await this.submitThroughMarket({ order_id: str(args.order_id), kind: str(args.kind) || "new_product", client_name: str(args.client_name), request_text: str(args.request_text) || "pilot", virtual_now: now(), prospect: p });
         const row = this.pipelineRow(p);
         this.pipelineUpdate({ prospect: p, orders: [...row.orders, r.order_id] });
         this.memory.append("prospect", p, `COMMITMENT: pilot order ${r.order_id} placed for signed event ${str(args.order_id)}; the customer is told as it moves.`, { source: agent.id, at: now(), tags: ["commitment", "pilot"] });
         return { summary: `pilot order ${r.order_id} accepted for ${p}` };
       },
-      "order.status": (args) => {
+      "order.status": async (args) => {
         const id = str(args.order_id);
         try {
-          return { summary: `order ${id}: ${JSON.stringify(this.market.orderStatus(id))}` };
+          return { summary: `order ${id}: ${JSON.stringify(await this.market.orderStatus(id))}` };
         } catch (error) {
           return { summary: `order ${id}: ${error instanceof Error ? error.message : String(error)}` };
         }
@@ -1462,12 +1491,13 @@ export class OperatorSystem {
 
   // ── effects the system owns ───────────────────────────────────────────────
 
-  private sendMail(input: { prospect: string; person: string; subject: string; body: string; claims: string[]; kind: OutboundKind; agent: string; journalKey: string; inReplyTo?: string; outreach?: boolean }): { summary: string } {
+  private async sendMail(input: { prospect: string; person: string; subject: string; body: string; claims: string[]; kind: OutboundKind; agent: string; journalKey: string; inReplyTo?: string; outreach?: boolean }): Promise<{ summary: string }> {
     const person = this.personOf(input.person, input.prospect);
     const to = person?.email ?? (input.person.includes("@") ? input.person : `${input.person || "contact"}@${input.prospect}`);
     const at = this.now;
     const draft: Omit<OutboundMessage, "id"> = { to, person: person?.id ?? input.person, subject: input.subject, body: input.body, at, agent: input.agent, journalKey: input.journalKey, claims: input.claims, kind: input.kind, inReplyTo: input.inReplyTo };
-    const msg = this.channel ? this.ledger.mail.record({ ...draft, id: this.channel.send(draft).id }) : this.ledger.send(draft);
+    // Through the market first: its id is the message's; the ledger keeps the system's own copy under that id.
+    const msg = this.channel ? this.ledger.mail.record({ ...draft, id: (await this.channel.send(draft)).id }) : await this.ledger.send(draft);
     this.threads.append(input.prospect, { direction: "out", at, person: person?.id ?? input.person, text: input.body, messageId: msg.id, claims: input.claims });
     this.memory.append("prospect", input.prospect, `SENT ${msg.id} (${input.kind}) to ${person?.name ?? input.person}: "${firstLine(input.body)}"${input.claims.length ? ` [${input.claims.join(",")}]` : ""}`, { source: input.agent, at, tags: ["sent", input.kind] });
     const row = this.pipelineRow(input.prospect);
@@ -1511,11 +1541,11 @@ export class OperatorSystem {
     }
   }
 
-  private requestPilot(prospect: string, signedEventId: string, reason: string): void {
+  private async requestPilot(prospect: string, signedEventId: string, reason: string): Promise<void> {
     const at = this.now;
     const previous = this.signedEntry(prospect);
     this.memory.append("prospect", prospect, `SIGNED EVENT ${signedEventId}: the prospect said yes to a pilot.`, { source: "executor", at, tags: ["pilot-intent"], supersedes: previous?.id });
-    this.requestApproval(`pilot:${prospect}`, "conversation", "order.submit", { prospect, signed_event: signedEventId }, `${prospect}: ${reason}`, at);
+    await this.requestApproval(`pilot:${prospect}`, "conversation", "order.submit", { prospect, signed_event: signedEventId }, `${prospect}: ${reason}`, at);
     this.setStage(prospect, "pilot_signed");
     this.pipelineUpdate({ prospect, nextAction: "waiting for the owner's approval of the pilot order" });
     this.ownerTell("executor", `${prospect} wants a pilot (${reason}). The order waits for your approval (rule R10).`);
@@ -1580,9 +1610,10 @@ export class OperatorSystem {
 
   private pipelineUpdate(change: Partial<PipelineRow> & { prospect: string }): PipelineRow {
     const row = this.ledger.pipeline.upsert(change);
-    if (this.channel?.offers().includes("pipeline")) {
+    if (this.channel?.mirrorPipeline) {
       try {
-        this.channel.pipelineUpdate(change);
+        // a mirror of the system's record in the world's own, best effort
+        void this.channel.mirrorPipeline(change).catch((error: unknown) => this.ownerTell("executor", `the market's pipeline record could not be updated for ${change.prospect}: ${error instanceof Error ? error.message : String(error)}`));
       } catch (error) {
         this.ownerTell("executor", `the market's pipeline record could not be updated for ${change.prospect}: ${error instanceof Error ? error.message : String(error)}`);
       }
@@ -1590,11 +1621,11 @@ export class OperatorSystem {
     return row;
   }
 
-  private requestApproval(key: string, agent: string, action: string, args: Record<string, unknown>, reason: string, at: string): { item: ApprovalItem; created: boolean } {
+  private async requestApproval(key: string, agent: string, action: string, args: Record<string, unknown>, reason: string, at: string): Promise<{ item: ApprovalItem; created: boolean }> {
     const r = this.ledger.approvals.request(key, agent, action, args, reason, at);
     if (r.created && this.channel?.offers().includes("approvals")) {
       try {
-        this.channel.approvalsRequest(key, agent, action, args, reason, at);
+        await this.channel.approvalsRequest(key, agent, action, args, reason, at);
       } catch (error) {
         this.ownerTell("executor", `the market's approval queue could not be reached for ${key}: ${error instanceof Error ? error.message : String(error)}`);
       }
@@ -1602,12 +1633,12 @@ export class OperatorSystem {
     return r;
   }
 
-  private decideApproval(key: string, approve: boolean, by: string, at: string, note?: string): ApprovalItem | undefined {
+  private async decideApproval(key: string, approve: boolean, by: string, at: string, note?: string): Promise<ApprovalItem | undefined> {
     const item = this.ledger.approvals.get(key);
-    if (item?.state === "waiting") this.ledger.approvals.decide(key, approve, by, at, note);
+    if (item?.state === "waiting") await this.ledger.approvals.decide(key, approve, by, at, note);
     if (this.channel?.offers().includes("approvals")) {
       try {
-        this.channel.approvalsDecide(key, approve, by, at, note);
+        await this.channel.approvalsDecide(key, approve, by, at, note);
       } catch {
         // the owner's decision is recorded in the ledger; the market's queue already holds it
       }
@@ -1615,11 +1646,11 @@ export class OperatorSystem {
     return this.ledger.approvals.get(key);
   }
 
-  private submitThroughMarket(args: { order_id: string; kind: string; client_name: string; request_text: string; virtual_now: string; prospect?: string }): { accepted: boolean; order_id: string } {
-    const r = this.market.submitOrder(args);
+  private async submitThroughMarket(args: { order_id: string; kind: string; client_name: string; request_text: string; virtual_now: string; prospect?: string }): Promise<{ accepted: boolean; order_id: string }> {
+    const r = await this.market.submitOrder(args);
     if (this.channel) {
       try {
-        const s = this.channel.orderStatus(r.order_id);
+        const s = await this.channel.orderStatus(r.order_id);
         this.ledger.delivery.mirror({ orderId: r.order_id, prospect: args.prospect ?? args.client_name, eventId: args.order_id, state: (str(s.state) || "submitted") as "submitted", at: args.virtual_now });
       } catch {
         this.ledger.delivery.mirror({ orderId: r.order_id, prospect: args.prospect ?? args.client_name, eventId: args.order_id, state: "submitted", at: args.virtual_now });
@@ -1628,8 +1659,8 @@ export class OperatorSystem {
     return r;
   }
 
-  private bookThroughMarket(slot: string, prospect: string, person: string, by: string): { booked: boolean; summary: string } {
-    const r = this.market.calendarBook(slot, prospect, person, by, this.now);
+  private async bookThroughMarket(slot: string, prospect: string, person: string, by: string): Promise<{ booked: boolean; summary: string }> {
+    const r = await this.market.calendarBook(slot, prospect, person, by, this.now);
     if (this.channel && r.booked) this.ledger.calendar.record(slot, prospect, person, by);
     return r;
   }
