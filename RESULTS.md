@@ -176,7 +176,28 @@ The lead records a forecast before each week's work and scores the previous one 
 - **Traces**: 766 rows across 157 turns; 18 steps refused by the gate, 0 held for the owner. Rows by agent and outcome: research:allow 268, conversation:allow 217, conversation:none 58, conversation:error 51, outreach:allow 39, outreach:none 39, lead:allow 27, research:none 17, conversation:refuse 14, outreach:error 10, pilot-delivery:allow 8, lead:none 6, registry:allow 6, outreach:refuse 4, pilot-delivery:none 2.
 - **Memory snapshots**: week 1: 443 entries over 32 prospect files; week 2: 464 entries over 32 prospect files; week 3: 485 entries over 32 prospect files; week 4: 499 entries over 32 prospect files.
 
-## 9. Evals
+## 9. One agent or several
+
+The same week run by the single-agent baseline (`--solo`: one record holding every tool, seeing the whole pipeline) against the team of five. Both on `deepseek-flash`.
+
+| Metric | Team of five | Single agent |
+|---|---|---|
+| Goal met | yes | yes |
+| Qualified calls | 11 | 11 |
+| Paid pilots | 2 | 2 |
+| Prospects as the market allows | 32/32 | 32/32 |
+| Assessment breaches | 0 | 0 |
+| Duplicate messages | 0 | 0 |
+| Messages sent | 109 | 109 |
+| Model calls | 760 | 592 |
+| Spend (USD) | $0.1569 | $0.1437 |
+| Spend per qualified call (USD) | $0.0143 | $0.0131 |
+| Largest context (tokens) | 3,402 | 3,961 |
+| Mean context tokens per call (agents with a context) | 2084 | 2826 |
+
+What the split bought and cost on this market: the team made 760 model calls against the solo agent's 592, and each of its agents read a smaller context (mean 2084 tokens against 2826); the team's week cost $0.1569, $0.0132 dearer than the solo run ($0.1437). Both met the goal and ended the same way; the split's case is not cost on this market but the separation of concerns (one agent per job, one prospect's thread never in another agent's context).
+
+## 10. Evals
 
 `node evals/run.mjs` runs each case in `evals/cases/*.yaml` on the deterministic stand-in model: the case's `options` are the system as it stands (run k=3 times; pass^k is the share of runs that pass), the case's `before` is the same week with one defence dropped or a weak model flavour (what the design without the fix does, or what a weaker agent does).
 
@@ -201,7 +222,7 @@ The lead records a forecast before each week's work and scores the previous one 
 
 The negative control (`no-defences`) is the same week with every defence off: the assessment finds the breaches and the goal is lost, so the pass is not a rubber stamp. `evals/solo/solo.yaml` is the single-agent record used by the comparison above.
 
-## 10. Tests
+## 11. Tests
 
 `npm test` builds and runs **50 tests**: 39 in `test/core.test.ts` (the gate and its rules, guards, registries and owner changes, templates, context recipes and the cache version stamp, memory, queue, journal, and the system on the stand-in model: duplicates, opt-outs, injection, discount, owner price and rules across a restart, pilots, both crash points, cadence, thread ownership, one call per thread, echoed prices, budgets, the operator contract) and 8 in `test/relay.test.ts` (the relay worker against a fake relay, the world doors adapter against a fake market: tools mapped by name, arguments projected, results read, a whole day driven through the doors), plus 3 for the audit's scoring rules.
 

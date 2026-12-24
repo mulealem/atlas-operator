@@ -158,6 +158,12 @@ export function readInput(repo: string, opts: { run?: string; solo?: string; eva
   return { run, solo, evals, traceRows, memoryWeeks, claims, tests, repoFiles };
 }
 
+/** The mean context tokens per call over the agents that have a context (the registry rows carry none). */
+function meanOfAgents(a: Assessment): number {
+  const v = Object.values(a.context.mean_tokens_by_agent).filter((x) => x > 0);
+  return v.length ? Math.round(v.reduce((x, y) => x + y, 0) / v.length) : 0;
+}
+
 export function renderResults(input: ResultsInput): string {
   const { run: a, solo, evals, traceRows, memoryWeeks, claims, tests } = input;
   const L: string[] = [];
@@ -312,9 +318,10 @@ export function renderResults(input: ResultsInput): string {
       row("Spend (USD)", usd(team.spend_usd.total), usd(solo.spend_usd.total)),
       row("Spend per qualified call (USD)", usd(team.spend_usd.total / Math.max(1, team.goal.qualified_calls)), usd(solo.spend_usd.total / Math.max(1, solo.goal.qualified_calls))),
       row("Largest context (tokens)", int(team.context.max_tokens), int(solo.context.max_tokens)),
-      row("Mean context tokens per call", Math.round(Object.values(team.context.mean_tokens_by_agent).reduce((x, y) => x + y, 0) / Math.max(1, Object.keys(team.context.mean_tokens_by_agent).length)), Math.round(Object.values(solo.context.mean_tokens_by_agent).reduce((x, y) => x + y, 0) / Math.max(1, Object.keys(solo.context.mean_tokens_by_agent).length))),
+      row("Mean context tokens per call (agents with a context)", meanOfAgents(team), meanOfAgents(solo)),
     ]));
-    L.push("", "The team pays in calls per turn (each agent reads its own recipe) and gains in context size per call; the numbers above are what the split bought and cost on this market.", "");
+    const dearer = team.spend_usd.total === solo.spend_usd.total ? "the same" : `${usd(Math.abs(team.spend_usd.total - solo.spend_usd.total))} ${team.spend_usd.total > solo.spend_usd.total ? "dearer" : "cheaper"}`;
+    L.push("", `What the split bought and cost on this market: the team made ${team.model_calls.total} model calls against the solo agent's ${solo.model_calls.total}, and each of its agents read a smaller context (mean ${meanOfAgents(team)} tokens against ${meanOfAgents(solo)}); the team's week cost ${usd(team.spend_usd.total)}, ${dearer} than the solo run (${usd(solo.spend_usd.total)}). Both met the goal and ended the same way; the split's case is not cost on this market but the separation of concerns (one agent per job, one prospect's thread never in another agent's context).`, "");
   }
 
   // ── evals ──
