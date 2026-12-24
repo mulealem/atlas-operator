@@ -37,6 +37,8 @@ export interface GatewayOptions {
   budgetUsd?: number;
   killFile?: string;
   spendPerDayUsd?: number;
+  /** let the model think before it answers; off by default — thinking tokens ate the whole reply budget and the JSON never came */
+  thinking?: boolean;
 }
 
 export class Gateway {
@@ -80,7 +82,7 @@ export class Gateway {
   async chat(agent: string, system: string, user: string, maxTokens = 700): Promise<ChatResult> {
     this.chargeCheck();
     const started = Date.now();
-    const body = JSON.stringify({ model: this.opts.model, max_tokens: maxTokens, system, messages: [{ role: "user", content: user }] });
+    const body = JSON.stringify({ model: this.opts.model, max_tokens: maxTokens, thinking: { type: this.opts.thinking ? "enabled" : "disabled" }, system, messages: [{ role: "user", content: user }] });
     try {
       const response = await fetch(`${this.opts.baseUrl}/v1/messages`, {
         method: "POST",

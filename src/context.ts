@@ -112,8 +112,8 @@ export function assemble(agent: AgentRecord, world: ContextWorld, opts: Assemble
         break;
       }
       case "registry.fit": {
-        if (company) {
-          const c = regs.products.length > 0 ? world.services?.listCompanies().find((x) => x.id === companyId) : undefined;
+        if (companyId) {
+          const c = world.services?.listCompanies().find((x) => x.id === companyId);
           if (c) text = regs.fitHints(c).map((h) => `${h.product}: ${h.ok ? "within the fit profile" : h.reasons.join("; ")}`).join("\n");
           version = regs.products.map((p) => `${p.id}@${p.version}`).join(",");
         }

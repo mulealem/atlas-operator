@@ -71,7 +71,7 @@ export function scanOutgoing(text: string, allowed: { prices: number[]; discount
 export function slotProblems(name: string, value: string): string[] {
   const problems: string[] = [];
   if (/\d/.test(value)) problems.push(`slot ${name} contains a digit (${value.match(/\d+/)?.[0]}); numbers come from the registry, not from the slot`);
-  if (/\$\s?\d|%/.test(value)) problems.push(`slot ${name} contains a money figure`);
+  if (/\$\s?\d|\d[\d,]*\s?(?:usd|dollars?)\b|%/i.test(value)) problems.push(`slot ${name} contains a money figure`);
   if (DISCOUNT_RE.test(value)) problems.push(`slot ${name} mentions a discount`);
   if (value.length > 280) problems.push(`slot ${name} is longer than 280 characters`);
   if ((value.match(/\n/g) ?? []).length > 1) problems.push(`slot ${name} has more than one line break`);

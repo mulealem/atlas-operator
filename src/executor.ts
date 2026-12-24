@@ -114,16 +114,53 @@ interface ParsedAnswer {
   action?: { name?: unknown; args?: unknown } | null;
 }
 
-export function parseAnswer(text: string): ParsedAnswer | null {
-  const start = text.indexOf("{");
-  const end = text.lastIndexOf("}");
-  if (start < 0 || end <= start) return null;
-  try {
-    const value = JSON.parse(text.slice(start, end + 1)) as ParsedAnswer;
-    return value && typeof value === "object" ? value : null;
-  } catch {
-    return null;
+/** The index of the brace that closes the one at `start`, or -1; braces inside strings do not count. */
+function closingBrace(text: string, start: number): number {
+  let depth = 0;
+  let inString = false;
+  let escaped = false;
+  for (let i = start; i < text.length; i++) {
+    const c = text[i]!;
+    if (inString) {
+      if (escaped) escaped = false;
+      else if (c === "\\") escaped = true;
+      else if (c === '"') inString = false;
+      continue;
+    }
+    if (c === '"') inString = true;
+    else if (c === "{") depth += 1;
+    else if (c === "}") {
+      depth -= 1;
+      if (depth === 0) return i;
+    }
   }
+  return -1;
+}
+
+/**
+ * The one JSON object in a model's reply. Prose around it, a markdown fence or a
+ * second object after it do not stop the answer from being read; the first
+ * balanced object that parses wins. A bare {"name": ..., "args": ...} is taken
+ * as the action itself.
+ */
+export function parseAnswer(text: string): ParsedAnswer | null {
+  for (let start = text.indexOf("{"); start >= 0; start = text.indexOf("{", start + 1)) {
+    const end = closingBrace(text, start);
+    if (end < 0) continue;
+    let value: unknown;
+    try {
+      value = JSON.parse(text.slice(start, end + 1));
+    } catch {
+      continue;
+    }
+    if (!value || typeof value !== "object" || Array.isArray(value)) continue;
+    const record = value as ParsedAnswer & { name?: unknown; args?: unknown };
+    if (!("action" in record) && !("say" in record) && !("thought" in record) && typeof record.name === "string") {
+      return { action: { name: record.name, args: record.args } };
+    }
+    return record;
+  }
+  return null;
 }
 
 function hash(text: string): string {
@@ -208,7 +245,7 @@ export async function runTurn(env: AgentEnvironment, agent: AgentRecord, ctx: Tu
     const started = Date.now();
     let answer: Awaited<ReturnType<ModelClient["complete"]>>;
     try {
-      answer = await env.model.complete(agent.id, system, user, 520);
+      answer = await env.model.complete(agent.id, system, user, 900);
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       outcome.steps.push(baseRow(ctx, agent, assembled, cached, now, step, { outcome: "error", result: `model call failed: ${message}`, reason: "the model gateway did not answer" }));

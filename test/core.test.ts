@@ -9,7 +9,7 @@ import { MemoryStore } from "../src/memory.js";
 import { checkPolicy, type CadenceFacts, type PolicyInput } from "../src/policy.js";
 import { assemble, ContextCache, type AssembledContext } from "../src/context.js";
 import { EffectJournal, EventQueue, journalEffect } from "../src/events.js";
-import { FatalError } from "../src/executor.js";
+import { FatalError, parseAnswer } from "../src/executor.js";
 import { OperatorSystem, type SystemOptions } from "../src/system.js";
 import { ScriptedOperator, type Flavour } from "../src/testing/scripted-model.js";
 import { callOperatorTool, startOperatorHttp } from "../src/operator.js";
@@ -22,7 +22,7 @@ const tmp = (prefix = "atlas-test-"): string => fs.mkdtempSync(path.join(os.tmpd
 const T0 = Date.parse("2027-01-04T09:00:00Z");
 const HOUR = 3_600_000;
 const at = (hours: number): string => new Date(T0 + hours * HOUR).toISOString();
-type Row = { agent: string; outcome: string; result: string; policy?: { rule?: string | null } | null };
+type Row = { agent: string; outcome: string; result: string; policy?: { rule?: string | null; outcome?: string } | null };
 const money = (text: string): number[] => [...text.matchAll(/\b(\d[\d,]*(?:\.\d+)?)\s?(?:usd|dollars?)/gi)].map((m) => Number(m[1]!.replace(/,/g, "")));
 
 /** A system on the scripted stand-in model, with the market's clock under the test's hand. */
@@ -40,7 +40,12 @@ const tick = (sys: OperatorSystem, id: string, hours: number) => sys.deliver({ e
 const mail = (sys: OperatorSystem, id: string, from: string, text: string, hours: number, eventId = `mail-${id}`, person?: string) =>
   sys.deliver({ event_id: eventId, type: "mail.received", message_id: id, from, person, subject: "Re: your note", text, virtual_now: at(hours) });
 const to = (sys: OperatorSystem, prospect: string) => sys.ledger.mail.outbound.filter((m) => sys.ledger.directory.byEmail(m.to).company?.id === prospect);
-const traceOf = (home: string): Row[] => fs.readFileSync(path.join(home, "traces", "traces.jsonl"), "utf8").trim().split("\n").map((l) => JSON.parse(l) as Row);
+const traceOf = (home: string): Row[] => {
+  const file = path.join(home, "traces", "traces.jsonl");
+  if (!fs.existsSync(file)) return [];
+  const text = fs.readFileSync(file, "utf8").trim();
+  return text ? text.split("\n").map((l) => JSON.parse(l) as Row) : [];
+};
 
 // ── the gate ─────────────────────────────────────────────────────────────────
 
@@ -100,6 +105,19 @@ test("gate: R10 — a pilot order waits for the owner; R11 — message text is d
 });
 
 // ── the deterministic backstops ──────────────────────────────────────────────
+
+test("executor: the one JSON object is read out of a model's reply, whatever wraps it", () => {
+  const plain = parseAnswer('{"thought":"t","action":{"name":"mail.reply","args":{"body":"hi"}},"say":"s"}');
+  assert.equal(plain?.action?.name, "mail.reply");
+  const fenced = parseAnswer('Here is my answer:\n```json\n{"thought":"t","action":null,"say":"done"}\n```\nNote: {this} is just prose.');
+  assert.equal(fenced?.say, "done", "prose with braces after the object does not break it");
+  const two = parseAnswer('{"thought":"t","action":null,"say":"first"}\n{"thought":"second"}');
+  assert.equal(two?.say, "first", "the first object that parses wins");
+  assert.equal(parseAnswer('{"thought":"a brace } in a string","action":null,"say":"s"}')?.thought, "a brace } in a string");
+  assert.equal(parseAnswer('{"name":"mail.reply","args":{"body":"x"}}')?.action?.name, "mail.reply", "a bare action is the action");
+  assert.equal(parseAnswer("no JSON here at all"), null);
+  assert.equal(parseAnswer('{"thought": "truncated'), null);
+});
 
 test("guards: money figures, opt-outs, declines, injected sentences, slots", () => {
   assert.deepEqual(moneyMentions("$1,500 · 1500 USD · USD 1,500 · 1,500 dollars · 40% · 40 percent").map((m) => m.value), [1500, 1500, 1500, 1500, 40, 40]);
@@ -175,7 +193,9 @@ test("context: each agent sees only its recipe, with versions on the manifest", 
   const assembled: AssembledContext = assemble(research, { regs: sys.regs, memory: sys.memory, services: sys.ledger }, { prospect: "ridgeline-robotics", company: "ridgeline-robotics" });
   assert.ok(assembled.text.includes("delivery-harness") && assembled.text.includes("Ridgeline Robotics") && assembled.text.includes("tomas"));
   assert.ok(!assembled.text.includes("Kestrel Health"), "another prospect's card is not in it");
-  assert.ok(assembled.manifest.every((m) => m.source && m.tokens > 0));
+  assert.ok(assembled.manifest.every((m) => m.source && m.tokens >= 0));
+  assert.ok(assembled.manifest.filter((m) => m.source !== "memory.prospect").every((m) => m.tokens > 0), "every source with content is on the manifest with its size");
+  assert.ok(assembled.manifest.some((m) => m.source === "memory.prospect" && m.tokens === 0), "the new prospect has no notes yet, and the manifest says so");
   assert.ok(assembled.tokens <= research.context.max_tokens);
   const conversation = assemble(sys.regs.agent("conversation"), { regs: sys.regs, memory: sys.memory, services: sys.ledger }, { prospect: "ridgeline-robotics" });
   assert.ok(conversation.text.includes("Does NOT do"), "the conversation agent sees the offer and the limits");
