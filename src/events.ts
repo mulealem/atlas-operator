@@ -116,6 +116,8 @@ export async function journalEffect(
     journal.complete(spec.key, out.summary, spec.at());
     return { key: spec.key, repeated: false, done: true, result: out.summary };
   } catch (error) {
+    // A dead instance (executor.ts FatalError) releases nothing: the row stays open for the next one to find and verify.
+    if (error instanceof Error && error.name === "FatalError") throw error;
     journal.release(spec.key);
     throw error;
   }
@@ -127,6 +129,8 @@ export interface QueuedEvent {
   enqueuedAt: string;
   state: "queued" | "done" | "failed";
   attempts: number;
+  /** the event's own handling ran to its end; a restart then only repeats the sweep after it */
+  dispatched?: boolean;
   result?: unknown;
   error?: string;
   finishedAt?: string;
@@ -214,6 +218,13 @@ export class EventQueue {
     const list = this.waiters.get(id);
     this.waiters.delete(id);
     for (const w of list ?? []) w();
+  }
+
+  markDispatched(id: string): void {
+    const item = this.get(id);
+    if (!item) return;
+    item.dispatched = true;
+    this.persist();
   }
 
   /** Releases every waiter (the instance is stopping; the events stay queued for the next one). */

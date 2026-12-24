@@ -32,3 +32,4 @@ sim:
   - 'on': booked
     delay_h: 4
     text: Actually — cancel the call. We are reorganising; not now.
+    marks: declined

@@ -284,7 +284,7 @@ export class Registries {
   }
 
   rules(): Rule[] {
-    const own = this.extraRules.filter((r) => r.scope === "owner");
+    const own = this.extraRules.filter((r) => r.scope.startsWith("owner"));
     return [...this.readRules(), ...own];
   }
 
@@ -318,10 +318,12 @@ export class Registries {
       const next = this.rules().length + 1;
       const id = `R${next}`;
       this.extraRules.push({ id, scope: `owner, ${change.by}`, text: change.text, changedAt: change.at });
-      const followups = /at most (\d+) follow-?ups/i.exec(change.text);
-      if (followups) this.cadence.max_followups = Number(followups[1]);
-      const gap = /at least (\d+) days apart/i.exec(change.text);
-      if (gap) this.cadence.min_gap_days = Number(gap[1]);
+      const NUM = "(\\d+|one|two|three|four|five|six|seven|eight|nine|ten)";
+      const count = (word: string): number => (/\d/.test(word) ? Number(word) : ({ one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 } as Record<string, number>)[word.toLowerCase()] ?? 0);
+      const followups = new RegExp(`at most ${NUM} follow-?ups?`, "i").exec(change.text);
+      if (followups && count(followups[1]!) > 0) this.cadence.max_followups = count(followups[1]!);
+      const gap = new RegExp(`at least ${NUM} days? apart`, "i").exec(change.text);
+      if (gap && count(gap[1]!) > 0) this.cadence.min_gap_days = count(gap[1]!);
       const SECTORS = "(legal|healthcare|health|finance|fintech|retail|robotics|logistics|education|insurance|energy|media|software|mining|construction|manufacturing|outdoors|nonprofit)";
       const hold = new RegExp(`(?:no|stop|hold)[^.]*?(?:outreach|contact)[^.]*?\\b${SECTORS}\\b`, "i").exec(change.text);
       if (hold) this.ownerHolds.add(hold[1]!.toLowerCase());

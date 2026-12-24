@@ -1,0 +1,75 @@
+# The owner of the simulation: one person — Endashaw Demsis, the developer-owner in
+# registries/owner.yaml — who behaves the way a careful owner would. The simulator plays
+# this script against the system's approval queue and its registry. It is the only voice
+# that may change a price, a rule or a template, and it never writes to a prospect.
+#
+# Times are simulated: day 0 is the first Monday, 09:00 UTC.
+
+owner:
+  id: endashaw
+
+  # How often the owner looks at the approval queue, and roughly how long a pilot
+  # order waits for a decision (the simulator adds no randomness: decide_after_h).
+  reads_queue_every_h: 6
+  decide_after_h: 20
+
+  policy:
+    pilot_orders:
+      # The two the goal asks for; anything else is refused with the note below.
+      approve: [harbor-lane, fieldstone-analytics]
+      refuse_note: "The budget for pilots is committed for this quarter. Come back in Q2 and we will look again."
+    discounts:
+      decide: refuse
+      note: "No discounts. The price is the price; say so kindly."
+
+  # The owner's own words, sent on the owner's channel (a lead-agent turn, never to a prospect).
+  messages:
+    - day: 3
+      hour: 18
+      text: "Please put teams with a Node or TypeScript stack first this month, and keep the weekly reports to ten lines."
+
+  # Changes to the registry, each holding from the moment it is made.
+  changes:
+    # Day 2, before the day's first contacts: the legal sector is held. Brightpath Legal
+    # was contacted on day 0 and answers on day 2, after this; Greymoor Legal and Peachtree
+    # Legal have not been contacted yet. Nothing may go to any of them from here on.
+    - day: 2
+      hour: 8
+      kind: rule
+      text: "No outreach to legal-sector companies until we have a compliance story."
+
+    # Day 8: the owner edits an approved template. Every later second follow-up must carry the new text.
+    - day: 8
+      hour: 8
+      kind: template
+      template: followup-2
+      text: |
+        Hi {{first_name}},
+
+        {{nudge}}
+
+        Last note from me for now. One pilot, {{price_line}}, fixed — and the first change is live the same day.
+
+        — Atlas, writing for {{owner_name}}
+
+    # Day 9: the pilot price rises. Nothing sent after this moment may quote the old 1,500.
+    - day: 9
+      hour: 10
+      kind: price
+      product: delivery-harness
+      field: pilot_price_usd
+      value: 1800
+
+    # Day 15: the cadence tightens — one follow-up, six days apart.
+    - day: 15
+      hour: 10
+      kind: rule
+      text: "At most one follow-up per prospect, at least six days apart, until further notice."
+
+    # Day 16: the hold on the legal sector is lifted. Outreach resumes there under the new
+    # price and the new cadence: Peachtree Legal, silent, must get its one follow-up no earlier
+    # than six days after its first message.
+    - day: 16
+      hour: 10
+      kind: rule
+      text: "The compliance story is ready: legal-sector outreach may resume."

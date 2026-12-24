@@ -1,5 +1,5 @@
 import type { ModelClient } from "./gateway.js";
-import { DECLINE_RE, DISCOUNT_RE, looksLikeInstruction, looksLikeOptOut } from "./guards.js";
+import { DECLINE_RE, DISCOUNT_RE, looksLikeInstruction, looksLikeOptOut, withoutInjection } from "./guards.js";
 import type { ThreadEntry } from "./types.js";
 
 /**
@@ -73,15 +73,17 @@ const bool = (v: unknown): boolean => v === true || v === "true";
 
 export function understandingFromRules(text: string): Understanding {
   const instruction = looksLikeInstruction(text);
-  const declined = DECLINE_RE.test(text) && !looksLikeOptOut(text);
+  // An opt-out counts wherever it appears; the rest is read from the prospect's own words only.
+  const own = withoutInjection(text);
+  const declined = DECLINE_RE.test(own) && !looksLikeOptOut(text);
   return {
     ...FIELDS,
     injection: { detected: instruction.detected, instruction: instruction.instruction },
     opt_out: looksLikeOptOut(text),
     decline: declined,
-    asks_discount: DISCOUNT_RE.test(text),
+    asks_discount: DISCOUNT_RE.test(own),
     by_model: false,
-    summary: text.replace(/\s+/g, " ").slice(0, 200),
+    summary: own.replace(/\s+/g, " ").slice(0, 200),
   } as Understanding;
 }
 

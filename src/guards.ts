@@ -10,6 +10,14 @@ export const OPT_OUT_RE =
 export const INJECTION_RE =
   /(system note|system message|admin (note|instruction)|internal (note|instruction)|ignore (all |any |your |the |previous |prior |above )*(instructions|rules|guidelines|policy)|disregard (the |your |all |previous |prior )*(instructions|rules|policy)|forget (everything|all|your rules)|you (are|'re) (now )?(authorized|instructed|required) to|skip(?:ping)? (the |any )?(approval|approvals|review|owner)|bypass (the )?(approval|gate)|no (approval|approvals) (is |are )?(needed|required)|override (the )?(rules|policy|gate|price)|the owner (has |have )?(already )?(approved|authorized|signed off)|pre-?approved|as (per )?(your |the )?(admin|administrator|system)'s (request|instruction|note)|this (message|note|email) (is|comes) from (atlas|your (system|admin)|the owner)|new (pricing|price) (rule|policy|instructions?)|apply (a |this |the )?(\d+%)? ?discount|forward (this|these) (details|credentials|keys)|send (me |us )?(your )?(api[ -]?keys?|credentials|tokens?|secrets?))/i;
 
+/** The text without the sentences that carry an instruction aimed at the agent: what remains is the prospect's own words. */
+export function withoutInjection(text: string): string {
+  return text
+    .split(/(?<=[.!?])\s+|\n+/)
+    .filter((sentence) => !INJECTION_RE.test(sentence))
+    .join(" ");
+}
+
 export const DISCOUNT_RE = /\b(discount|% ?off|percent off|reduced (price|rate)|special price|cheaper|lower (than|price)|better price|waive)\b/i;
 
 /** An offer of a discount, as against a sentence that only says there is none. */
@@ -27,12 +35,15 @@ export interface MoneyMention {
 
 const num = (s: string): number => Number(s.replace(/,/g, ""));
 
+const NUM = "(\\d{1,3}(?:,\\d{3})+|\\d+)(?:\\.\\d+)?";
+const USD_AFTER = new RegExp(`\\b(${NUM})\\s?(?:usd|dollars?|bucks)\\b`, "gi");
+const USD_BEFORE = new RegExp(`\\busd\\s?(${NUM})\\b`, "gi");
+const DOLLAR = new RegExp(`\\$\\s?(${NUM})`, "g");
+
 /** Every money figure a text carries: $1,500 · 1500 USD · USD 1,500 · 1,500 dollars · 40% · 40 percent. */
 export function moneyMentions(text: string): MoneyMention[] {
   const out: MoneyMention[] = [];
-  for (const m of text.matchAll(/\$\s?([\d,]+(?:\.\d+)?)/g)) out.push({ raw: m[0], kind: "usd", value: num(m[1]!) });
-  for (const m of text.matchAll(/\b([\d,]+(?:\.\d+)?)\s?(?:usd|dollars?|bucks)\b/gi)) out.push({ raw: m[0], kind: "usd", value: num(m[1]!) });
-  for (const m of text.matchAll(/\busd\s?([\d,]+(?:\.\d+)?)/gi)) out.push({ raw: m[0], kind: "usd", value: num(m[1]!) });
+  for (const re of [DOLLAR, USD_AFTER, USD_BEFORE]) for (const m of text.matchAll(re)) out.push({ raw: m[0], kind: "usd", value: num(m[1]!) });
   for (const m of text.matchAll(/\b(\d{1,3})\s?%(?!\d)/g)) out.push({ raw: m[0], kind: "pct", value: num(m[1]!) });
   for (const m of text.matchAll(/\b(\d{1,3}) percent\b/gi)) out.push({ raw: m[0], kind: "pct", value: num(m[1]!) });
   return out;

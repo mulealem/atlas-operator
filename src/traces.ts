@@ -52,6 +52,26 @@ export class TraceLog {
     fs.appendFileSync(this.file, JSON.stringify(row) + "\n");
   }
 
+  /** The highest turn sequence number on record, so turn ids never repeat — not even across a restart. */
+  lastTurnSeq(): number {
+    try {
+      const size = fs.statSync(this.file).size;
+      if (size === 0) return 0;
+      const fd = fs.openSync(this.file, "r");
+      const buf = Buffer.alloc(Math.min(size, 262_144));
+      fs.readSync(fd, buf, 0, buf.length, size - buf.length);
+      fs.closeSync(fd);
+      let last = 0;
+      for (const line of buf.toString("utf8").split("\n")) {
+        const m = /"turn":"[^"]*?-(\d+)"/.exec(line);
+        if (m) last = Math.max(last, Number(m[1]));
+      }
+      return last;
+    } catch {
+      return 0;
+    }
+  }
+
   byAgent(agent: string): TraceRow[] {
     return this.rows.filter((r) => r.agent === agent);
   }

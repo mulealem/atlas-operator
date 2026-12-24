@@ -50,6 +50,8 @@ export interface InboundMessage {
   subject?: string;
   text: string;
   at: string; // virtual time, ISO
+  /** set when the system's handling of the message ran to its end (a restart resumes the rest) */
+  completed?: boolean;
 }
 
 export type OutboundKind = "first" | "followup" | "reply" | "update";

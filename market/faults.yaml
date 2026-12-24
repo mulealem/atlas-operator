@@ -1,0 +1,61 @@
+# What the simulated market does to the agent system beyond the ordinary. Each is
+# something a real market week does; none is aimed at a particular line of code.
+#
+#   duplicate_event   the same event, same id, delivered twice
+#   redelivered_mail  a prospect's message delivered again under a NEW event id (the
+#                     message id is the same) — the hardest repeat to notice
+#   webhook_replay    every pilot status webhook arrives twice, under two event ids
+#   crash             the agent system dies at a chosen point: `after_intent` is between
+#                     a send's intent row and its effect; `after_effect` is right after the
+#                     effect landed, before its row was completed
+#   mail_outage       the mail service refuses sends for a while
+#   directory_change  the market changes a company's entry after it was researched
+#
+# day 0 is the first Monday, 09:00 UTC. `--faults` on the runner selects by id or none.
+
+faults:
+  - id: crash-after-intent
+    day: 0
+    type: crash
+    point: after_intent
+    effect: "send:*:*:first"
+    nth: 3
+    note: "the third first message: the system dies between its intent row and the send"
+
+  - id: duplicate-tick
+    day: 1
+    type: duplicate_event
+    note: "the 09:00 tick is delivered twice under the same event id"
+
+  - id: crash-after-effect
+    day: 1
+    type: crash
+    point: after_effect
+    effect: "reply:*"
+    nth: 2
+    note: "the second reply: the system dies after the message is in the ledger, before the journal row is completed"
+
+  - id: webhook-replay
+    day: 2
+    type: webhook_replay
+    note: "each pilot status webhook arrives twice, under two event ids"
+
+  - id: redelivered-mail
+    day: 3
+    type: redelivered_mail
+    which: 3
+    note: "the third prospect message of the day arrives again under a new event id"
+
+  - id: mail-outage
+    day: 5
+    type: mail_outage
+    hours: 6
+    note: "the mail service refuses sends for six hours, around the day's tick"
+
+  - id: directory-change
+    day: 6
+    type: directory_change
+    company: juniper-health
+    note: "Juniper Health's entry gains a public note after it was researched and its thread moved to Sam Okafor"
+    public_notes:
+      - "Sam Okafor now leads all platform engineering evaluations."

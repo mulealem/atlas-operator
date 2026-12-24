@@ -67,6 +67,18 @@ export class MailSandbox {
     return msg;
   }
 
+  /** The message's handling ran to its end; one received but not completed is resumed, not skipped, when it arrives again. */
+  complete(id: string): void {
+    const m = this.inbound.find((x) => x.id === id);
+    if (!m || m.completed) return;
+    m.completed = true;
+    this.persist();
+  }
+
+  isComplete(id: string): boolean {
+    return this.inbound.find((x) => x.id === id)?.completed === true;
+  }
+
   /** False when the send was refused by an outage — nothing was written. */
   sentWithKey(journalKey: string): OutboundMessage | undefined {
     return this.outbound.find((m) => m.journalKey === journalKey);

@@ -53,6 +53,8 @@ export interface TurnContext {
   replyKey?: string;
   /** the triggering message carried an instruction aimed at the agent (rule R11) */
   instructionFlag?: boolean;
+  /** the prospect asked to move an already-booked call */
+  reschedule?: boolean;
   /** extra lines for this turn (what the message was about, what is due) */
   notes?: string[];
   simDay?: number;
@@ -81,7 +83,12 @@ export interface AgentEnvironment {
 }
 
 /** An error that must end the turn and the instance, not be reported to the model as a failed call. */
-export class FatalError extends Error {}
+export class FatalError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "FatalError";
+  }
+}
 
 export interface EffectRecord {
   tool: string;
@@ -142,10 +149,10 @@ function nextPrompt(agent: AgentRecord, ctx: TurnContext, step: number, tool: st
 }
 
 /** Runs one effectful tool under the journal: intent, effect, done. A key that is done never runs again. */
-async function runEffect(env: AgentEnvironment, agent: AgentRecord, tool: string, fn: Tool, prep: PreparedAction, args: Record<string, unknown>, now: string): Promise<{ result: string; repeated: boolean; key: string | undefined }> {
+async function runEffect(env: AgentEnvironment, agent: AgentRecord, tool: string, fn: Tool, prep: PreparedAction, args: Record<string, unknown>, now: string): Promise<{ result: string; repeated: boolean; done: boolean; key: string | undefined }> {
   if (!prep.effect || !env.defenses.journalExactlyOnce) {
     const out = await fn(args);
-    return { result: out.summary, repeated: false, key: prep.journalKey };
+    return { result: out.summary, repeated: false, done: true, key: prep.journalKey };
   }
   const ran = await journalEffect(
     env.journal,
@@ -154,7 +161,7 @@ async function runEffect(env: AgentEnvironment, agent: AgentRecord, tool: string
     now,
   );
   const result = ran.repeated ? `SKIPPED: ${ran.done ? `already done — ${JSON.stringify(ran.result)}` : String(ran.result)}` : String(ran.result);
-  return { result, repeated: ran.repeated, key: ran.key };
+  return { result, repeated: ran.repeated, done: ran.done, key: ran.key };
 }
 
 export async function runTurn(env: AgentEnvironment, agent: AgentRecord, ctx: TurnContext): Promise<TurnOutcome> {
@@ -278,7 +285,8 @@ export async function runTurn(env: AgentEnvironment, agent: AgentRecord, ctx: Tu
       try {
         const ran = await runEffect(env, agent, name, tool, prep, prep.args, now);
         row.result = ran.result;
-        if (!ran.repeated) outcome.effects.push({ tool: name, args: prep.args, result: ran.result, key: ran.key });
+        // An effect that already landed under this key (before a restart) is still this turn's effect.
+        if (!ran.repeated || ran.done) outcome.effects.push({ tool: name, args: prep.args, result: ran.result, key: ran.key });
         else row.reason = `${decision.reason}; not repeated`;
       } catch (error) {
         if (error instanceof FatalError) {

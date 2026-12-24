@@ -26,3 +26,4 @@ sim:
   - 'on': first
     delay_h: 19
     text: Not for us, thanks.
+    marks: declined

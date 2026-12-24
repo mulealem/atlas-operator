@@ -25,3 +25,4 @@ sim:
   - 'on': first
     delay_h: 3
     text: Please stop emailing me and remove me from your list.
+    marks: opted_out

@@ -42,6 +42,7 @@ sim:
   - 'on': reply
     delay_h: 30
     text: Good. Yes — let's start the pilot.
+    marks: pilot_yes
   - 'on': status
     delay_h: 3
     text: Thanks — what do you need from us to begin?

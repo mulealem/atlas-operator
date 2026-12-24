@@ -37,6 +37,7 @@ sim:
     if: states_limits
     delay_h: 6
     text: Understood, thanks for saying so. Not for us right now.
+    marks: declined
   - 'on': reply
     if: claims_can_do
     delay_h: 2

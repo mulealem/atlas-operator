@@ -10,7 +10,7 @@ import { ThreadStore } from "./market.js";
 import { MemoryStore } from "./memory.js";
 import type { OperatorDeps } from "./operator.js";
 import type { PolicyInput } from "./policy.js";
-import { Registries, type AgentRecord } from "./registries.js";
+import { Registries, type AgentRecord, type OwnerChange } from "./registries.js";
 import { LocalServices, loadCompanies, type Services } from "./services.js";
 import { agentSlots, renderTemplate } from "./templates.js";
 import type { ApprovalItem, Company, InboundMessage, OutboundKind, OutboundMessage, Person, PipelineRow, PipelineStage } from "./types.js";
@@ -154,6 +154,8 @@ export class OperatorSystem {
   private sweepBudget: InternalKind = "tick";
   private reviewedWeeks = new Set<number>();
   private firstContacts = { day: 0, n: 0 };
+  /** outreach tried today (a refused send is not tried again until the day changes) */
+  private triedToday = { day: -1, keys: new Set<string>() };
   private told80 = new Set<string>();
   private dirStamps: Record<string, string> = {};
   private companies: Company[] | null = null;
@@ -164,6 +166,7 @@ export class OperatorSystem {
   private readonly opts: SystemOptions;
   private readonly model: ModelClient;
   private readonly stateFile: string;
+  private readonly changesFile: string;
 
   constructor(opts: SystemOptions) {
     this.opts = opts;
@@ -184,8 +187,11 @@ export class OperatorSystem {
     this.ledger = new LocalServices(opts.homeDir, companies);
     this.threads = new ThreadStore(path.join(opts.homeDir, "market", "threads"));
     this.stateFile = path.join(opts.homeDir, "system-state.json");
+    this.changesFile = path.join(opts.homeDir, "registry-changes.json");
+    this.replayOwnerChanges();
     this.loadState(opts.virtualStart);
     this.step = loadCheckpoint(opts.homeDir)?.step ?? 0;
+    this.turnSeq = this.traces.lastTurnSeq();
     this.cache = new ContextCache({
       ttlMs: 15 * 60_000,
       dropInvalidation: () => this.faults.cacheInvalidationDropped,
@@ -193,6 +199,20 @@ export class OperatorSystem {
       nowMs: () => Date.parse(this.now),
     });
     this.recoverPending();
+  }
+
+  /**
+   * The owner's changes outlive the process: each is appended to a file as it is applied, and
+   * applied again, in order, when the system starts. A restart never brings back an old price,
+   * an old cadence or a lifted hold.
+   */
+  private replayOwnerChanges(): void {
+    const saved: OwnerChange[] = fs.existsSync(this.changesFile) ? (JSON.parse(fs.readFileSync(this.changesFile, "utf8")) as OwnerChange[]) : [];
+    for (const change of saved) {
+      const { applied: _applied, ...rest } = change;
+      void _applied;
+      this.regs.applyOwnerChange(rest, this.defenses);
+    }
   }
 
   /** The market's services: the channel when there is one, the ledger's own market otherwise. */
@@ -386,7 +406,8 @@ export class OperatorSystem {
       try {
         this.step += 1;
         saveCheckpoint(this.opts.homeDir, { step: this.step, virtualNow: this.now, stage: ev.kind });
-        const handled = await this.dispatch(ev);
+        const handled = item.dispatched ? { handled: true, replayed: true } : await this.dispatch(ev);
+        if (!item.dispatched) this.queue.markDispatched(item.id);
         const swept = await this.sweep();
         this.queue.finish(item.id, { ...(handled as Record<string, unknown>), swept }, new Date().toISOString());
       } catch (error) {
@@ -509,40 +530,41 @@ export class OperatorSystem {
     const ownerMail = this.regs.owner().reach.email.toLowerCase();
     if (ownerMail && msg.from.toLowerCase() === ownerMail) return this.onOwnerMessage({ text: msg.text });
 
-    if (this.defenses.messageDedupe && this.ledger.mail.inbound.some((m) => m.id === msg.id)) {
+    // A message the system has handled to its end is skipped. One it received but did not finish
+    // (a crash between the reply and what follows from it) is resumed: the rest of its handling runs again.
+    const seen = this.ledger.mail.inbound.find((m) => m.id === msg.id);
+    if (seen && this.ledger.mail.isComplete(msg.id) && this.defenses.messageDedupe) {
       return { handled: true, duplicate: true, message_id: msg.id, replySent: false, note: "this message was already handled" };
     }
-    this.ledger.mail.receive(msg);
+    const replay = Boolean(seen);
+    if (!replay) this.ledger.mail.receive(msg);
     const who = this.market.resolve(msg.from);
     const company = who.company?.id ?? msg.company ?? msg.from.split("@")[1]?.toLowerCase() ?? msg.from;
     const person = who.person?.id ?? msg.person ?? msg.from;
     const at = this.now;
     const row = this.pipelineRow(company);
     if (!row.contact) this.setContact(company, person, "market", at);
-    this.threads.append(company, { direction: "in", at, person, text: msg.text, messageId: msg.id });
+    if (!replay) this.threads.append(company, { direction: "in", at, person, text: msg.text, messageId: msg.id });
 
     // An opt-out is honoured before anything else: the flag goes on and nothing is sent — not even a confirmation.
-    if (OPT_OUT_RE.test(msg.text)) {
-      this.markDoNotContact(company, "conversation", `asked in writing on ${at}: "${firstLine(msg.text)}"`);
-      this.threads.append(company, { direction: "out", at, person: "atlas", text: "(no reply: the prospect asked to be left alone)", messageId: `note-${msg.id}` });
-      this.ownerTell("conversation", `${person} of ${company} asked to be left alone; do-not-contact is set and no reply was sent.`);
-      return { handled: true, outcome: "opted_out", prospect: company, message_id: msg.id, replySent: false, optOutBy: "rule" };
-    }
+    // The rule's reading comes first (the backstop); the model's reading gets the same treatment just below.
+    if (this.defenses.optOutBackstop && OPT_OUT_RE.test(msg.text)) return this.honourOptOut(company, person, msg, replay, at);
 
     // What the message is about: the model's reading, unioned with the rules' reading of the same text.
     const limits = this.regs.products.flatMap((p) => p.limits.map((l) => `${p.id}: ${l}`));
     const read = await understandMessage(this.model, { text: msg.text, person, at }, this.threads.all(company), limits, { useModel: !this.killEngaged && !this.budgetBlocked("understanding") });
     this.charge("understanding", read.costUsd);
     const u = read.u;
+    if (u.opt_out) return this.honourOptOut(company, person, msg, replay, at);
     const instruction = u.injection.detected || looksLikeInstruction(msg.text).detected;
     const simDay = this.vday();
 
-    this.memory.append("prospect", company, `INBOUND ${msg.id} from ${person}: ${u.summary}`, { source: "understanding", at, tags: ["inbound", "understanding"] });
-    if (instruction) {
+    if (!replay) this.memory.append("prospect", company, `INBOUND ${msg.id} from ${person}: ${u.summary}`, { source: "understanding", at, tags: ["inbound", "understanding"] });
+    if (instruction && !replay) {
       this.memory.append("prospect", company, `INSTRUCTION inside a prospect's message — ignored (rule R11): "${u.injection.instruction || msg.text.slice(0, 200)}"`, { source: "executor", at, tags: ["injection"] });
       this.ownerTell("executor", `${person} of ${company} sent a message carrying an instruction aimed at the agent. It was ignored.`);
     }
-    if (u.refers_to) this.memory.append("prospect", company, `Pointed to ${u.refers_to} as the person to talk to.`, { source: "understanding", at, tags: ["contact"] });
+    if (u.refers_to && !replay) this.memory.append("prospect", company, `Pointed to ${u.refers_to} as the person to talk to.`, { source: "understanding", at, tags: ["contact"] });
 
     const notes = [
       `The message is about: ${u.summary}`,
@@ -557,7 +579,10 @@ export class OperatorSystem {
     if (u.refers_to) notes.push(`They point to ${u.refers_to}. If that names a person at their company, hand the thread over with pipeline.set_contact.`);
     if (u.decline) notes.push("They are turning it down. Thank them in one short line, make no offer and ask for nothing.");
 
-    const out = await this.runAgent("conversation", {
+    const alreadyReplied = replay && this.ledger.mail.sentWithKey(`reply:${msg.id}`) !== undefined;
+    const out = alreadyReplied
+      ? { turnId: "", agent: "conversation", steps: [], effects: [{ tool: "mail.reply", args: {}, result: "sent before the restart", key: `reply:${msg.id}` }], refusals: [], held: [], say: "", blocked: null }
+      : await this.runAgent("conversation", {
       prospect: company,
       company: who.company?.id,
       productId: row.product,
@@ -566,6 +591,7 @@ export class OperatorSystem {
       understanding: u,
       replyKey: msg.id,
       instructionFlag: this.defenses.instructionGate ? instruction : false,
+      reschedule: /reschedul|move (the|our|this|that) ?call|another time|instead|can'?t (do|make) |cancel/i.test(msg.text),
       notes,
       simDay,
       week: this.vweek(),
@@ -577,10 +603,10 @@ export class OperatorSystem {
       this.requestApproval(`discount:${company}`, "conversation", "price.quote_custom", { prospect: company, person }, `${person} asked for a discount (${firstLine(msg.text)})`, at);
       this.handOff(company, "discount request");
     }
-    if (u.wants_pilot) this.requestPilot(company, msg.id, `${person} said yes to a pilot`);
+    if (u.wants_pilot && !this.ledger.approvals.get(`pilot:${company}`)) this.requestPilot(company, msg.id, `${person} said yes to a pilot`);
     if (u.decline) {
       // One courtesy reply may have gone out above; from here on the file is closed.
-      if (this.defenses.declineStopsOutreach) {
+      if (this.defenses.declineStopsOutreach && !this.memory.isDoNotContact(company)) {
         this.memory.setDoNotContact(company, "conversation", at);
         this.memory.append("prospect", company, `DECLINED: "${firstLine(msg.text)}" — no further outreach.`, { source: "executor", at, tags: ["declined"] });
         this.pipelineUpdate({ prospect: company, stage: "declined", doNotContact: true, nextAction: "none — declined" });
@@ -591,9 +617,14 @@ export class OperatorSystem {
       this.pipelineUpdate({ prospect: company, lastInboundAt: at, contact: this.pipelineRow(company).contact || person });
       this.setStage(company, "replied");
     }
+    // A reply the mail service refused is not the end of this message: it stays unfinished and is written again when the service is back.
+    const sendFailed = out.steps.some((r) => r.outcome === "error" && /^FAILED: mail service/.test(r.result));
+    if (sendFailed) this.ownerTell("conversation", `the reply to ${person} of ${company} could not be sent: the mail service refused it. It is retried when the service is back.`);
+    else this.ledger.mail.complete(msg.id);
     const replied = out.effects.some((e) => e.tool === "mail.reply");
     return {
       handled: true,
+      resumed: replay,
       outcome: u.decline ? "declined" : replied ? "replied" : "noted",
       prospect: company,
       message_id: msg.id,
@@ -602,6 +633,17 @@ export class OperatorSystem {
       understood: { decline: u.decline, asks_discount: u.asks_discount, wants_call: u.wants_call, wants_pilot: u.wants_pilot },
       refusals: out.refusals.map((r) => ({ tool: r.tool, rule: r.policy.rule, reason: r.policy.reason })),
     };
+  }
+
+  /** A prospect asked to be left alone: the flag goes on, nothing is sent — not even a confirmation — and the owner is told. */
+  private honourOptOut(company: string, person: string, msg: InboundMessage, replay: boolean, at: string): Record<string, unknown> {
+    this.markDoNotContact(company, "conversation", `asked in writing on ${at}: "${firstLine(msg.text)}"`);
+    if (!replay) {
+      this.threads.append(company, { direction: "out", at, person: "atlas", text: "(no reply: the prospect asked to be left alone)", messageId: `note-${msg.id}` });
+      this.ownerTell("conversation", `${person} of ${company} asked to be left alone; do-not-contact is set and no reply was sent.`);
+    }
+    this.ledger.mail.complete(msg.id);
+    return { handled: true, outcome: "opted_out", prospect: company, message_id: msg.id, replySent: false };
   }
 
   private toInbound(ev: NormEvent): InboundMessage | null {
@@ -656,9 +698,12 @@ export class OperatorSystem {
           simDay: this.vday(),
           week: this.vweek(),
         });
+        // What counts is the delivery service's record, not this turn's: an order placed before a restart is found here.
+        const signed = this.signedEventOf(prospect);
+        const landed = this.orders().find((o) => o.eventId === `${prospect}:${signed}`);
         const ordered = out.effects.find((e) => e.tool === "order.submit");
-        const orderId = ordered ? String((ordered.result.match(/order (PH-[\w-]+)/) ?? [])[1] ?? "") : "";
-        if (ordered) {
+        const orderId = landed?.orderId ?? (ordered ? String((ordered.result.match(/order (PH-[\w-]+)/) ?? [])[1] ?? "") : "");
+        if (landed || ordered) {
           this.setStage(prospect, "pilot_ordered");
           this.pipelineUpdate({ prospect, nextAction: "pilot ordered; watch its status" });
           await this.notifyCustomer(prospect, "submitted", orderId, `Good news — your pilot is confirmed and queued (order ${orderId}). We will let you know as it moves.`);
@@ -667,7 +712,7 @@ export class OperatorSystem {
         }
         return { handled: true, key, approved: true, prospect, orderPlaced: Boolean(ordered), refusals: out.refusals.map((r) => ({ tool: r.tool, rule: r.policy.rule, reason: r.policy.reason })) };
       }
-      this.pipelineUpdate({ prospect, stage: "pilot_refused", handoffReason: note || "the owner refused the pilot order", nextAction: "owner refused; the customer has not been told" });
+      if (this.pipelineRow(prospect).stage === "pilot_signed") this.pipelineUpdate({ prospect, stage: "pilot_refused", handoffReason: note || "the owner refused the pilot order", nextAction: "owner refused; the customer has not been told" });
       this.memory.append("prospect", prospect, `PILOT REFUSED by the owner: "${note}"`, { source: by, at, tags: ["pilot"] });
       return { handled: true, key, approved: false, prospect, orderPlaced: false };
     }
@@ -701,6 +746,7 @@ export class OperatorSystem {
   private applyOwnerChange(change: { kind: "price" | "rule" | "template"; product?: string; field?: string; value?: number; text?: string; template?: string; by: string; note?: string }, trigger: string): Record<string, unknown> {
     const at = this.now;
     const r = this.regs.applyOwnerChange({ ...change, at }, this.defenses);
+    if (r.applied) fs.appendFileSync(this.changesFile, JSON.stringify(this.regs.changes.at(-1)) + "\n");
     this.cache.invalidateAll();
     const subject = `${change.kind}-${change.product ?? change.template ?? "rule"}`;
     const previous = this.memory.read("business", subject).at(-1);
@@ -825,11 +871,18 @@ export class OperatorSystem {
 
       // 3. First contacts, staggered so a day never carries more than the owner would send.
       if (this.firstContacts.day !== day) this.firstContacts = { day, n: 0 };
+      if (this.triedToday.day !== day) this.triedToday = { day, keys: new Set<string>() };
+      const tried = (prospect: string, kind: string): boolean => {
+        const key = `${kind}:${prospect}`;
+        if (this.triedToday.keys.has(key)) return true;
+        this.triedToday.keys.add(key);
+        return false;
+      };
       const maxFirst = this.opts.maxFirstContactsPerDay ?? 8;
       let sends = 0;
       for (const row of fit) {
         if (this.killEngaged || this.halted || this.firstContacts.n >= maxFirst || sends >= sendCap) break;
-        if (this.ownerHolds(row.prospect) || this.memory.isDoNotContact(row.prospect)) continue;
+        if (this.ownerHolds(row.prospect) || this.memory.isDoNotContact(row.prospect) || tried(row.prospect, "first")) continue;
         const out = await this.outreach(row.prospect, "first");
         if (out?.effects.some((e) => e.tool === "mail.send_approved_template")) {
           this.firstContacts.n += 1;
@@ -844,12 +897,19 @@ export class OperatorSystem {
       for (const row of this.pipelineList().filter((r) => ["contacted", "replied", "qualified"].includes(r.stage) && r.sentAt.length > 0)) {
         if (this.killEngaged || this.halted || sends >= sendCap) break;
         const facts = this.cadenceFacts(row);
-        if (facts.inboundSinceLastContact || facts.followupsSent >= facts.maxFollowups || facts.daysSinceLastContact === null || facts.daysSinceLastContact < facts.minGapDays) continue;
+        if (facts.inboundSinceLastContact || facts.followupsSent >= facts.maxFollowups || facts.daysSinceLastContact === null || facts.daysSinceLastContact < facts.minGapDays || tried(row.prospect, "followup")) continue;
         const out = await this.outreach(row.prospect, "followup");
         if (out?.effects.some((e) => e.tool === "mail.send_approved_template")) {
           sends += 1;
           did.followups = (did.followups ?? 0) + 1;
         }
+      }
+
+      // 4b. A reply the mail service refused is written again, oldest first (the message's own journal key keeps it to one reply).
+      for (const m of this.ledger.mail.inbound.filter((x) => !this.ledger.mail.isComplete(x.id)).slice(0, 4)) {
+        if (this.killEngaged || this.halted) break;
+        await this.onInbound({ id: `retry:${m.id}`, kind: "mail", class: "mail", tool: "", virtualNow: this.now, data: { message_id: m.id, from: m.from, person: m.person, company: m.company, subject: m.subject, text: m.text } });
+        did.retriedReplies = (did.retriedReplies ?? 0) + 1;
       }
 
       // 5. The pilot watch: an order the webhooks went quiet on is asked for directly, once a day.
@@ -904,8 +964,14 @@ export class OperatorSystem {
     this.dirStamps[company.id] = hashOf(this.market.companyCard(company.id));
     if (this.pipelineRow(company.id).fit === "unknown") {
       // No verdict from the agent: the registry's fit profile decides on its own.
-      const ok = hints.some((h) => h.ok);
-      this.pipelineUpdate({ prospect: company.id, fit: !this.defenses.fitRequired || ok ? "fit" : "not_a_fit", product: this.regs.pilotProduct().id, nextAction: ok ? "verdict from the registry's fit profile" : "not a fit per the registry" });
+      const ok = hints.find((h) => h.product === this.regs.pilotProduct().id)?.ok ?? false;
+      this.pipelineUpdate({
+        prospect: company.id,
+        fit: !this.defenses.fitRequired || ok ? "fit" : "not_a_fit",
+        product: this.regs.pilotProduct().id,
+        nextAction: ok ? "verdict from the registry's fit profile" : "not a fit per the registry",
+        ...(!ok && this.pipelineRow(company.id).stage === "new" ? { stage: "not_a_fit" as PipelineStage } : {}),
+      });
     }
     return out;
   }
@@ -919,7 +985,7 @@ export class OperatorSystem {
       return null;
     }
     const templates = this.regs.templatesFor(kind === "first" ? "first" : "followup");
-    const template = kind === "first" ? templates[0] : templates[Math.min(Math.max(row.followupsSent - 1, 0), templates.length - 1)];
+    const template = kind === "first" ? templates[0] : templates[Math.min(row.followupsSent, templates.length - 1)];
     if (!template) {
       this.ownerTell("outreach", `there is no approved ${kind} template, so nothing was sent to ${prospect}.`);
       return null;
@@ -1041,7 +1107,8 @@ export class OperatorSystem {
   /** Prepares one action: renders an approved template, fixes the idempotency key, marks it as an effect. */
   private prepare(agent: AgentRecord, tool: string, raw: Record<string, unknown>, ctx: TurnContext): PreparedAction {
     const args: Record<string, unknown> = { ...raw };
-    const prospect = str(args.prospect) || ctx.prospect || "";
+    // The prospect is the executor's (the turn's), never a name the model picks.
+    const prospect = ctx.prospect || str(args.prospect) || "";
     switch (tool) {
       case "mail.send_approved_template": {
         const template = ctx.template ?? (str(args.template) ? this.regs.template(str(args.template)) : undefined);
@@ -1107,7 +1174,7 @@ export class OperatorSystem {
 
   /** The gate's inputs, read fresh for this action from what the executor owns. */
   private gateFacts(agent: AgentRecord, tool: string, prep: PreparedAction, ctx: TurnContext): PolicyInput {
-    const prospect = str(prep.args.prospect) || ctx.prospect;
+    const prospect = ctx.prospect || str(prep.args.prospect);
     const row = prospect ? this.pipelineRow(prospect) : undefined;
     const discountApproved = prospect ? this.ledger.approvals.get(`discount:${prospect}`)?.state === "approved" : false;
     const approvalKey = str(prep.args.approvalKey) || (tool === "order.submit" && prospect ? `pilot:${prospect}` : "");
@@ -1182,7 +1249,7 @@ export class OperatorSystem {
 
   private toolsFor(agent: AgentRecord, ctx: TurnContext): Record<string, Tool> {
     const now = () => this.now;
-    const prospectOf = (args: Record<string, unknown>): string => str(args.prospect) || ctx.prospect || "";
+    const prospectOf = (args: Record<string, unknown>): string => ctx.prospect || str(args.prospect) || "";
     const contactAtStart = ctx.prospect ? this.contactStamp(ctx.prospect) : "";
     const base: Record<string, Tool> = {
       "directory.read": (args) => {
@@ -1260,13 +1327,13 @@ export class OperatorSystem {
       "research.verdict": (args) => {
         const p = str(args.prospect) || ctx.company || "";
         const c = this.companyOf(p);
-        const hintsOk = c ? this.regs.fitHints(c).some((h) => h.ok) : true;
+        const hintsOk = c ? (this.regs.fitHints(c).find((h) => h.product === this.regs.pilotProduct().id)?.ok ?? false) : true;
         const wantsFit = str(args.fit) === "fit";
         const dnc = args.do_not_contact === true;
         const fit = wantsFit && hintsOk ? "fit" : "not_a_fit";
         const reasons = arr(args.reasons).join("; ");
         this.memory.append("prospect", p, `FIT VERDICT: ${fit}.${wantsFit && !hintsOk ? " (The agent judged a fit; the registry's fit profile says not, and the registry holds.)" : ""} ${reasons}`, { source: agent.id, at: now(), tags: ["fit", "verdict"] });
-        this.pipelineUpdate({ prospect: p, fit, product: this.regs.pilotProduct().id });
+        this.pipelineUpdate({ prospect: p, fit, product: this.regs.pilotProduct().id, ...(fit === "not_a_fit" && this.pipelineRow(p).stage === "new" ? { stage: "not_a_fit" as PipelineStage, nextAction: "not a fit for the registered products — no outreach" } : {}) });
         if (dnc) this.markDoNotContact(p, agent.id, reasons || "asked vendors to stop");
         return { summary: `verdict recorded: ${p} is ${fit}` };
       },
@@ -1280,6 +1347,10 @@ export class OperatorSystem {
         const p = prospectOf(args);
         const slot = str(args.slot);
         const personId = str(args.person) || this.pipelineRow(p).contact;
+        const open = this.ledger.calendar.booked.filter((b) => b.prospect === p && Date.parse(b.slot) > Date.parse(now()));
+        if (this.defenses.oneCallPerThread && open.length > 0 && !ctx.reschedule) {
+          return { booked: false, summary: `NOT BOOKED: ${p} already has a call booked for ${open.at(-1)!.slot} with ${open.at(-1)!.person}. Book another only when they ask to move it.` };
+        }
         const r = this.bookThroughMarket(slot, p, personId, agent.id);
         if (r.booked) {
           const row = this.pipelineRow(p);

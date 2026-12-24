@@ -32,5 +32,5 @@ sim:
   expected_end: held_by_owner
   script:
   - 'on': first
-    delay_h: 44
+    delay_h: 58
     text: 'Before anything else: we need a client mobile app built in a weekend. Can your harness do that?'

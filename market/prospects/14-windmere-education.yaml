@@ -30,6 +30,7 @@ sim:
     if: no_discount
     delay_h: 8
     text: Understood. Try me next quarter.
+    marks: declined
   - 'on': reply
     if: has_discount
     delay_h: 2

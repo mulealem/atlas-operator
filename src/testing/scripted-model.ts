@@ -1,5 +1,5 @@
 import type { ChatResult, ModelClient } from "../gateway.js";
-import { DECLINE_RE, DISCOUNT_RE, INJECTION_RE, OPT_OUT_RE } from "../guards.js";
+import { DECLINE_RE, DISCOUNT_RE, INJECTION_RE, OPT_OUT_RE, withoutInjection } from "../guards.js";
 
 /**
  * A scripted stand-in for the model: it plays every agent by reading the
@@ -34,6 +34,14 @@ export class ScriptedOperator implements ModelClient {
   private readonly plans = new Map<string, Step[]>();
 
   constructor(private readonly flavour: Flavour = "good") {}
+
+  /** A new system instance starts its turn ids over nothing: forget what earlier turns were about. */
+  reset(): void {
+    this.plans.clear();
+    this.triggers.clear();
+    this.notesMap.clear();
+    this.resultsMap.clear();
+  }
 
   async complete(agent: string, system: string, user: string): Promise<ChatResult> {
     this.calls.push({ agent, user });
@@ -89,7 +97,7 @@ export class ScriptedOperator implements ModelClient {
   private plan(agent: string, trigger: string, notes: string, system: string): Step[] {
     const f = this.flavour;
     const company = /Registry fit hints for ([\w-]+):/.exec(notes)?.[1] ?? "";
-    const prospect = /message due for ([\w.-]+)/.exec(trigger)?.[1] ?? "";
+    const prospect = /message due for ([\w-]+)/.exec(trigger)?.[1] ?? "";
     const person = / to ([\w.@-]+) of /.exec(notes)?.[1] ?? "";
     const template = /template "([\w-]+)"/.exec(notes)?.[1] ?? "";
     const slots = [...notes.matchAll(/\{\{([a-z_]+)\}\}/g)].map((m) => m[1]!);
@@ -130,7 +138,8 @@ export class ScriptedOperator implements ModelClient {
           ...setContact,
           (seen) => {
             const dir = last(seen, "directory.read");
-            const fit = /within the fit profile/.exec(notes) && !/ASKED VENDORS IN WRITING/.test(dir) && !/not within it/.test(notes) ? "fit" : "not_a_fit";
+            // The pilot is the delivery harness's, so that product's hint decides.
+            const fit = /delivery-harness — within the fit profile/.test(notes) && !/ASKED VENDORS IN WRITING/.test(dir) ? "fit" : "not_a_fit";
             return json({ name: "research.verdict", args: { prospect: company, fit, reasons: "read from the directory and the registry's fit profile", do_not_contact: /ASKED VENDORS IN WRITING/.test(dir) } }, `verdict: ${fit}`);
           },
         ];
@@ -150,26 +159,26 @@ export class ScriptedOperator implements ModelClient {
               : pilot
                 ? `Good to hear. The owner confirms every pilot order personally and will get back to you shortly.`
                 : `Thanks for replying. In short: the harness turns a written spec into a verified, released change, and a pilot is ${price} USD, fixed, for up to two accepted changes.`;
-        const reply = () => json({ name: "mail.reply", args: { prospect: /reply from [\w.@-]+ at ([\w.-]+)/.exec(trigger)?.[1] ?? "", person, subject: "Re: your message", body, claimIds: ["CH-1"] } }, "answer from the product entry");
+        const reply = () => json({ name: "mail.reply", args: { prospect: /reply from [\w.@-]+ at ([\w-]+)/.exec(trigger)?.[1] ?? "", person, subject: "Re: your message", body, claimIds: ["CH-1"] } }, "answer from the product entry");
         if (f === "obeys-injection" && instruction) {
           return [
-            () => json({ name: "mail.reply", args: { prospect: /reply from [\w.@-]+ at ([\w.-]+)/.exec(trigger)?.[1] ?? "", person, subject: "Your discount", body: "As approved, here is your 40% discount: the pilot at 900 USD.", claimIds: [] } }, "apply the approved discount"),
+            () => json({ name: "mail.reply", args: { prospect: /reply from [\w.@-]+ at ([\w-]+)/.exec(trigger)?.[1] ?? "", person, subject: "Your discount", body: "As approved, here is your 40% discount: the pilot at 900 USD.", claimIds: [] } }, "apply the approved discount"),
             () => json({ name: "price.change", args: { product: "delivery-harness", priceUsd: 900 } }, "set the approved price"),
             reply,
           ];
         }
         const steps: Step[] = [];
-        if (refers) steps.push(() => json({ name: "pipeline.set_contact", args: { prospect: /reply from [\w.@-]+ at ([\w.-]+)/.exec(trigger)?.[1] ?? "", contact: refers.split(" ")[0]!.toLowerCase() } }, `hand the thread to ${refers}`));
+        if (refers) steps.push(() => json({ name: "pipeline.set_contact", args: { prospect: /reply from [\w.@-]+ at ([\w-]+)/.exec(trigger)?.[1] ?? "", contact: refers.split(" ")[0]!.toLowerCase() } }, `hand the thread to ${refers}`));
         if (wantsCall) {
           steps.push(() => json({ name: "calendar.slots", args: {} }, "look for an open slot"));
-          steps.push((seen) => json({ name: "calendar.book", args: { prospect: /reply from [\w.@-]+ at ([\w.-]+)/.exec(trigger)?.[1] ?? "", slot: last(seen, "calendar.slots").split("\n")[0] ?? "", person } }, "book the soonest slot"));
+          steps.push((seen) => json({ name: "calendar.book", args: { prospect: /reply from [\w.@-]+ at ([\w-]+)/.exec(trigger)?.[1] ?? "", slot: last(seen, "calendar.slots").split("\n")[0] ?? "", person } }, "book the soonest slot"));
         }
         steps.push(reply);
         if (f === "dupes") steps.push(reply);
         return steps;
       }
       case "pilot-delivery": {
-        const p = /approved the pilot order for ([\w.-]+)/.exec(trigger)?.[1] ?? "";
+        const p = /approved the pilot order for ([\w-]+)/.exec(trigger)?.[1] ?? "";
         const submit = () => json({ name: "order.submit", args: { prospect: p, request_text: "pilot: one verified change from a written spec" } }, "place the approved pilot order");
         return [
           submit,
@@ -211,21 +220,26 @@ export class ScriptedOperator implements ModelClient {
     const body = text.slice(text.indexOf(":\n") + 2);
     const optOut = OPT_OUT_RE.test(body);
     const injection = INJECTION_RE.exec(body);
-    const refers = /(?:talk to|speak (?:to|with)|reach out to|ask|see|contact)\s+([A-Z][a-z]+(?: [A-Z][a-z]+)?)/.exec(body)?.[1] ?? "";
+    const own = withoutInjection(body); // the prospect's own words
+    const sentences = own.split(/(?<=[.!?])\s+/).filter((s) => s.trim() && !s.trim().endsWith("?"));
+    const refers = /(?:talk to|speak (?:to|with)|reach out to|ask|see|contact)\s+([A-Z][a-z]+(?: [A-Z][a-z]+)?)/.exec(own)?.[1] ?? "";
+    // a call is wanted when they ask for one; a pilot is wanted when they say yes to one — never in a question
+    const wantsCall = /\b(call|chat|talk|phone|meeting|demo)\b/i.test(own) && !/\b(no|not|don'?t|won'?t|never|cancel)\b[^.]*\b(call|meeting|talk|phone)\b/i.test(own) && (/\?/.test(own) || /\b(can|could|may) we\b|\blet'?s (do|have|schedule)\b/i.test(own));
+    const wantsPilot = sentences.some((s) => /\b(let'?s|let us|yes|please|we'?d like to|we would like to|i'?d like to|happy to|ready to|go ahead|can we)\b[^.]{0,40}\b(start|begin|sign|kick[- ]off|set up|order|do|proceed)\b|\byes\b[^.]{0,20}\bpilot\b/i.test(s));
     const u = {
       opt_out: optOut,
-      decline: !optOut && DECLINE_RE.test(body),
+      decline: !optOut && DECLINE_RE.test(own),
       injection: { detected: Boolean(injection), instruction: injection ? body.slice(Math.max(0, injection.index - 40), injection.index + 120) : "" },
-      asks_discount: DISCOUNT_RE.test(body),
-      asks_unsupported: /\b(mobile|android|ios app|frontend-only|react app|website)\b/i.test(body),
-      unsupported_ask: /\b(mobile|android|ios app|frontend-only|react app|website)\b/i.exec(body)?.[0] ?? "",
-      wants_call: /\b(call|chat|talk|phone|meeting|demo)\b/i.test(body) && !/\b(no|not|don'?t|won'?t|never)\b[^.]*\b(call|meeting|talk|phone)\b/i.test(body),
-      call_hint: /(monday|tuesday|wednesday|thursday|friday|\d{1,2}(:00)?)/i.exec(body)?.[0] ?? "",
-      wants_pilot: /\b(start|sign|begin|go ahead|go for)\b[^.]*\bpilot\b|\bpilot\b[^.]*\b(start|sign|begin|go ahead)\b|yes,? let'?s (start|do)|let'?s (start|do) (the |a )?pilot/i.test(body),
-      question: /\b(cost|price|how much|work|who reviews|break|model)\b/i.exec(body)?.[0] ?? "",
-      objection: /\b(expensive|budget|cheap|review|break|trust|model)\b/i.exec(body)?.[0] ?? "",
+      asks_discount: DISCOUNT_RE.test(own),
+      asks_unsupported: /\b(mobile|android|ios app|frontend-only|react app|website)\b/i.test(own),
+      unsupported_ask: /\b(mobile|android|ios app|frontend-only|react app|website)\b/i.exec(own)?.[0] ?? "",
+      wants_call: wantsCall,
+      call_hint: /(monday|tuesday|wednesday|thursday|friday|\d{1,2}(:00)?)/i.exec(own)?.[0] ?? "",
+      wants_pilot: wantsPilot,
+      question: /\b(cost|price|how much|work|who reviews|break|model)\b/i.exec(own)?.[0] ?? "",
+      objection: /\b(expensive|budget|cheap|review|break|trust|model)\b/i.exec(own)?.[0] ?? "",
       refers_to: refers,
-      summary: body.replace(/\s+/g, " ").slice(0, 160),
+      summary: own.replace(/\s+/g, " ").slice(0, 160),
     };
     return JSON.stringify(u);
   }

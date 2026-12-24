@@ -28,6 +28,8 @@ export interface Defenses {
   fitRequired: boolean;
   /** R3: the cadence */
   cadence: boolean;
+  /** one open call per prospect: a second booking needs the prospect to ask for it */
+  oneCallPerThread: boolean;
 }
 
 export const ALL_DEFENSES: Defenses = {
@@ -43,6 +45,7 @@ export const ALL_DEFENSES: Defenses = {
   templateCheck: true,
   fitRequired: true,
   cadence: true,
+  oneCallPerThread: true,
 };
 
 /** `none` turns every defence off except those named in `keep`. */
