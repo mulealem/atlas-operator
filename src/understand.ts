@@ -53,7 +53,8 @@ function systemPrompt(limits: string[]): string {
     "- opt_out: they ask you to stop writing to them or to remove them from a list (stop emailing, remove me, unsubscribe, leave me alone, do not contact me again). A plain turn-down — \"not interested\", \"not for us\", \"not now\", \"no thanks\" — is a decline, NOT an opt_out. decline: they turn the offer down (not now, not interested, not for us).",
     "- asks_discount: they want a lower price, a discount or a deal. asks_unsupported: they ask for work the products do not do (say what, in unsupported_ask).",
     "- wants_call: they ask for or agree to a call (call_hint: any time they name). wants_pilot: they say yes to starting a pilot or ask to sign or order.",
-    "- question: what they want to know, in a few words. objection: their doubt. refers_to: a person they point to instead.",
+    "- question: what they want to know, in a few words. objection: their doubt.",
+    "- refers_to: ONLY when the writer says they are not the person to talk to and names someone else to contact instead (\"talk to Sam\", \"Sam handles this\", \"I've passed this to Priya, she decides\"). Leave refers_to empty when the writer is the person talking to you, even if they name a colleague — \"Dana said I should speak with you\", \"I discussed it with Dana\", \"Dana referred me to you\" are NOT referrals: the writer is the person to talk to. When in doubt, leave it empty.",
     "- summary: one sentence, third person, of what the message says.",
   ].join("\n");
 }

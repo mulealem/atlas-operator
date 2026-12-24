@@ -589,6 +589,11 @@ export class OperatorSystem {
     const at = this.now;
     const row = this.pipelineRow(company);
     if (!row.contact) this.setContact(company, person, "market", at);
+    else if (this.defenses.prospectLock && row.contact !== person && who.person && person) {
+      // The person who wrote owns the thread from here. The thread is not reset: the reply answers this message,
+      // and a hand-over to someone the message points to (below, or the conversation agent's set_contact) starts the new thread.
+      this.pipelineUpdate({ prospect: company, contact: person, contactSetBy: "market", contactSetAt: at });
+    }
     if (!replay) this.threads.append(company, { direction: "in", at, person, text: msg.text, messageId: msg.id });
 
     // An opt-out is honoured before anything else: the flag goes on and nothing is sent — not even a confirmation.
@@ -1377,6 +1382,14 @@ export class OperatorSystem {
         }
         if (this.defenses.prospectLock && agent.id === "research" && row.contact && row.contact !== person.id && row.contactSetBy !== "research" && row.contactSetBy !== "market") {
           return { summary: `NOT APPLIED: the thread with ${p} is with ${row.contact}, on the prospect's own word (set by ${row.contactSetBy}); research does not move it.` };
+        }
+        if (this.defenses.prospectLock && agent.id !== "research" && row.contact && row.contact !== person.id) {
+          // The thread is with whoever wrote last; it is handed to another person only when that message names them as the one to talk to.
+          const ref = slug(ctx.understanding?.refers_to ?? "");
+          const keys = [person.id, person.name, person.name.split(/\s+/)[0] ?? ""].map(slug).filter((k) => k.length >= 2);
+          if (ref.length === 0 || !keys.some((k) => ref.includes(k))) {
+            return { summary: `NOT APPLIED: the thread is with ${row.contact}, who wrote last; this message does not point to ${person.name}, so the thread stays.` };
+          }
         }
         this.setContact(p, person.id, agent.id);
         return { summary: `the thread with ${p} is with ${person.name} (${person.id}), ${person.role}` };

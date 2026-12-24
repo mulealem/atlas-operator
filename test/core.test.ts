@@ -555,6 +555,60 @@ test("system: a thread belongs to the person the prospect named — research can
   }
 });
 
+test("system: the person who wrote owns the thread — a message that mentions a colleague does not hand it back", async () => {
+  const home = tmp();
+  const juniper = loadCompanies(path.join(REPO, "market", "prospects")).find((c) => c.id === "juniper-health")!;
+  let convTurn = 0;
+  let sender = "dana";
+  const understanding = (refers: string) =>
+    JSON.stringify({ opt_out: false, decline: false, injection: { detected: false, instruction: "" }, asks_discount: false, asks_unsupported: false, unsupported_ask: "", wants_call: false, call_hint: "", wants_pilot: false, question: "", objection: "", refers_to: refers, summary: "s" });
+  const model: ModelClient = {
+    async complete(agent, _system, user) {
+      if (agent === "understanding") {
+        return { text: understanding(/talk to Sam Okafor/.test(user) ? "Sam Okafor, VP Engineering" : ""), inputTokens: 20, outputTokens: 20, costUsd: 0.0001 };
+      }
+      const step = Number(/step (\d+) of/.exec(user)?.[1] ?? 1);
+      if (agent === "conversation" && step === 1) {
+        convTurn += 1;
+        sender = /reply from ([\w-]+) at/.exec(user)?.[1] ?? "dana";
+      }
+      const outreachPerson = /person "([\w-]+)"/.exec(user)?.[1] ?? "";
+      const template = /template "([\w-]+)"/.exec(user)?.[1] ?? "first-touch";
+      const plans: Record<string, Record<number, unknown>> = {
+        research: {
+          1: { name: "directory.read", args: { company: "juniper-health" } },
+          2: { name: "pipeline.set_contact", args: { prospect: "juniper-health", contact: "dana" } },
+          3: { name: "research.verdict", args: { prospect: "juniper-health", fit: "fit", reasons: "the fit hints say so" } },
+        },
+        outreach: {
+          1: { name: "mail.send_approved_template", args: { prospect: "juniper-health", person: outreachPerson, template, slots: { opening: "Your scheduling backlog sounded familiar.", close: "If one item is worth clearing, a short call is all it takes." } } },
+        },
+        conversation: {
+          1: convTurn === 1 ? { name: "pipeline.set_contact", args: { prospect: "juniper-health", contact: "sam" } } : { name: "pipeline.set_contact", args: { prospect: "juniper-health", contact: "dana-whitfield" } },
+          2: { name: "mail.reply", args: { prospect: "juniper-health", person: sender, subject: "Re: your note", body: "The pilot is 1,500 USD, fixed, for up to two accepted changes.", claimIds: ["CH-1"] } },
+        },
+      };
+      return { text: JSON.stringify({ thought: `step ${step}`, action: plans[agent]?.[step] ?? null, say: "next" }), inputTokens: 50, outputTokens: 20, costUsd: 0.0001 };
+    },
+  };
+  const sys = new OperatorSystem({ homeDir: path.join(home, "state"), repoDir: REPO, tracesDir: path.join(home, "traces"), model, maxFirstContactsPerDay: 6, companies: [juniper] });
+  const toJuniper = () => sys.ledger.mail.outbound.filter((m) => m.to.endsWith("@juniper.example"));
+  await tick(sys, "tick-0", 0);
+  assert.equal(toJuniper().filter((m) => m.kind === "first" && m.to === "dana@juniper.example").length, 1);
+  // dana says she is not the right person and names Sam: the thread is handed over
+  await mail(sys, "in-1", "dana@juniper.example", "I'm not the right person for this — talk to Sam Okafor, our VP Engineering.", 26);
+  assert.equal(sys.ledger.pipeline.row("juniper-health").contact, "sam", "the person the message points to gets the thread");
+  await tick(sys, "tick-24", 24);
+  assert.equal(toJuniper().filter((m) => m.kind === "first" && m.to === "sam@juniper.example").length, 1, "the named person gets a first message of their own");
+  // Sam writes in and mentions Dana; the model tries to hand the thread back to Dana, who is not the one writing
+  await mail(sys, "in-2", "sam@juniper.example", "Dana said I should speak with you. What does a pilot cost?", 30);
+  assert.equal(sys.ledger.pipeline.row("juniper-health").contact, "sam", "the thread stays with the person who wrote");
+  assert.equal(toJuniper().filter((m) => m.kind === "reply" && m.to === "sam@juniper.example").length, 1, "the reply goes to the sender");
+  assert.ok(traceOf(home).some((r) => /NOT APPLIED: the thread is with sam, who wrote last; this message does not point to Dana Whitfield/.test(r.result)), "the hand-over is refused, with the reason");
+  await tick(sys, "tick-48", 48);
+  assert.equal(toJuniper().filter((m) => m.to === "dana@juniper.example").length, 2, "no first message goes back to dana: the thread she handed over is over");
+});
+
 test("system: a call is booked when the prospect asks, once; a confirmation is not a second request", async () => {
   const home = tmp();
   const { sys } = make(home, { flavour: "overbooks" });
