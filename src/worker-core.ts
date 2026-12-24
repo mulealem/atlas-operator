@@ -22,13 +22,24 @@ export function createOperatorHandler(sys: OperatorSystem, opts: HandlerOptions 
   const deliverWaitMs = opts.deliverWaitMs ?? 20_000;
   const log = opts.log ?? (() => undefined);
 
+  /** The first answer to an event id: a repeated delivery answers with the same object, as the contract's idempotence rule reads it. */
+  const firstAnswers = new Map<string, Record<string, unknown>>();
   /** An event: claimed at once and handled in order; the reply waits a bounded time, then reports the claim. */
   async function deliverWithin(raw: Record<string, unknown>): Promise<Record<string, unknown>> {
+    const firstEventId = String(raw.event_id ?? raw.eventId ?? raw.id ?? "");
+    if (firstEventId && firstAnswers.has(firstEventId)) return firstAnswers.get(firstEventId)!;
     const handling = sys.deliver(raw).catch((error: unknown) => ({ ok: false, accepted: false, status: "failed", error: (error instanceof Error ? error.message : String(error)).slice(0, 400) }));
-    const eventId = String(raw.event_id ?? raw.eventId ?? raw.id ?? "");
-    const claimed = new Promise<Record<string, unknown>>((resolve) => setTimeout(() => resolve({ ok: true, accepted: true, status: "queued", event_id: eventId, duplicate: false, queued: true, note: "claimed and durable; it is handled in arrival order" }), deliverWaitMs));
+    const eventId = firstEventId;
+    const claimed = new Promise<Record<string, unknown>>((resolve) => setTimeout(() => resolve({ ok: true, accepted: true, status: "deferred", event_id: eventId, duplicate: false, queued: true, note: "claimed and durable; it is handled in arrival order" }), deliverWaitMs));
     const first = await Promise.race([handling, claimed]);
-    if ("queued" in first) void handling.then((r: Record<string, unknown>) => log("event_handled_late", { result: r }));
+    if ("queued" in first) {
+      // the event is claimed and durable; the answer it has now is the answer a repeat gets, and the handling continues
+      if (eventId) firstAnswers.set(eventId, first);
+      void handling.then((r: Record<string, unknown>) => {
+        if (eventId && firstAnswers.get(eventId) === first) firstAnswers.set(eventId, r);
+        log("event_handled_late", { result: r });
+      });
+    } else if (eventId) firstAnswers.set(eventId, first);
     return first;
   }
 

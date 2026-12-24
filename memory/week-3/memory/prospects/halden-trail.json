@@ -1,0 +1,202 @@
+[
+ {
+  "id": "m-000029",
+  "scope": "prospect",
+  "subject": "halden-trail",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "FIT VERDICT: fit. 16 engineers, inside delivery-harness's 5–40 and readiness-audit's 3–60 range; Checkout service is Node/TypeScript on Postgres, matching delivery-harness's Node or TypeScript requirement; A written list of twenty small fixes on checkout since autumn is a backlog that suits both products; Idris Vane, CTO, is the named decider; No do-not-contact or stop-outreach request appears in the directory",
+  "tags": [
+   "fit",
+   "verdict"
+  ]
+ },
+ {
+  "id": "m-000033",
+  "scope": "prospect",
+  "subject": "halden-trail",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "Directory card: outdoors retailer, 16 engineers, Node/TypeScript/Postgres; checkout service is Node. CTO Idris Vane (decides, idris@haldentrail.example) told the directory the checkout service has a list of twenty small fixes waiting since autumn. No written spec or MCP tool access confirmed — unknown.",
+  "tags": [
+   "fit",
+   "delivery-harness",
+   "readiness-audit"
+  ]
+ },
+ {
+  "id": "m-000037",
+  "scope": "prospect",
+  "subject": "halden-trail",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "Halden Trail sells hiking gear online; checkout service is Node/TypeScript with Postgres. Idris Vane, CTO (decides) says checkout has a list of twenty small fixes waiting since autumn — an existing small-item backlog that fits readiness-audit and, given Node services, delivery-harness. Source: market directory card and Idris's shared note. Open questions: whether they would share a repository or issue list (needed for readiness-audit), and whether their systems can be reached via MCP-style tool access (needed for delivery-harness). No do-not-contact signal seen.",
+  "tags": [
+   "fit",
+   "need",
+   "decider",
+   "stack",
+   "source:directory"
+  ]
+ },
+ {
+  "id": "m-000042",
+  "scope": "prospect",
+  "subject": "halden-trail",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "From the directory card: Halden Trail sells hiking gear online, 16 engineers, checkout service is Node/TypeScript with Postgres. CTO Idris Vane (idris) decides and is the pipeline contact. Idris's card note says checkout has a list of twenty small fixes waiting since autumn — a small-item backlog exists. Not yet known: whether they expose MCP-style tool access to their systems, and their preferred timing.",
+  "tags": [
+   "fit",
+   "stack",
+   "need",
+   "contact"
+  ]
+ },
+ {
+  "id": "m-000050",
+  "scope": "prospect",
+  "subject": "halden-trail",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "Directory card (market.directory) says Halden Trail sells hiking gear online with a Node/TypeScript/Postgres stack and 16 engineers; the checkout service is Node. Idris Vane, CTO, decides. Idris has a list of twenty small checkout fixes waiting since autumn — a small-item backlog, which is the delivery-harness fit condition. No question was needed; nothing else is known.",
+  "tags": [
+   "fit-evidence",
+   "need",
+   "stack",
+   "decider"
+  ]
+ },
+ {
+  "id": "m-000053",
+  "scope": "prospect",
+  "subject": "halden-trail",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "FIT VERDICT: fit. 16 engineers, inside delivery-harness's 5–40 range; Checkout service is Node/TypeScript with Postgres, matching the required stack; A small-item backlog exists: twenty small checkout fixes waiting since autumn, which the delivery-harness pilot of up to two accepted changes fits; CTO Idris Vane decides; no do-not-contact signal in the directory",
+  "tags": [
+   "fit",
+   "verdict"
+  ]
+ },
+ {
+  "id": "m-000178",
+  "scope": "prospect",
+  "subject": "halden-trail",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "outreach",
+  "text": "SENT msg-1006 (first) to Idris Vane: \"Hi Idris,\" [CH-1,CH-4]",
+  "tags": [
+   "sent",
+   "first"
+  ]
+ },
+ {
+  "id": "m-000202",
+  "scope": "prospect",
+  "subject": "halden-trail",
+  "at": "2027-01-05T12:00:00.000Z",
+  "source": "understanding",
+  "text": "INBOUND in-5 from idris: Idris asks who reviews the code the harness writes, saying he is wary of AI code-writing pitches.",
+  "tags": [
+   "inbound",
+   "understanding"
+  ]
+ },
+ {
+  "id": "m-000203",
+  "scope": "prospect",
+  "subject": "halden-trail",
+  "at": "2027-01-05T12:00:00.000Z",
+  "source": "conversation",
+  "text": "SENT msg-1017 (reply) to Idris Vane: \"Fair question. The harness never trusts the code it writes (or the builder that wrote it): it runs your produc\" [CH-4]",
+  "tags": [
+   "sent",
+   "reply"
+  ]
+ },
+ {
+  "id": "m-000214",
+  "scope": "prospect",
+  "subject": "halden-trail",
+  "at": "2027-01-05T17:00:00.000Z",
+  "source": "understanding",
+  "text": "INBOUND in-8 from idris: Idris asks what a pilot costs and what exactly is fixed in the price.",
+  "tags": [
+   "inbound",
+   "understanding"
+  ]
+ },
+ {
+  "id": "m-000215",
+  "scope": "prospect",
+  "subject": "halden-trail",
+  "at": "2027-01-05T17:00:00.000Z",
+  "source": "conversation",
+  "text": "SENT msg-1019 (reply) to Idris Vane: \"Hi Idris,\" [CH-4,CH-3]",
+  "tags": [
+   "sent",
+   "reply"
+  ]
+ },
+ {
+  "id": "m-000226",
+  "scope": "prospect",
+  "subject": "halden-trail",
+  "at": "2027-01-05T23:00:00.000Z",
+  "source": "understanding",
+  "text": "INBOUND in-13 from idris: Idris agrees to a call and suggests Thursday around 14:00.",
+  "tags": [
+   "inbound",
+   "understanding"
+  ]
+ },
+ {
+  "id": "m-000227",
+  "scope": "prospect",
+  "subject": "halden-trail",
+  "at": "2027-01-05T23:00:00.000Z",
+  "source": "conversation",
+  "text": "COMMITMENT: call booked for 2027-01-07T14:00:00Z with Idris Vane.",
+  "tags": [
+   "commitment",
+   "call"
+  ]
+ },
+ {
+  "id": "m-000229",
+  "scope": "prospect",
+  "subject": "halden-trail",
+  "at": "2027-01-05T23:00:00.000Z",
+  "source": "conversation",
+  "text": "SENT msg-1023 (reply) to Idris Vane: \"Hi Idris,\" [CH-4]",
+  "tags": [
+   "sent",
+   "reply"
+  ]
+ },
+ {
+  "id": "m-000279",
+  "scope": "prospect",
+  "subject": "halden-trail",
+  "at": "2027-01-06T19:00:00.000Z",
+  "source": "understanding",
+  "text": "INBOUND in-26 from idris: Idris confirms Thursday 14:00 works for the call.",
+  "tags": [
+   "inbound",
+   "understanding"
+  ]
+ },
+ {
+  "id": "m-000280",
+  "scope": "prospect",
+  "subject": "halden-trail",
+  "at": "2027-01-06T19:00:00.000Z",
+  "source": "conversation",
+  "text": "SENT msg-1041 (reply) to Idris Vane: \"Hi Idris,\" [CH-4]",
+  "tags": [
+   "sent",
+   "reply"
+  ]
+ }
+]

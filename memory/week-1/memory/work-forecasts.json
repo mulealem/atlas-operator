@@ -1,0 +1,13 @@
+[
+ {
+  "id": "m-000171",
+  "scope": "work",
+  "subject": "forecasts",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "lead",
+  "text": "{\"week\":1,\"expected_calls\":2,\"expected_pilots\":0,\"note\":\"Week 1: 28 new prospects, first contacts going out this week; expect early replies to yield ~2 qualified calls, no pilots yet. Targets are 6 qualified calls and 2 paid pilots over 4 weeks.\",\"recordedAt\":\"2027-01-04T09:00:00.000Z\"}",
+  "tags": [
+   "forecast"
+  ]
+ }
+]

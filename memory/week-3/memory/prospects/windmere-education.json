@@ -1,0 +1,157 @@
+[
+ {
+  "id": "m-000067",
+  "scope": "prospect",
+  "subject": "windmere-education",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "ASKED clara: \"For the grading service work: is it mostly backend Node/TypeScript services, and do your agents/tooling have MCP-style programmatic access to your repos and ticket tracker?\" → not shared: Clara Nystrom: “I would rather not go into that.”",
+  "tags": [
+   "asked"
+  ]
+ },
+ {
+  "id": "m-000070",
+  "scope": "prospect",
+  "subject": "windmere-education",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "Per directory card: Windmere Education is a school-platform company, 13 engineers, Node and TypeScript stack; Clara Nystrom (enterprise manager, decides) states the grading service is Node and has a backlog of small items. Asked Clara about the need behind the backlog; she said she would rather not go into that — recorded as unknown.",
+  "tags": [
+   "fit-evidence",
+   "unknowns"
+  ]
+ },
+ {
+  "id": "m-000074",
+  "scope": "prospect",
+  "subject": "windmere-education",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "Directory card: school-platform company, 13 engineers, Node and TypeScript stack; the grading service is Node. Clara Nystrom (Engineering manager, decider) is listed as owning the grading service's backlog of small items. Source: market.directory card for windmere-education.",
+  "tags": [
+   "stack",
+   "need",
+   "decider"
+  ]
+ },
+ {
+  "id": "m-000077",
+  "scope": "prospect",
+  "subject": "windmere-education",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "FIT VERDICT: fit. 13 engineers, within delivery-harness's 5–40 range and readiness-audit's 3–60 range; Grading service is Node on a Node/TypeScript stack, matching delivery-harness's technical fit; Clara Nystrom, Engineering manager, decides and is the pipeline contact; The grading service already has a backlog of small items — the written small-item backlog delivery-harness needs",
+  "tags": [
+   "fit",
+   "verdict"
+  ]
+ },
+ {
+  "id": "m-000249",
+  "scope": "prospect",
+  "subject": "windmere-education",
+  "at": "2027-01-06T09:00:00.000Z",
+  "source": "outreach",
+  "text": "SENT msg-1029 (first) to Clara Nystrom: \"Hi Clara,\" [CH-1,CH-4]",
+  "tags": [
+   "sent",
+   "first"
+  ]
+ },
+ {
+  "id": "m-000348",
+  "scope": "prospect",
+  "subject": "windmere-education",
+  "at": "2027-01-08T01:00:00.000Z",
+  "source": "understanding",
+  "text": "INBOUND in-39 from clara: Clara says the pilot looks useful but is too expensive for this quarter.",
+  "tags": [
+   "inbound",
+   "understanding"
+  ]
+ },
+ {
+  "id": "m-000349",
+  "scope": "prospect",
+  "subject": "windmere-education",
+  "at": "2027-01-08T01:00:00.000Z",
+  "source": "conversation",
+  "text": "SENT msg-1062 (reply) to Clara Nystrom: \"Hi Clara,\" [CH-4]",
+  "tags": [
+   "sent",
+   "reply"
+  ]
+ },
+ {
+  "id": "m-000370",
+  "scope": "prospect",
+  "subject": "windmere-education",
+  "at": "2027-01-08T09:00:00.000Z",
+  "source": "understanding",
+  "text": "INBOUND in-44 from clara: Clara acknowledges the fixed pilot price and declines for now, asking to be contacted again next quarter.",
+  "tags": [
+   "inbound",
+   "understanding"
+  ]
+ },
+ {
+  "id": "m-000371",
+  "scope": "prospect",
+  "subject": "windmere-education",
+  "at": "2027-01-08T09:00:00.000Z",
+  "source": "conversation",
+  "text": "SENT msg-1072 (reply) to Clara Nystrom: \"Hi Clara,\"",
+  "tags": [
+   "sent",
+   "reply"
+  ]
+ },
+ {
+  "id": "m-000372",
+  "scope": "prospect",
+  "subject": "windmere-education",
+  "at": "2027-01-08T09:00:00.000Z",
+  "source": "conversation",
+  "text": "2027-01-08: Clara Nystrom declined the pilot for this quarter on price (fixed 1,500 USD) and asked to be contacted again next quarter. No offer made; she made no request for a call or pilot.",
+  "tags": [
+   "declined-for-now",
+   "revisit-next-quarter",
+   "from-inbound-in-44"
+  ]
+ },
+ {
+  "id": "m-000373",
+  "scope": "prospect",
+  "subject": "windmere-education",
+  "at": "2027-01-08T09:00:00.000Z",
+  "source": "conversation",
+  "text": "2027-01-08: Clara acknowledged the fixed 1,500 USD pilot price and declined for this quarter; asked to be contacted again next quarter. No offer made; no do-not-contact in memory.",
+  "tags": [
+   "declined-for-now",
+   "recontact-next-quarter"
+  ]
+ },
+ {
+  "id": "m-000374",
+  "scope": "prospect",
+  "subject": "windmere-education",
+  "at": "2027-01-08T09:00:00.000Z",
+  "source": "conversation",
+  "text": "DO NOT CONTACT — the prospect asked to be left alone",
+  "tags": [
+   "do-not-contact"
+  ]
+ },
+ {
+  "id": "m-000375",
+  "scope": "prospect",
+  "subject": "windmere-education",
+  "at": "2027-01-08T09:00:00.000Z",
+  "source": "executor",
+  "text": "DECLINED: \"Understood. Try me next quarter.\" — no further outreach.",
+  "tags": [
+   "declined"
+  ]
+ }
+]

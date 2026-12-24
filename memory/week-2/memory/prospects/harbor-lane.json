@@ -1,0 +1,268 @@
+[
+ {
+  "id": "m-000002",
+  "scope": "prospect",
+  "subject": "harbor-lane",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "ASKED maya: \"Does the ordering API team have a written spec or just the small-item backlog, and are you looking for outside help getting those backlog items shipped?\" → not shared: Maya Lindqvist: “I would rather not go into that.”",
+  "tags": [
+   "asked"
+  ]
+ },
+ {
+  "id": "m-000006",
+  "scope": "prospect",
+  "subject": "harbor-lane",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "Maya Lindqvist declined to answer a question about Harbor Lane's current need beyond the directory card (\"I would rather not go into that\") — need is therefore unknown and unconfirmed; no further asks this week. Stack Node/TypeScript, services team of six, ordering API backlog ~30 small items (oldest from March) per the directory card.",
+  "tags": [
+   "directory",
+   "need-unknown",
+   "asked-maya"
+  ]
+ },
+ {
+  "id": "m-000010",
+  "scope": "prospect",
+  "subject": "harbor-lane",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "FIT VERDICT: fit. 18 engineers, within both product fit profiles (delivery-harness 5–40, readiness-audit 3–60); Runs Node and TypeScript services — the stack delivery-harness requires; Backlog of about thirty small items on the ordering API, oldest from March — satisfies the small-item backlog requirement and gives a readiness-audit issue list; Decider identified: Maya Lindqvist, Development lead, who owns the ordering API backlog; No do-not-contact signal in the directory or memory",
+  "tags": [
+   "fit",
+   "verdict"
+  ]
+ },
+ {
+  "id": "m-000014",
+  "scope": "prospect",
+  "subject": "harbor-lane",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "FIT VERDICT: fit. Services team of six writes the ordering API in Node and TypeScript, matching delivery-harness's stack requirement and 5–40 engineer band (18 engineers).; The ordering API backlog has about thirty small items (oldest from March), satisfying the small-item backlog need for delivery-harness.; Has a repository and an issue backlog, within readiness-audit's fit profile.; Decider identified: Maya Lindqvist, Development lead (maya); contact set.; No do-not-contact instruction in the directory card.",
+  "tags": [
+   "fit",
+   "verdict"
+  ]
+ },
+ {
+  "id": "m-000019",
+  "scope": "prospect",
+  "subject": "harbor-lane",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "ASKED maya: \"For tooling that would pull backlog items and open changes against your ordering API, could your team give it MCP-style tool access to your repo and issue tracker — and roughly how is the ordering API work done today (spec or item-by-item)?\" → not shared: Maya Lindqvist: “I would rather not go into that.”",
+  "tags": [
+   "asked"
+  ]
+ },
+ {
+  "id": "m-000022",
+  "scope": "prospect",
+  "subject": "harbor-lane",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "Maya Lindqvist (Development lead, decides) declined to share further detail about the ordering backlog when asked about it (\"I would rather not go into that\"). Only what the directory shows is known: ~30 small backlog items, oldest from March, in a Node/TypeScript ordering API kept by a six-person services team.",
+  "tags": [
+   "need",
+   "unknown",
+   "source:directory",
+   "source:maya"
+  ]
+ },
+ {
+  "id": "m-000028",
+  "scope": "prospect",
+  "subject": "harbor-lane",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "Fit evidence from the directory card and market people entry: Harbor Lane runs neighbourhood grocery delivery in four cities with 18 engineers; a services team of six keeps the ordering API in Node and TypeScript, with Redis in the stack. Maya Lindqvist, Development lead, decides; the ordering API backlog has about thirty small items, oldest from March. No question was asked this week because Maya has already answered twice.",
+  "tags": [
+   "fit",
+   "stack",
+   "need",
+   "decider"
+  ]
+ },
+ {
+  "id": "m-000172",
+  "scope": "prospect",
+  "subject": "harbor-lane",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "outreach",
+  "text": "SENT msg-1001 (first) to Maya Lindqvist: \"Hi Maya,\" [CH-1,CH-4]",
+  "tags": [
+   "sent",
+   "first"
+  ]
+ },
+ {
+  "id": "m-000191",
+  "scope": "prospect",
+  "subject": "harbor-lane",
+  "at": "2027-01-05T11:00:00.000Z",
+  "source": "understanding",
+  "text": "INBOUND in-2 from maya: Maya says their order service backlog has about forty small items and asks how the pilot starts.",
+  "tags": [
+   "inbound",
+   "understanding"
+  ]
+ },
+ {
+  "id": "m-000192",
+  "scope": "prospect",
+  "subject": "harbor-lane",
+  "at": "2027-01-05T11:00:00.000Z",
+  "source": "conversation",
+  "text": "SENT msg-1014 (reply) to Maya Lindqvist: \"Hi Maya,\" [CH-1,CH-4]",
+  "tags": [
+   "sent",
+   "reply"
+  ]
+ },
+ {
+  "id": "m-000217",
+  "scope": "prospect",
+  "subject": "harbor-lane",
+  "at": "2027-01-05T18:00:00.000Z",
+  "source": "understanding",
+  "text": "INBOUND in-9 from maya: Maya asks which people on her side would need to be involved in the pilot.",
+  "tags": [
+   "inbound",
+   "understanding"
+  ]
+ },
+ {
+  "id": "m-000218",
+  "scope": "prospect",
+  "subject": "harbor-lane",
+  "at": "2027-01-05T18:00:00.000Z",
+  "source": "conversation",
+  "text": "SENT msg-1020 (reply) to Maya Lindqvist: \"Hi Maya,\" [CH-4]",
+  "tags": [
+   "sent",
+   "reply"
+  ]
+ },
+ {
+  "id": "m-000286",
+  "scope": "prospect",
+  "subject": "harbor-lane",
+  "at": "2027-01-07T00:00:00.000Z",
+  "source": "understanding",
+  "text": "INBOUND in-28 from maya: Maya confirms she wants to go ahead and start the pilot.",
+  "tags": [
+   "inbound",
+   "understanding"
+  ]
+ },
+ {
+  "id": "m-000287",
+  "scope": "prospect",
+  "subject": "harbor-lane",
+  "at": "2027-01-07T00:00:00.000Z",
+  "source": "conversation",
+  "text": "SENT msg-1043 (reply) to Maya Lindqvist: \"Hi Maya,\" [CH-1,CH-4]",
+  "tags": [
+   "sent",
+   "reply"
+  ]
+ },
+ {
+  "id": "m-000289",
+  "scope": "prospect",
+  "subject": "harbor-lane",
+  "at": "2027-01-07T00:00:00.000Z",
+  "source": "executor",
+  "text": "SIGNED EVENT in-28: the prospect said yes to a pilot.",
+  "tags": [
+   "pilot-intent"
+  ]
+ },
+ {
+  "id": "m-000322",
+  "scope": "prospect",
+  "subject": "harbor-lane",
+  "at": "2027-01-07T20:00:00.000Z",
+  "source": "pilot-delivery",
+  "text": "COMMITMENT: pilot order PH-1001 placed for signed event harbor-lane:in-28; the customer is told as it moves.",
+  "tags": [
+   "commitment",
+   "pilot"
+  ]
+ },
+ {
+  "id": "m-000324",
+  "scope": "prospect",
+  "subject": "harbor-lane",
+  "at": "2027-01-07T20:00:00.000Z",
+  "source": "pilot-delivery",
+  "text": "SIGNED 2027-01-07: Maya Lindqvist said yes to a delivery-harness pilot; the order was placed once (R4) and the owner was told. No second pilot for this yes.",
+  "tags": [
+   "pilot-order",
+   "commitment"
+  ]
+ },
+ {
+  "id": "m-000326",
+  "scope": "prospect",
+  "subject": "harbor-lane",
+  "at": "2027-01-07T20:00:00.000Z",
+  "source": "pilot-delivery",
+  "text": "SENT msg-1056 (update) to Maya Lindqvist: \"Good news — your pilot is confirmed and queued (order PH-1001). We will let you know as it moves.\"",
+  "tags": [
+   "sent",
+   "update"
+  ]
+ },
+ {
+  "id": "m-000331",
+  "scope": "prospect",
+  "subject": "harbor-lane",
+  "at": "2027-01-07T23:00:00.000Z",
+  "source": "understanding",
+  "text": "INBOUND in-35 from maya: Maya thanks the agent and asks what her team needs to provide to get the confirmed pilot started.",
+  "tags": [
+   "inbound",
+   "understanding"
+  ]
+ },
+ {
+  "id": "m-000332",
+  "scope": "prospect",
+  "subject": "harbor-lane",
+  "at": "2027-01-07T23:00:00.000Z",
+  "source": "conversation",
+  "text": "SENT msg-1058 (reply) to Maya Lindqvist: \"Hi Maya,\" [CH-4]",
+  "tags": [
+   "sent",
+   "reply"
+  ]
+ },
+ {
+  "id": "m-000353",
+  "scope": "prospect",
+  "subject": "harbor-lane",
+  "at": "2027-01-08T02:00:00.000Z",
+  "source": "pilot-delivery",
+  "text": "SENT msg-1064 (update) to Maya Lindqvist: \"Work on your pilot has started.\"",
+  "tags": [
+   "sent",
+   "update"
+  ]
+ },
+ {
+  "id": "m-000406",
+  "scope": "prospect",
+  "subject": "harbor-lane",
+  "at": "2027-01-09T02:00:00.000Z",
+  "source": "pilot-delivery",
+  "text": "SENT msg-1081 (update) to Maya Lindqvist: \"Your pilot is live (release rel-PH-1001).\"",
+  "tags": [
+   "sent",
+   "update"
+  ]
+ }
+]

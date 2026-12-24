@@ -182,7 +182,7 @@ export class RelayWorker {
     const kind = String(item.kind ?? item.item_kind ?? "").toLowerCase();
     if (!messageId) return;
     const tool = extractTool(item);
-    this.record("in", { message_id: messageId, kind, ...(tool ? { tool } : {}), args: extractArgs(item) });
+    this.record("in", { message_id: messageId, kind, ...(tool ? { tool } : {}), args: extractArgs(item), item });
     // Acknowledge at once: the item is ours, whatever happens next.
     if (this.connection?.has("endpoint_inbox_ack")) {
       this.connection.call("endpoint_inbox_ack", { message_id: messageId }).catch((error: unknown) => this.log("relay_ack_error", { message_id: messageId, error: error instanceof Error ? error.message : String(error) }));

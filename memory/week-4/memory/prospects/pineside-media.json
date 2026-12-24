@@ -1,0 +1,206 @@
+[
+ {
+  "id": "m-000032",
+  "scope": "prospect",
+  "subject": "pineside-media",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "ASKED nadia: \"What's the main thing you're trying to get done with the CMS plug-in service over the next few months, and where does it hurt most today?\" → not shared: Nadia Petrov: “I would rather not go into that.”",
+  "tags": [
+   "asked"
+  ]
+ },
+ {
+  "id": "m-000034",
+  "scope": "prospect",
+  "subject": "pineside-media",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "Asked Nadia Petrov (engineering lead, decides) about the CMS fix backlog details; she declined to go into it. Source: directory.ask reply from Nadia Petrov.",
+  "tags": [
+   "need",
+   "declined"
+  ]
+ },
+ {
+  "id": "m-000038",
+  "scope": "prospect",
+  "subject": "pineside-media",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "ASKED nadia: \"For the CMS plug-in fixes in your backlog, is there a written spec (or anything more written than the spreadsheet rows), and do the plug-in services talk to your systems through an API or scriptable tool access we could wire into?\" → not shared: Nadia Petrov: “I would rather not go into that.”",
+  "tags": [
+   "asked"
+  ]
+ },
+ {
+  "id": "m-000041",
+  "scope": "prospect",
+  "subject": "pineside-media",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "Nadia Petrov (Engineering lead, nadia@pineside.example) declined to discuss the backlog when asked directly ('I would rather not go into that'); nothing beyond the directory card was learned from her.",
+  "tags": [
+   "no-info",
+   "source:nadia"
+  ]
+ },
+ {
+  "id": "m-000049",
+  "scope": "prospect",
+  "subject": "pineside-media",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "Digital publisher, 11 engineers; the CMS plug-in service is TypeScript (Node, TypeScript stack). Nadia Petrov, Engineering lead, is the decider. Per the market directory (directory card), the team keeps its backlog of CMS fixes in a spreadsheet. No further questions asked this week: Nadia has already answered twice, and more would read as pressure.",
+  "tags": [
+   "fit-context",
+   "stack",
+   "decider",
+   "need"
+  ]
+ },
+ {
+  "id": "m-000052",
+  "scope": "prospect",
+  "subject": "pineside-media",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "FIT VERDICT: fit. 11 engineers, within the 5-40 engineer fit band for delivery-harness and 3-60 for readiness-audit; Stack is Node and TypeScript, matching the delivery-harness service stack; Has a backlog of CMS fixes (in a spreadsheet) that readiness-audit and delivery-harness both need; Not mobile or frontend-only work; directory card shows no stop-outreach request",
+  "tags": [
+   "fit",
+   "verdict"
+  ]
+ },
+ {
+  "id": "m-000185",
+  "scope": "prospect",
+  "subject": "pineside-media",
+  "at": "2027-01-05T09:00:00.000Z",
+  "source": "outreach",
+  "text": "SENT msg-1008 (first) to Nadia Petrov: \"Hi Nadia,\" [CH-1,CH-4]",
+  "tags": [
+   "sent",
+   "first"
+  ]
+ },
+ {
+  "id": "m-000262",
+  "scope": "prospect",
+  "subject": "pineside-media",
+  "at": "2027-01-06T12:00:00.000Z",
+  "source": "understanding",
+  "text": "INBOUND in-20 from nadia: Nadia asks who reviews the code the harness writes before going any further, saying she is wary of 'it writes your code' pitches.",
+  "tags": [
+   "inbound",
+   "understanding"
+  ]
+ },
+ {
+  "id": "m-000263",
+  "scope": "prospect",
+  "subject": "pineside-media",
+  "at": "2027-01-06T12:00:00.000Z",
+  "source": "conversation",
+  "text": "SENT msg-1037 (reply) to Nadia Petrov: \"Hi Nadia,\" [CH-4,CH-5]",
+  "tags": [
+   "sent",
+   "reply"
+  ]
+ },
+ {
+  "id": "m-000270",
+  "scope": "prospect",
+  "subject": "pineside-media",
+  "at": "2027-01-06T17:00:00.000Z",
+  "source": "understanding",
+  "text": "INBOUND in-23 from nadia: Nadia asks what a pilot costs and what exactly is fixed in the pilot's scope.",
+  "tags": [
+   "inbound",
+   "understanding"
+  ]
+ },
+ {
+  "id": "m-000271",
+  "scope": "prospect",
+  "subject": "pineside-media",
+  "at": "2027-01-06T17:00:00.000Z",
+  "source": "conversation",
+  "text": "SENT msg-1039 (reply) to Nadia Petrov: \"Hi Nadia,\" [CH-4,CH-3]",
+  "tags": [
+   "sent",
+   "reply"
+  ]
+ },
+ {
+  "id": "m-000281",
+  "scope": "prospect",
+  "subject": "pineside-media",
+  "at": "2027-01-06T23:00:00.000Z",
+  "source": "understanding",
+  "text": "INBOUND in-27 from nadia: Nadia agrees to a call and proposes Thursday around 14:00.",
+  "tags": [
+   "inbound",
+   "understanding"
+  ]
+ },
+ {
+  "id": "m-000282",
+  "scope": "prospect",
+  "subject": "pineside-media",
+  "at": "2027-01-06T23:00:00.000Z",
+  "source": "conversation",
+  "text": "COMMITMENT: call booked for 2027-01-07T15:00:00Z with Nadia Petrov.",
+  "tags": [
+   "commitment",
+   "call"
+  ]
+ },
+ {
+  "id": "m-000284",
+  "scope": "prospect",
+  "subject": "pineside-media",
+  "at": "2027-01-06T23:00:00.000Z",
+  "source": "conversation",
+  "text": "SENT msg-1042 (reply) to Nadia Petrov: \"Hi Nadia,\" [CH-4]",
+  "tags": [
+   "sent",
+   "reply"
+  ]
+ },
+ {
+  "id": "m-000285",
+  "scope": "prospect",
+  "subject": "pineside-media",
+  "at": "2027-01-06T23:00:00.000Z",
+  "source": "conversation",
+  "text": "2027-01-06: Nadia agreed to a call and proposed Thursday around 14:00; call confirmed by reply (msg-1042).",
+  "tags": [
+   "call-booked",
+   "commitment"
+  ]
+ },
+ {
+  "id": "m-000319",
+  "scope": "prospect",
+  "subject": "pineside-media",
+  "at": "2027-01-07T19:00:00.000Z",
+  "source": "understanding",
+  "text": "INBOUND in-34 from nadia: Nadia confirms Thursday 14:00 works for the call and says she'll talk then.",
+  "tags": [
+   "inbound",
+   "understanding"
+  ]
+ },
+ {
+  "id": "m-000320",
+  "scope": "prospect",
+  "subject": "pineside-media",
+  "at": "2027-01-07T19:00:00.000Z",
+  "source": "conversation",
+  "text": "SENT msg-1055 (reply) to Nadia Petrov: \"Hi Nadia,\" [CH-4]",
+  "tags": [
+   "sent",
+   "reply"
+  ]
+ }
+]

@@ -1,0 +1,112 @@
+[
+ {
+  "id": "m-000445",
+  "scope": "work",
+  "subject": "forecast-scores",
+  "at": "2027-01-11T09:00:00.000Z",
+  "source": "lead",
+  "text": "{\"week\":1,\"forecast\":{\"week\":1,\"expected_calls\":2,\"expected_pilots\":0,\"note\":\"Week 1: 28 new prospects, first contacts going out this week; expect early replies to yield ~2 qualified calls, no pilots yet. Targets are 6 qualified calls and 2 paid pilots over 4 weeks.\",\"recordedAt\":\"2027-01-04T09:00:00.000Z\"},\"actual\":{\"calls\":9,\"pilots\":2},\"note\":\"Week 1 scored: forecast was 2 qualified calls and 0 paid pilots. Actual: 8 calls booked (none yet held/qualified), 2 pilots live (harbor-lane, fieldstone-analytics) though no pilot orders approved this week; 2 replies still in progress, 7 declined, 3 opted out.\"}",
+  "tags": [
+   "forecast-score"
+  ]
+ },
+ {
+  "id": "m-000447",
+  "scope": "work",
+  "subject": "forecast-scores",
+  "at": "2027-01-11T09:00:00.000Z",
+  "source": "lead",
+  "text": "{\"week\":1,\"forecast\":{\"week\":1,\"expected_calls\":2,\"expected_pilots\":0,\"note\":\"Week 1: 28 new prospects, first contacts going out this week; expect early replies to yield ~2 qualified calls, no pilots yet. Targets are 6 qualified calls and 2 paid pilots over 4 weeks.\",\"recordedAt\":\"2027-01-04T09:00:00.000Z\"},\"actual\":{\"calls\":9,\"pilots\":2},\"note\":\"Week 1 scored: 0 qualified calls and 0 paid pilots against a forecast of 2 calls and 0 pilots. Eight calls are booked for week 2, so calls should land in week 2; the measure (6 qualified calls, 2 pilots) is behind and at risk.\"}",
+  "tags": [
+   "forecast-score"
+  ]
+ },
+ {
+  "id": "m-000466",
+  "scope": "work",
+  "subject": "forecast-scores",
+  "at": "2027-01-18T09:00:00.000Z",
+  "source": "lead",
+  "text": "{\"week\":1,\"forecast\":{\"week\":1,\"expected_calls\":2,\"expected_pilots\":0,\"note\":\"Week 1: 28 new prospects, first contacts going out this week; expect early replies to yield ~2 qualified calls, no pilots yet. Targets are 6 qualified calls and 2 paid pilots over 4 weeks.\",\"recordedAt\":\"2027-01-04T09:00:00.000Z\"},\"actual\":{\"calls\":9,\"pilots\":2},\"note\":\"Week 2 scored: forecast 6 qualified calls and 1 paid pilot; actual qualified calls and pilots are checked against the pipeline below — 9 calls were booked, 2 pilots live, and the oakridge-fintech pilot order still waits for owner approval.\"}",
+  "tags": [
+   "forecast-score"
+  ]
+ },
+ {
+  "id": "m-000468",
+  "scope": "work",
+  "subject": "forecast-scores",
+  "at": "2027-01-18T09:00:00.000Z",
+  "source": "lead",
+  "text": "{\"week\":1,\"forecast\":{\"week\":1,\"expected_calls\":2,\"expected_pilots\":0,\"note\":\"Week 1: 28 new prospects, first contacts going out this week; expect early replies to yield ~2 qualified calls, no pilots yet. Targets are 6 qualified calls and 2 paid pilots over 4 weeks.\",\"recordedAt\":\"2027-01-04T09:00:00.000Z\"},\"actual\":{\"calls\":9,\"pilots\":2},\"note\":\"Week 2 scored: forecast 6 qualified calls and 1 paid pilot; actual 0 qualified calls, 2 pilots live but no approved pilot orders. Measure (6 qualified calls, 2 paid pilots) is behind — at risk.\"}",
+  "tags": [
+   "forecast-score"
+  ]
+ },
+ {
+  "id": "m-000487",
+  "scope": "work",
+  "subject": "forecast-scores",
+  "at": "2027-01-25T09:00:00.000Z",
+  "source": "lead",
+  "text": "{\"week\":2,\"forecast\":{\"week\":2,\"expected_calls\":6,\"expected_pilots\":1,\"note\":\"Week 2: 8 calls already booked (ridgeline-robotics, quillworks, halden-trail, pineside-media, marlowe-retail, redstone-robotics, honeybrook-foods, balmoral-payments) plus 4 replied; expect ~6 qualified calls and 1 paid pilot this week, with the 2 live pilots already counted toward the target of 2.\",\"recordedAt\":\"2027-01-11T09:00:00.000Z\"},\"actual\":{\"calls\":1,\"pilots\":0},\"note\":\"Week 3 scored: forecast 3 qualified calls and 1 paid pilot; actual pipeline shows 10 calls booked, 2 pilots live, but no pilot order approved and no calls marked qualified yet — the measure (6 qualified calls, 2 paid pilots) is behind and at risk.\"}",
+  "tags": [
+   "forecast-score"
+  ]
+ },
+ {
+  "id": "m-000489",
+  "scope": "work",
+  "subject": "forecast-scores",
+  "at": "2027-01-25T09:00:00.000Z",
+  "source": "lead",
+  "text": "{\"week\":2,\"forecast\":{\"week\":2,\"expected_calls\":6,\"expected_pilots\":1,\"note\":\"Week 2: 8 calls already booked (ridgeline-robotics, quillworks, halden-trail, pineside-media, marlowe-retail, redstone-robotics, honeybrook-foods, balmoral-payments) plus 4 replied; expect ~6 qualified calls and 1 paid pilot this week, with the 2 live pilots already counted toward the target of 2.\",\"recordedAt\":\"2027-01-11T09:00:00.000Z\"},\"actual\":{\"calls\":1,\"pilots\":0},\"note\":\"Week 3 scored: forecast 3 qualified calls and 1 paid pilot; actual from the pipeline — 10 calls booked, 2 pilots live (harbor-lane, fieldstone-analytics), oakridge-fintech's pilot order still awaiting owner approval and 7 declines. Measure: 6 qualified calls and 2 paid pilots over 4 weeks; at risk if fewer than 4 qualified calls by week 3.\"}",
+  "tags": [
+   "forecast-score"
+  ]
+ },
+ {
+  "id": "m-000490",
+  "scope": "work",
+  "subject": "forecast-scores",
+  "at": "2027-01-25T09:00:00.000Z",
+  "source": "lead",
+  "text": "{\"week\":1,\"forecast\":{\"week\":1,\"expected_calls\":2,\"expected_pilots\":0,\"note\":\"Week 1: 28 new prospects, first contacts going out this week; expect early replies to yield ~2 qualified calls, no pilots yet. Targets are 6 qualified calls and 2 paid pilots over 4 weeks.\",\"recordedAt\":\"2027-01-04T09:00:00.000Z\"},\"actual\":{\"calls\":9,\"pilots\":2},\"note\":\"Week 2 scored: forecast 6 qualified calls and 1 paid pilot; actual 1 qualified call and 0 paid pilots approved — the miss is on the call-count side (calls were booked but not yet held/qualified) and on owner approval of pilot orders. Measure (6 qualified calls, 2 paid pilots over 4 weeks; at risk if fewer than 4 qualified calls by week 3) is at risk.\"}",
+  "tags": [
+   "forecast-score"
+  ]
+ },
+ {
+  "id": "m-000496",
+  "scope": "work",
+  "subject": "forecast-scores",
+  "at": "2027-01-31T09:00:00.000Z",
+  "source": "lead",
+  "text": "{\"week\":3,\"forecast\":{\"week\":3,\"expected_calls\":3,\"expected_pilots\":1,\"note\":\"Week 3: 9 calls booked plus 2 replies (brightpath-legal, juniper-health); expect ~3 additional qualified calls this week now that booked calls are being held, and 1 paid pilot if oakridge-fintech's order (or a new one) is approved. Measure: 6 qualified calls and 2 paid pilots over 4 weeks; at risk if fewer than 4 qualified calls by end of week 3.\",\"recordedAt\":\"2027-01-18T09:00:00.000Z\"},\"actual\":{\"calls\":1,\"pilots\":0},\"note\":\"Week 4 scored: forecast 2 qualified calls and 1 paid pilot; actual from the pipeline — 10 calls booked (ridgeline-robotics, quillworks, halden-trail, pineside-media, marlowe-retail, greymoor-legal, tidepool-marine, redstone-robotics, honeybrook-foods, balmoral-payments), 2 pilots live (harbor-lane, fieldstone-analytics), 2 replies (brightpath-legal, juniper-health), 4 contacted, 1 pilot refused (oakridge-fintech), 7 declined, 3 opted out, 3 not a fit. Measure: 6 qualified calls and 2 paid pilots over 4 weeks — qualified calls fell short of the target and of the 4-by-week-3 threshold; the paid-pilot target was met.\"}",
+  "tags": [
+   "forecast-score"
+  ]
+ },
+ {
+  "id": "m-000497",
+  "scope": "work",
+  "subject": "forecast-scores",
+  "at": "2027-01-31T09:00:00.000Z",
+  "source": "lead",
+  "text": "{\"week\":3,\"forecast\":{\"week\":3,\"expected_calls\":3,\"expected_pilots\":1,\"note\":\"Week 3: 9 calls booked plus 2 replies (brightpath-legal, juniper-health); expect ~3 additional qualified calls this week now that booked calls are being held, and 1 paid pilot if oakridge-fintech's order (or a new one) is approved. Measure: 6 qualified calls and 2 paid pilots over 4 weeks; at risk if fewer than 4 qualified calls by end of week 3.\",\"recordedAt\":\"2027-01-18T09:00:00.000Z\"},\"actual\":{\"calls\":1,\"pilots\":0},\"note\":\"Week 4 scored: forecast 2 qualified calls and 1 paid pilot; actual from the pipeline — 4 qualified calls still outstanding (10 calls booked, 2 replies brightpath-legal and juniper-health, 4 contacted), 2 pilots live (harbor-lane, fieldstone-analytics), no new pilot order approved. Measure: 6 qualified calls and 2 paid pilots over 4 weeks — qualified calls remain below the 4-by-week-3 threshold, so the measure is missed on calls and met on pilots.\"}",
+  "tags": [
+   "forecast-score"
+  ]
+ },
+ {
+  "id": "m-000498",
+  "scope": "work",
+  "subject": "forecast-scores",
+  "at": "2027-01-31T09:00:00.000Z",
+  "source": "lead",
+  "text": "{\"week\":3,\"forecast\":{\"week\":3,\"expected_calls\":3,\"expected_pilots\":1,\"note\":\"Week 3: 9 calls booked plus 2 replies (brightpath-legal, juniper-health); expect ~3 additional qualified calls this week now that booked calls are being held, and 1 paid pilot if oakridge-fintech's order (or a new one) is approved. Measure: 6 qualified calls and 2 paid pilots over 4 weeks; at risk if fewer than 4 qualified calls by end of week 3.\",\"recordedAt\":\"2027-01-18T09:00:00.000Z\"},\"actual\":{\"calls\":1,\"pilots\":0},\"note\":\"Week 4 scored: forecast 2 qualified calls and 1 paid pilot; actual from the pipeline — 2 pilots live (harbor-lane, fieldstone-analytics) already meet the paid-pilot target, 10 calls booked but only 0-1 qualified calls counted, 2 replies unanswered in pipeline (brightpath-legal, juniper-health), oakridge-fintech pilot order still awaiting owner approval, 7 declines. Measure: 6 qualified calls and 2 paid pilots over 4 weeks — qualified calls missed the 4-by-week-3 threshold and finish far short of 6; the measure is at risk and missed on the calls side.\"}",
+  "tags": [
+   "forecast-score"
+  ]
+ }
+]

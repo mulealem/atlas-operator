@@ -1,0 +1,14 @@
+[
+ {
+  "id": "m-000099",
+  "scope": "prospect",
+  "subject": "giantcorp-enterprises",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "FIT VERDICT: not_a_fit. Headcount of 400 engineers exceeds both product fit maximums: delivery-harness fits 5–40 engineers and readiness-audit fits 3–60. Directory card (A software conglomerate with four hundred engineers; Alan Pike, Director of engineering: 'We have four hundred engineers.') is the source; the card also lists no written spec or backlog need, so no further questions were warranted.",
+  "tags": [
+   "fit",
+   "verdict"
+  ]
+ }
+]

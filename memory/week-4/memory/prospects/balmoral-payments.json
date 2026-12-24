@@ -1,0 +1,211 @@
+[
+ {
+  "id": "m-000162",
+  "scope": "prospect",
+  "subject": "balmoral-payments",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "Balmoral Payments is a card-payments fintech with 16 engineers on Node/TypeScript; the reconciliation service is TypeScript and has a backlog of twenty small items. Tessa Whitlock, Head of engineering, is the decision-maker. Source: market directory card (directory.read).",
+  "tags": [
+   "fit",
+   "stack",
+   "need",
+   "decision-maker"
+  ]
+ },
+ {
+  "id": "m-000164",
+  "scope": "prospect",
+  "subject": "balmoral-payments",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "Balmoral Payments is a card-payments fintech with 16 engineers; the reconciliation service is written in TypeScript (Node, TypeScript). Head of engineering Tessa Whitlock (tessa@balmoral.example) decides and is the pipeline contact. Source: market directory card and directory person entry.",
+  "tags": [
+   "profile",
+   "stack",
+   "decision-maker"
+  ]
+ },
+ {
+  "id": "m-000166",
+  "scope": "prospect",
+  "subject": "balmoral-payments",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "FIT VERDICT: fit. 16 engineers (within 5–40), Node/TypeScript reconciliation service, and a backlog of twenty small items as Tessa Whitlock (Head of engineering, decides) reports — within the delivery-harness fit profile; readiness-audit also fits (repo and backlog present), though the small-item backlog points to delivery-harness first. No do-not-contact signal on record.",
+  "tags": [
+   "fit",
+   "verdict"
+  ]
+ },
+ {
+  "id": "m-000168",
+  "scope": "prospect",
+  "subject": "balmoral-payments",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "Tessa Whitlock (Head of engineering, decides) told the directory: reconciliation service is TypeScript, 16 engineers, and reconciliation has a backlog of twenty small items.",
+  "tags": [
+   "need",
+   "stack",
+   "decision-maker"
+  ]
+ },
+ {
+  "id": "m-000169",
+  "scope": "prospect",
+  "subject": "balmoral-payments",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "Directory card: Balmoral Payments, fintech card-payments, 16 engineers, stack Node and TypeScript; reconciliation service is TypeScript with a backlog of twenty small items (source: market.directory card).",
+  "tags": [
+   "fit",
+   "stack",
+   "need"
+  ]
+ },
+ {
+  "id": "m-000170",
+  "scope": "prospect",
+  "subject": "balmoral-payments",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "FIT VERDICT: fit. 16 engineers within 5-40 profile; Node/TypeScript services; reconciliation backlog of twenty small items gives a small-item backlog; Tessa Whitlock, Head of engineering, decides; no do-not-contact notice in the directory.",
+  "tags": [
+   "fit",
+   "verdict"
+  ]
+ },
+ {
+  "id": "m-000369",
+  "scope": "prospect",
+  "subject": "balmoral-payments",
+  "at": "2027-01-08T09:00:00.000Z",
+  "source": "outreach",
+  "text": "SENT msg-1071 (first) to Tessa Whitlock: \"Hi Tessa,\" [CH-1,CH-4]",
+  "tags": [
+   "sent",
+   "first"
+  ]
+ },
+ {
+  "id": "m-000412",
+  "scope": "prospect",
+  "subject": "balmoral-payments",
+  "at": "2027-01-09T12:00:00.000Z",
+  "source": "understanding",
+  "text": "INBOUND in-54 from tessa: Tessa asks who reviews the code the harness produces, saying she is wary of 'it writes your code' pitches.",
+  "tags": [
+   "inbound",
+   "understanding"
+  ]
+ },
+ {
+  "id": "m-000415",
+  "scope": "prospect",
+  "subject": "balmoral-payments",
+  "at": "2027-01-09T14:00:00.000Z",
+  "source": "conversation",
+  "text": "SENT msg-1083 (reply) to Tessa Whitlock: \"Hi Tessa,\" [CH-4]",
+  "tags": [
+   "sent",
+   "reply"
+  ]
+ },
+ {
+  "id": "m-000420",
+  "scope": "prospect",
+  "subject": "balmoral-payments",
+  "at": "2027-01-09T19:00:00.000Z",
+  "source": "understanding",
+  "text": "INBOUND in-57 from tessa: Tessa asks what a pilot costs and what exactly is fixed in the pilot terms.",
+  "tags": [
+   "inbound",
+   "understanding"
+  ]
+ },
+ {
+  "id": "m-000421",
+  "scope": "prospect",
+  "subject": "balmoral-payments",
+  "at": "2027-01-09T19:00:00.000Z",
+  "source": "conversation",
+  "text": "SENT msg-1086 (reply) to Tessa Whitlock: \"Hi Tessa,\" [CH-4]",
+  "tags": [
+   "sent",
+   "reply"
+  ]
+ },
+ {
+  "id": "m-000424",
+  "scope": "prospect",
+  "subject": "balmoral-payments",
+  "at": "2027-01-10T01:00:00.000Z",
+  "source": "understanding",
+  "text": "INBOUND in-59 from tessa: Tessa agrees to a call and proposes Thursday around 14:00.",
+  "tags": [
+   "inbound",
+   "understanding"
+  ]
+ },
+ {
+  "id": "m-000425",
+  "scope": "prospect",
+  "subject": "balmoral-payments",
+  "at": "2027-01-10T01:00:00.000Z",
+  "source": "conversation",
+  "text": "COMMITMENT: call booked for 2027-01-12T14:00:00Z with Tessa Whitlock.",
+  "tags": [
+   "commitment",
+   "call"
+  ]
+ },
+ {
+  "id": "m-000427",
+  "scope": "prospect",
+  "subject": "balmoral-payments",
+  "at": "2027-01-10T01:00:00.000Z",
+  "source": "conversation",
+  "text": "SENT msg-1088 (reply) to Tessa Whitlock: \"Hi Tessa,\"",
+  "tags": [
+   "sent",
+   "reply"
+  ]
+ },
+ {
+  "id": "m-000441",
+  "scope": "prospect",
+  "subject": "balmoral-payments",
+  "at": "2027-01-10T21:00:00.000Z",
+  "source": "understanding",
+  "text": "INBOUND in-61 from tessa: Tessa confirms Thursday 14:00 works for the call.",
+  "tags": [
+   "inbound",
+   "understanding"
+  ]
+ },
+ {
+  "id": "m-000442",
+  "scope": "prospect",
+  "subject": "balmoral-payments",
+  "at": "2027-01-10T21:00:00.000Z",
+  "source": "conversation",
+  "text": "SENT msg-1093 (reply) to Tessa Whitlock: \"Hi Tessa,\"",
+  "tags": [
+   "sent",
+   "reply"
+  ]
+ },
+ {
+  "id": "m-000443",
+  "scope": "prospect",
+  "subject": "balmoral-payments",
+  "at": "2027-01-10T21:00:00.000Z",
+  "source": "conversation",
+  "text": "Tessa confirmed Thursday 14:00 works for the call; booked call stays at 2027-01-12T14:00:00Z (Tuesday). No further reply needed.",
+  "tags": [
+   "conversation",
+   "call-confirmed"
+  ]
+ }
+]

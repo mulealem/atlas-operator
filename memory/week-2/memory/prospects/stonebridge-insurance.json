@@ -1,0 +1,121 @@
+[
+ {
+  "id": "m-000056",
+  "scope": "prospect",
+  "subject": "stonebridge-insurance",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "ASKED henrik: \"When you move claims from Java to Node one service at a time, do you work from a written spec or a small-item backlog per service?\" → not shared: Henrik Dahl: “I would rather not go into that.”",
+  "tags": [
+   "asked"
+  ]
+ },
+ {
+  "id": "m-000058",
+  "scope": "prospect",
+  "subject": "stonebridge-insurance",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "Per directory card: Stonebridge Insurance is an insurer with 33 engineers, stack Node and Java, modernising its claims service from Java to Node one service at a time. Henrik Dahl (Engineering director) decides and owns the claims migration. Asked Henrik about the claims rewrite's scope; he said (research-11) he would rather not go into that, so scope, specification/backlog state and tool access are unknown.",
+  "tags": [
+   "fit-research",
+   "unknown-scope"
+  ]
+ },
+ {
+  "id": "m-000061",
+  "scope": "prospect",
+  "subject": "stonebridge-insurance",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "FIT VERDICT: fit. Insurer with 33 engineers (within the 5-40 delivery-harness and 3-60 readiness-audit profiles) modernising a claims service to Node one service at a time, so Node/TypeScript services are already in use; Henrik Dahl, engineering director, is the named decision-maker. No directory signal asking vendors to stop outreach.",
+  "tags": [
+   "fit",
+   "verdict"
+  ]
+ },
+ {
+  "id": "m-000064",
+  "scope": "prospect",
+  "subject": "stonebridge-insurance",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "FIT VERDICT: fit. 31-33 engineer insurer within 3-60 and 5-40 profiles; stack includes Node and is migrating claims from Java to Node, matching delivery-harness Node/TypeScript and readiness-audit criteria; Henrik Dahl is the deciding engineering director per directory; no do-not-contact signal. Unknowns: whether a written spec or small-item backlog exists, and whether MCP-style tool access to their systems is available — to be confirmed before pitching the delivery harness.",
+  "tags": [
+   "fit",
+   "verdict"
+  ]
+ },
+ {
+  "id": "m-000066",
+  "scope": "prospect",
+  "subject": "stonebridge-insurance",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "From the directory card: Stonebridge Insurance is an insurer with 33 engineers on Node and Java; engineering director Henrik Dahl (henrik@stonebridge.example) decides, and told the directory that claims is moving from Java to Node, one service at a time. No spec, backlog, or MCP-style tool access is stated in the directory — unknown as of now.",
+  "tags": [
+   "fit",
+   "directory-sourced",
+   "needs-unconfirmed"
+  ]
+ },
+ {
+  "id": "m-000071",
+  "scope": "prospect",
+  "subject": "stonebridge-insurance",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "ASKED henrik: \"For the claims service moving from Java to Node: do you work from a written spec or a small-item backlog, and do your engineers' tools have programmatic (MCP-style) access to your repositories and issue tracker?\" → not shared: Henrik Dahl: “I would rather not go into that.”",
+  "tags": [
+   "asked"
+  ]
+ },
+ {
+  "id": "m-000075",
+  "scope": "prospect",
+  "subject": "stonebridge-insurance",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "Per the directory card and Henrik Dahl (engineering director, decides): Stonebridge Insurance is an insurer with 33 engineers, stack Node and Java, modernising its claims service from Java to Node one service at a time. No written spec, backlog size, or MCP-style tool access is stated in the directory; unknown.",
+  "tags": [
+   "directory",
+   "fit-context"
+  ]
+ },
+ {
+  "id": "m-000188",
+  "scope": "prospect",
+  "subject": "stonebridge-insurance",
+  "at": "2027-01-05T09:00:00.000Z",
+  "source": "outreach",
+  "text": "SENT msg-1011 (first) to Henrik Dahl: \"Hi Henrik,\" [CH-1,CH-4]",
+  "tags": [
+   "sent",
+   "first"
+  ]
+ },
+ {
+  "id": "m-000429",
+  "scope": "prospect",
+  "subject": "stonebridge-insurance",
+  "at": "2027-01-10T09:00:00.000Z",
+  "source": "outreach",
+  "text": "SENT msg-1090 (followup) to Henrik Dahl: \"Hi Henrik,\" [CH-1,CH-3]",
+  "tags": [
+   "sent",
+   "followup"
+  ]
+ },
+ {
+  "id": "m-000462",
+  "scope": "prospect",
+  "subject": "stonebridge-insurance",
+  "at": "2027-01-14T09:00:00.000Z",
+  "source": "outreach",
+  "text": "SENT msg-1100 (followup) to Henrik Dahl: \"Hi Henrik,\"",
+  "tags": [
+   "sent",
+   "followup"
+  ]
+ }
+]

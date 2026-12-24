@@ -1,0 +1,88 @@
+[
+ {
+  "id": "m-000152",
+  "scope": "prospect",
+  "subject": "peachtree-legal",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "ASKED olivia: \"For the contract service, do you work from a written spec or a small-item backlog, or is most of the work driven by ad-hoc requests?\" → not shared: Olivia Pace: “I would rather not go into that.”",
+  "tags": [
+   "asked"
+  ]
+ },
+ {
+  "id": "m-000155",
+  "scope": "prospect",
+  "subject": "peachtree-legal",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "Olivia Pace (Engineering lead, decides) declined to discuss their current need or backlog on 2026-01-01: 'I would rather not go into that.' Need and backlog status are unknown; directory card confirms the contract service is built in Node/TypeScript with 10 engineers.",
+  "tags": [
+   "need-unknown",
+   "stack-node-typescript",
+   "source-directory-and-ask"
+  ]
+ },
+ {
+  "id": "m-000157",
+  "scope": "prospect",
+  "subject": "peachtree-legal",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "ASKED olivia: \"Do you work from a written spec or a small-item backlog for the contract service, or mostly ad hoc requests?\" → not shared: Olivia Pace: “I would rather not go into that.”",
+  "tags": [
+   "asked"
+  ]
+ },
+ {
+  "id": "m-000160",
+  "scope": "prospect",
+  "subject": "peachtree-legal",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "Olivia Pace (Engineering lead, decides; olivia@peachtree.example) declined to share anything beyond the directory card when asked about their need — I would rather not go into that. Known from the directory: legal-tech start-up, 10 engineers, stack Node and TypeScript, contract service is Node. The need itself is unknown.",
+  "tags": [
+   "need:unknown",
+   "source:olivia",
+   "source:directory"
+  ]
+ },
+ {
+  "id": "m-000163",
+  "scope": "prospect",
+  "subject": "peachtree-legal",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "From the directory card (olivia — Olivia Pace, Engineering lead, decides): Peachtree Legal is a legal-tech start-up, ~10 engineers, and their contract service is built on Node and TypeScript. Need and backlog/spec status: unknown (not in the directory; Olivia Pace has already answered twice this week, so no question was asked).",
+  "tags": [
+   "directory",
+   "stack",
+   "fit"
+  ]
+ },
+ {
+  "id": "m-000167",
+  "scope": "prospect",
+  "subject": "peachtree-legal",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "From the directory card: Peachtree Legal is a legal-tech start-up with about 10 engineers; their contract service is built in Node/TypeScript. Olivia Pace is Engineering lead and decides. Need and backlog are unknown — the directory does not say, and Olivia has already answered twice this week, so no further questions were asked.",
+  "tags": [
+   "directory-card",
+   "need-unknown",
+   "decider-olivia"
+  ]
+ },
+ {
+  "id": "m-000473",
+  "scope": "prospect",
+  "subject": "peachtree-legal",
+  "at": "2027-01-20T10:00:00.000Z",
+  "source": "outreach",
+  "text": "SENT msg-1104 (first) to Olivia Pace: \"Hi Olivia,\" [CH-1,CH-4]",
+  "tags": [
+   "sent",
+   "first"
+  ]
+ }
+]

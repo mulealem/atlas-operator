@@ -1,0 +1,84 @@
+[
+ {
+  "id": "m-000089",
+  "scope": "prospect",
+  "subject": "dellwood-nonprofit",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "From directory card: Dellwood Trust is a small charity, 4 engineers, Node stack; four engineers keep a donation service. Rose Abiodun (rose@dellwood.example) is the developer and decides. No vendor-stop request recorded.",
+  "tags": [
+   "directory",
+   "profile"
+  ]
+ },
+ {
+  "id": "m-000091",
+  "scope": "prospect",
+  "subject": "dellwood-nonprofit",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "ASKED rose: \"How do you track work on the donation service — do you keep a backlog or issue list (say, in a repo tracker)?\" → not shared: Rose Abiodun: “I would rather not go into that.”",
+  "tags": [
+   "asked"
+  ]
+ },
+ {
+  "id": "m-000095",
+  "scope": "prospect",
+  "subject": "dellwood-nonprofit",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "Rose Abiodun (developer, decides) declined to describe the need when asked directly: \"I would rather not go into that.\" Need is unknown; nothing was learned beyond the directory card. Source: directory.ask, Rose Abiodun.",
+  "tags": [
+   "need-unknown",
+   "asked-declined"
+  ]
+ },
+ {
+  "id": "m-000097",
+  "scope": "prospect",
+  "subject": "dellwood-nonprofit",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "ASKED rose: \"Do you keep the donation service's code in a repository with a backlog or issue list of planned work or known problems?\" → not shared: Rose Abiodun: “I would rather not go into that.”",
+  "tags": [
+   "asked"
+  ]
+ },
+ {
+  "id": "m-000100",
+  "scope": "prospect",
+  "subject": "dellwood-nonprofit",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "Rose Abiodun (developer, decides) declined to describe their need when asked, saying she would rather not go into that. Stack per directory: Node. Four engineers keep a charity donation service.",
+  "tags": [
+   "need-unknown",
+   "source:rose-abiodun-directory-ask"
+  ]
+ },
+ {
+  "id": "m-000102",
+  "scope": "prospect",
+  "subject": "dellwood-nonprofit",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "Dellwood Trust is a small charity with four engineers (Node) maintaining a donation service; Rose Abiodun, Developer, is the decider (rose@dellwood.example). Stack and size come from the directory card, not from a person; Rose has already answered twice this week so no further questions were asked, and the team's need is unknown.",
+  "tags": [
+   "directory-fact",
+   "no-need-known"
+  ]
+ },
+ {
+  "id": "m-000108",
+  "scope": "prospect",
+  "subject": "dellwood-nonprofit",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "FIT VERDICT: not_a_fit. (The agent judged a fit; the registry's fit profile says not, and the registry holds.) 4 engineers: under delivery-harness minimum of 5 (not a fit there); Within readiness-audit fit profile (3-60 engineers); Directory does not state a repository or backlog, so readiness-audit's need for one is unconfirmed; No do-not-contact signal in the directory; decider Rose Abiodun is set as the contact",
+  "tags": [
+   "fit",
+   "verdict"
+  ]
+ }
+]

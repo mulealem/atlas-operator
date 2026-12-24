@@ -1,0 +1,14 @@
+[
+ {
+  "id": "m-000084",
+  "scope": "prospect",
+  "subject": "westfield-procurement",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "FIT VERDICT: not_a_fit. Directory card: every tool is bought through enterprise procurement and a security review (procurement@westfield.example) — this matches delivery-harness's stated not-a-fit: enterprise procurement.; Directory card: engineers are not to be contacted directly; all tooling goes through procurement, which fits neither product's approach.; readiness-audit is nominally within the fit profile (35 engineers, Java/Node stack), but no repository, backlog or issue list, and no stated need, is known, so no fit is established for it either.",
+  "tags": [
+   "fit",
+   "verdict"
+  ]
+ }
+]

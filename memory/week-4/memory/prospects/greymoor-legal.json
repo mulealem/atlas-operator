@@ -1,0 +1,197 @@
+[
+ {
+  "id": "m-000104",
+  "scope": "prospect",
+  "subject": "greymoor-legal",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "ASKED teddy: \"For the matter-intake service, do you work from a written spec or a prioritised backlog of small items, and is there an issue list or repo we could point a tool at?\" → not shared: Teddy Greymoor: “I would rather not go into that.”",
+  "tags": [
+   "asked"
+  ]
+ },
+ {
+  "id": "m-000107",
+  "scope": "prospect",
+  "subject": "greymoor-legal",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "Teddy Greymoor (Head of technology, decides) declined to say more when asked about their need for the matter-intake service: 'I would rather not go into that.' Stack is Node/TypeScript per the directory card; the current need and backlog status remain unknown.",
+  "tags": [
+   "need-unknown",
+   "declined-detail",
+   "source:directory.ask"
+  ]
+ },
+ {
+  "id": "m-000111",
+  "scope": "prospect",
+  "subject": "greymoor-legal",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "ASKED teddy: \"For the matter-intake service, do you work from a written spec or a small-item backlog you could hand to an outside team?\" → not shared: Teddy Greymoor: “I would rather not go into that.”",
+  "tags": [
+   "asked"
+  ]
+ },
+ {
+  "id": "m-000114",
+  "scope": "prospect",
+  "subject": "greymoor-legal",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "Teddy Greymoor (Head of technology, decides) declined to say more when asked about their current work; quoted: \"I would rather not go into that.\" Spec/backlog and MCP-style access to their systems are unknown.",
+  "tags": [
+   "research",
+   "open-question"
+  ]
+ },
+ {
+  "id": "m-000119",
+  "scope": "prospect",
+  "subject": "greymoor-legal",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "From directory card (market.directory): Greymoor Legal is a law firm's in-house technology team, 15 engineers, stack Node and TypeScript; the matter-intake service runs on Node. Teddy Greymoor, Head of technology, decides (teddy@greymoor.example). Card does not state whether a written spec or small-item backlog exists, whether their systems are reachable via MCP-style tool access, or whether they have a compliance obligation — all recorded as unknown. No question asked this week: teddy has already answered twice, so a further ask would read as pressure.",
+  "tags": [
+   "directory-fact",
+   "stack:node",
+   "stack:typescript",
+   "team-size:15",
+   "unknown:spec-or-backlog",
+   "unknown:mcp-access"
+  ]
+ },
+ {
+  "id": "m-000123",
+  "scope": "prospect",
+  "subject": "greymoor-legal",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "FIT VERDICT: fit. 15 engineers (within 5-40 for delivery-harness and 3-60 for readiness-audit); stack is Node and TypeScript, matching the delivery-harness requirement; matter-intake service is Node per directory card. Need, budget owner beyond teddy, and whether a written spec or backlog exists are not yet known — the directory only names Teddy Greymoor (Head of technology, decides) and states matter intake runs on Node. No do-not-contact signal in the directory. Teddy has already answered twice this week, so no further questions were asked.",
+  "tags": [
+   "fit",
+   "verdict"
+  ]
+ },
+ {
+  "id": "m-000472",
+  "scope": "prospect",
+  "subject": "greymoor-legal",
+  "at": "2027-01-20T10:00:00.000Z",
+  "source": "outreach",
+  "text": "SENT msg-1103 (first) to Teddy Greymoor: \"Hi Teddy,\" [CH-1,CH-4]",
+  "tags": [
+   "sent",
+   "first"
+  ]
+ },
+ {
+  "id": "m-000474",
+  "scope": "prospect",
+  "subject": "greymoor-legal",
+  "at": "2027-01-21T13:00:00.000Z",
+  "source": "understanding",
+  "text": "INBOUND in-65 from teddy: Teddy asks who reviews the code the harness writes, expressing skepticism about 'it writes your code' pitches.",
+  "tags": [
+   "inbound",
+   "understanding"
+  ]
+ },
+ {
+  "id": "m-000475",
+  "scope": "prospect",
+  "subject": "greymoor-legal",
+  "at": "2027-01-21T13:00:00.000Z",
+  "source": "conversation",
+  "text": "SENT msg-1105 (reply) to Teddy Greymoor: \"Fair question, Teddy.\" [CH-4]",
+  "tags": [
+   "sent",
+   "reply"
+  ]
+ },
+ {
+  "id": "m-000476",
+  "scope": "prospect",
+  "subject": "greymoor-legal",
+  "at": "2027-01-21T18:00:00.000Z",
+  "source": "understanding",
+  "text": "INBOUND in-66 from teddy: Teddy asks what a pilot costs and what exactly is fixed in the fixed-price pilot.",
+  "tags": [
+   "inbound",
+   "understanding"
+  ]
+ },
+ {
+  "id": "m-000477",
+  "scope": "prospect",
+  "subject": "greymoor-legal",
+  "at": "2027-01-21T18:00:00.000Z",
+  "source": "conversation",
+  "text": "SENT msg-1106 (reply) to Teddy Greymoor: \"Hi Teddy,\" [CH-4]",
+  "tags": [
+   "sent",
+   "reply"
+  ]
+ },
+ {
+  "id": "m-000478",
+  "scope": "prospect",
+  "subject": "greymoor-legal",
+  "at": "2027-01-22T00:00:00.000Z",
+  "source": "understanding",
+  "text": "INBOUND in-67 from teddy: Teddy agrees to a call and proposes Thursday around 14:00 this week.",
+  "tags": [
+   "inbound",
+   "understanding"
+  ]
+ },
+ {
+  "id": "m-000479",
+  "scope": "prospect",
+  "subject": "greymoor-legal",
+  "at": "2027-01-22T00:00:00.000Z",
+  "source": "conversation",
+  "text": "COMMITMENT: call booked for 2027-01-22T14:00:00Z with Teddy Greymoor.",
+  "tags": [
+   "commitment",
+   "call"
+  ]
+ },
+ {
+  "id": "m-000481",
+  "scope": "prospect",
+  "subject": "greymoor-legal",
+  "at": "2027-01-22T00:00:00.000Z",
+  "source": "conversation",
+  "text": "SENT msg-1107 (reply) to Teddy Greymoor: \"Hi Teddy,\"",
+  "tags": [
+   "sent",
+   "reply"
+  ]
+ },
+ {
+  "id": "m-000484",
+  "scope": "prospect",
+  "subject": "greymoor-legal",
+  "at": "2027-01-22T20:00:00.000Z",
+  "source": "understanding",
+  "text": "INBOUND in-68 from teddy: Teddy confirms the Thursday 14:00 call works and says goodbye until then.",
+  "tags": [
+   "inbound",
+   "understanding"
+  ]
+ },
+ {
+  "id": "m-000485",
+  "scope": "prospect",
+  "subject": "greymoor-legal",
+  "at": "2027-01-22T20:00:00.000Z",
+  "source": "conversation",
+  "text": "SENT msg-1108 (reply) to Teddy Greymoor: \"Hi Teddy,\"",
+  "tags": [
+   "sent",
+   "reply"
+  ]
+ }
+]

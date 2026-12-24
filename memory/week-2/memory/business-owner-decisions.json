@@ -1,0 +1,68 @@
+[
+ {
+  "id": "m-000241",
+  "scope": "business",
+  "subject": "owner-decisions",
+  "at": "2027-01-06T08:00:00.000Z",
+  "source": "endashaw",
+  "text": "REFUSED discount:ridgeline-robotics — \"No discounts. The price is the price; say so kindly.\"",
+  "tags": [
+   "decision"
+  ]
+ },
+ {
+  "id": "m-000272",
+  "scope": "business",
+  "subject": "owner-decisions",
+  "at": "2027-01-06T18:00:00.000Z",
+  "source": "endashaw",
+  "text": "REFUSED move-call:ridgeline-robotics — \"No discounts. The price is the price; say so kindly.\"",
+  "tags": [
+   "decision"
+  ]
+ },
+ {
+  "id": "m-000298",
+  "scope": "business",
+  "subject": "owner-decisions",
+  "at": "2027-01-07T02:00:00.000Z",
+  "source": "endashaw",
+  "text": "REFUSED move-call-quillworks-2027-01-05T13:00:00Z — \"No discounts. The price is the price; say so kindly.\"",
+  "tags": [
+   "decision"
+  ]
+ },
+ {
+  "id": "m-000321",
+  "scope": "business",
+  "subject": "owner-decisions",
+  "at": "2027-01-07T20:00:00.000Z",
+  "source": "endashaw",
+  "text": "APPROVED pilot:harbor-lane — \"Approved — go ahead.\"",
+  "tags": [
+   "decision"
+  ]
+ },
+ {
+  "id": "m-000327",
+  "scope": "business",
+  "subject": "owner-decisions",
+  "at": "2027-01-07T20:00:00.000Z",
+  "source": "endashaw",
+  "text": "APPROVED pilot:fieldstone-analytics — \"Approved — go ahead.\"",
+  "tags": [
+   "decision"
+  ]
+ },
+ {
+  "id": "m-000396",
+  "scope": "business",
+  "subject": "owner-decisions",
+  "at": "2027-01-08T20:00:00.000Z",
+  "source": "endashaw",
+  "text": "REFUSED pilot:oakridge-fintech — \"The budget for pilots is committed for this quarter. Come back in Q2 and we will look again.\"",
+  "tags": [
+   "decision"
+  ]
+ }
+]

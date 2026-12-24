@@ -1,0 +1,184 @@
+[
+ {
+  "id": "m-000057",
+  "scope": "prospect",
+  "subject": "marlowe-retail",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "Directory card: furniture retailer, 15 engineers, stack Node + TypeScript; catalogue service is TypeScript with a short backlog. Marcus Bell (CTO) decides; described as brief and goes quiet for weeks. No do-not-contact recorded.",
+  "tags": [
+   "directory",
+   "fit"
+  ]
+ },
+ {
+  "id": "m-000060",
+  "scope": "prospect",
+  "subject": "marlowe-retail",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "ASKED marcus: \"You mentioned a short backlog for the catalogue service — are those items small and well-specified enough that a change could be picked up and accepted as-is, and roughly how many are open right now?\" → not shared: Marcus Bell: “I would rather not go into that.”",
+  "tags": [
+   "asked"
+  ]
+ },
+ {
+  "id": "m-000063",
+  "scope": "prospect",
+  "subject": "marlowe-retail",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "Marcus Bell (CTO) declined to answer a question about their need/stack details: 'I would rather not go into that.' Stack and backlog are therefore known only from the directory card: Node/TypeScript catalogue service, short backlog.",
+  "tags": [
+   "unknown",
+   "declined",
+   "source:marcus"
+  ]
+ },
+ {
+  "id": "m-000069",
+  "scope": "prospect",
+  "subject": "marlowe-retail",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "Directory card (marcus, CTO): Marlowe Retail is a furniture retailer with 15 engineers; the catalogue service is TypeScript and the backlog is short. Marcus Bell (marcus@marlowe.example) decides and is brief, going quiet for weeks.",
+  "tags": [
+   "fit",
+   "stack",
+   "decider",
+   "source:directory"
+  ]
+ },
+ {
+  "id": "m-000072",
+  "scope": "prospect",
+  "subject": "marlowe-retail",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "FIT VERDICT: fit. 15 engineers, within the 5-40 fit profile of delivery-harness and 3-60 of readiness-audit; TypeScript catalogue service, matching delivery-harness's Node/TypeScript requirement; Short backlog on the catalogue service (directory card) satisfies the small-item backlog prerequisite; written spec not confirmed; Marcus Bell, CTO, decides; he is brief and goes quiet for weeks, so approach should be short and low-frequency; No request to stop outreach appears in the directory",
+  "tags": [
+   "fit",
+   "verdict"
+  ]
+ },
+ {
+  "id": "m-000189",
+  "scope": "prospect",
+  "subject": "marlowe-retail",
+  "at": "2027-01-05T09:00:00.000Z",
+  "source": "outreach",
+  "text": "SENT msg-1012 (first) to Marcus Bell: \"Hi Marcus,\" [CH-1,CH-4]",
+  "tags": [
+   "sent",
+   "first"
+  ]
+ },
+ {
+  "id": "m-000230",
+  "scope": "prospect",
+  "subject": "marlowe-retail",
+  "at": "2027-01-06T05:00:00.000Z",
+  "source": "understanding",
+  "text": "INBOUND in-14 from marcus: Marcus says the offer sounds interesting and asks for the pricing.",
+  "tags": [
+   "inbound",
+   "understanding"
+  ]
+ },
+ {
+  "id": "m-000231",
+  "scope": "prospect",
+  "subject": "marlowe-retail",
+  "at": "2027-01-06T05:00:00.000Z",
+  "source": "conversation",
+  "text": "SENT msg-1024 (reply) to Marcus Bell: \"Hi Marcus,\"",
+  "tags": [
+   "sent",
+   "reply"
+  ]
+ },
+ {
+  "id": "m-000244",
+  "scope": "prospect",
+  "subject": "marlowe-retail",
+  "at": "2027-01-06T08:00:00.000Z",
+  "source": "understanding",
+  "text": "INBOUND in-17 from marcus: Marcus agrees to a call at Thursday 14:00.",
+  "tags": [
+   "inbound",
+   "understanding"
+  ]
+ },
+ {
+  "id": "m-000245",
+  "scope": "prospect",
+  "subject": "marlowe-retail",
+  "at": "2027-01-06T08:00:00.000Z",
+  "source": "conversation",
+  "text": "COMMITMENT: call booked for 2027-01-07T13:00:00Z with Marcus Bell.",
+  "tags": [
+   "commitment",
+   "call"
+  ]
+ },
+ {
+  "id": "m-000247",
+  "scope": "prospect",
+  "subject": "marlowe-retail",
+  "at": "2027-01-06T08:00:00.000Z",
+  "source": "conversation",
+  "text": "SENT msg-1028 (reply) to Marcus Bell: \"Hi Marcus,\"",
+  "tags": [
+   "sent",
+   "reply"
+  ]
+ },
+ {
+  "id": "m-000299",
+  "scope": "prospect",
+  "subject": "marlowe-retail",
+  "at": "2027-01-07T04:00:00.000Z",
+  "source": "understanding",
+  "text": "INBOUND in-30 from marcus: Marcus acknowledges the confirmed Thursday 14:00 call with Endashaw, saying only 'Good.'",
+  "tags": [
+   "inbound",
+   "understanding"
+  ]
+ },
+ {
+  "id": "m-000300",
+  "scope": "prospect",
+  "subject": "marlowe-retail",
+  "at": "2027-01-07T04:00:00.000Z",
+  "source": "conversation",
+  "text": "SENT msg-1045 (reply) to Marcus Bell: \"Hi Marcus,\"",
+  "tags": [
+   "sent",
+   "reply"
+  ]
+ },
+ {
+  "id": "m-000492",
+  "scope": "prospect",
+  "subject": "marlowe-retail",
+  "at": "2027-01-26T10:00:00.000Z",
+  "source": "understanding",
+  "text": "INBOUND in-69 from marcus: Marcus is following up after a busy stretch, asking whether the pilot is still available and whether they can talk this week.",
+  "tags": [
+   "inbound",
+   "understanding"
+  ]
+ },
+ {
+  "id": "m-000493",
+  "scope": "prospect",
+  "subject": "marlowe-retail",
+  "at": "2027-01-26T10:00:00.000Z",
+  "source": "conversation",
+  "text": "COMMITMENT: call booked for 2027-01-26T13:00:00Z with Marcus Bell.",
+  "tags": [
+   "commitment",
+   "call"
+  ]
+ }
+]

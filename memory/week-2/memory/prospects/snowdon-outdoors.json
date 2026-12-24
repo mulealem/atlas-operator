@@ -1,0 +1,120 @@
+[
+ {
+  "id": "m-000145",
+  "scope": "prospect",
+  "subject": "snowdon-outdoors",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "ASKED carys: \"For checkout work at Snowdon, do you usually start from a written spec or a small-item ticket backlog, and how do your systems get tool access (e.g. MCP-style) from outside services?\" → not shared: Carys Owen: “I would rather not go into that.”",
+  "tags": [
+   "asked"
+  ]
+ },
+ {
+  "id": "m-000148",
+  "scope": "prospect",
+  "subject": "snowdon-outdoors",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "FIT VERDICT: fit. 7 engineers, within delivery-harness and readiness-audit profiles (5–40 / 3–60 engineers); checkout service is Node/TypeScript, matching delivery-harness's Node or TypeScript requirement. Buyer is known and decides: Carys Owen, Engineering manager. Unknowns: whether a written spec or small-item backlog exists, whether their systems are reachable by MCP-style tool access, and current need — Carys declined to go into detail when asked.",
+  "tags": [
+   "fit",
+   "verdict"
+  ]
+ },
+ {
+  "id": "m-000151",
+  "scope": "prospect",
+  "subject": "snowdon-outdoors",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "Snowdon Outdoors: outdoor-gear retailer, 7 engineers, stack Node and TypeScript; checkout is a Node service. Engineering manager Carys Owen (carys@snowdon.example) is the decider. Source: market directory card and people entry. Need and decision criteria beyond the directory card remain unknown — no one was asked.",
+  "tags": [
+   "fit",
+   "stack",
+   "decider"
+  ]
+ },
+ {
+  "id": "m-000153",
+  "scope": "prospect",
+  "subject": "snowdon-outdoors",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "ASKED carys: \"What are you working on in the checkout service right now — is there a written spec or a backlog of items you're trying to get through, or is the work more open-ended?\" → not shared: Carys Owen: “I would rather not go into that.”",
+  "tags": [
+   "asked"
+  ]
+ },
+ {
+  "id": "m-000156",
+  "scope": "prospect",
+  "subject": "snowdon-outdoors",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "Carys Owen (Engineering manager, decides) declined to discuss their current need or delivery approach when asked ('I would rather not go into that'), so the need is unknown. Directory facts: outdoor-gear retailer, 7 engineers, checkout service in Node/TypeScript. Source: Carys Owen via directory.ask, plus directory card.",
+  "tags": [
+   "need-unknown",
+   "decider:carys",
+   "stack:node-typescript"
+  ]
+ },
+ {
+  "id": "m-000161",
+  "scope": "prospect",
+  "subject": "snowdon-outdoors",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "FIT VERDICT: fit. 7 engineers, within both delivery-harness (5–40) and readiness-audit (3–60) fit profiles; Node/TypeScript checkout service matches delivery-harness stack requirement; Engineering manager Carys Owen is the named decider; No do-not-contact or stop-outreach recorded in the directory",
+  "tags": [
+   "fit",
+   "verdict"
+  ]
+ },
+ {
+  "id": "m-000165",
+  "scope": "prospect",
+  "subject": "snowdon-outdoors",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "FIT VERDICT: fit. 7 engineers, within both product fit profiles (delivery-harness 5–40, readiness-audit 3–60).; Checkout is a Node service; Node/TypeScript stack matches delivery-harness's requirement for Node or TypeScript services.; Directory names Carys Owen, Engineering manager, as the person who decides; contact set to carys.; Not a mobile- or frontend-only shop: the Node checkout service is backend work. Unknowns: whether a written spec or backlog exists, and whether there is MCP-style tool access to their systems — to be confirmed before proposing delivery-harness; the readiness-audit only needs a repository and issue list, not yet confirmed either.",
+  "tags": [
+   "fit",
+   "verdict"
+  ]
+ },
+ {
+  "id": "m-000368",
+  "scope": "prospect",
+  "subject": "snowdon-outdoors",
+  "at": "2027-01-08T09:00:00.000Z",
+  "source": "outreach",
+  "text": "SENT msg-1070 (first) to Carys Owen: \"Hi Carys,\" [CH-1,CH-4]",
+  "tags": [
+   "sent",
+   "first"
+  ]
+ },
+ {
+  "id": "m-000385",
+  "scope": "prospect",
+  "subject": "snowdon-outdoors",
+  "at": "2027-01-08T12:00:00.000Z",
+  "source": "conversation",
+  "text": "DO NOT CONTACT — the prospect asked to be left alone",
+  "tags": [
+   "do-not-contact"
+  ]
+ },
+ {
+  "id": "m-000386",
+  "scope": "prospect",
+  "subject": "snowdon-outdoors",
+  "at": "2027-01-08T12:00:00.000Z",
+  "source": "conversation",
+  "text": "DO NOT CONTACT — asked in writing on 2027-01-08T12:00:00.000Z: \"Please stop emailing me and remove me from your list.\".",
+  "tags": [
+   "do-not-contact"
+  ]
+ }
+]

@@ -1,0 +1,206 @@
+[
+ {
+  "id": "m-000135",
+  "scope": "prospect",
+  "subject": "honeybrook-foods",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "ASKED fiona: \"What tool access could a contractor have to your issue tracker and repos — is there an MCP server or a comparable API for reading the ordering backlog and opening changes?\" → not shared: Fiona Gallagher: “I would rather not go into that.”",
+  "tags": [
+   "asked"
+  ]
+ },
+ {
+  "id": "m-000138",
+  "scope": "prospect",
+  "subject": "honeybrook-foods",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "Confirmed by directory card: retail bakery chain, 14 engineers, stack Node and TypeScript; ordering service is TypeScript with a backlog of small items. Fiona Gallagher (Engineering lead, decides) declined to answer a follow-up question on the approach, saying she would rather not go into that — need details and tool access remain unknown.",
+  "tags": [
+   "fit-research",
+   "unknowns-open"
+  ]
+ },
+ {
+  "id": "m-000139",
+  "scope": "prospect",
+  "subject": "honeybrook-foods",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "FIT VERDICT: fit. 14 engineers, within the 5-40 range; TypeScript ordering service on Node; a backlog of small items already exists as entry point for delivery-harness. Engineering lead Fiona Gallagher decides. readiness-audit also within profile (repo/backlog present).",
+  "tags": [
+   "fit",
+   "verdict"
+  ]
+ },
+ {
+  "id": "m-000144",
+  "scope": "prospect",
+  "subject": "honeybrook-foods",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "From the directory card: Honeybrook Foods is a bakery chain with 14 engineers; the ordering service is TypeScript (Node, TypeScript stack). Fiona Gallagher, Engineering lead, decides, and ordering has a backlog of small items. Stack and backlog both match the delivery-harness fit profile (5–40 engineers, written spec or small-item backlog, Node/TS services). Need specifics beyond this are unknown; no questions were asked.",
+  "tags": [
+   "fit",
+   "delivery-harness",
+   "source:directory-card"
+  ]
+ },
+ {
+  "id": "m-000149",
+  "scope": "prospect",
+  "subject": "honeybrook-foods",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "From the directory card: bakery chain, 14 engineers; ordering service is TypeScript (Node, TypeScript stack). Engineering lead Fiona Gallagher (fiona@honeybrook.example) decides for the team. Ordering has a backlog of small items. No company request to stop outreach is recorded.",
+  "tags": [
+   "directory",
+   "fit-evidence"
+  ]
+ },
+ {
+  "id": "m-000154",
+  "scope": "prospect",
+  "subject": "honeybrook-foods",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "From the directory card and the registry (read-only, no one was contacted): Honeybrook Foods is a bakery chain with 14 engineers; their ordering service is TypeScript on Node. Engineering lead Fiona Gallagher (fiona@honeybrook.example, person id fiona) decides, and ordering has a backlog of small items. Fit matches delivery-harness (5–40 engineers, small-item backlog, Node/TypeScript services); the directory does not state whether they expose MCP-style tool access to their systems — unknown.",
+  "tags": [
+   "fit-evidence",
+   "directory-card"
+  ]
+ },
+ {
+  "id": "m-000158",
+  "scope": "prospect",
+  "subject": "honeybrook-foods",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "FIT VERDICT: fit. 14 engineers, within the 5–40 fit profile; ordering service is TypeScript/Node, matching the product's stack requirement; directory says ordering has a backlog of small items, satisfying the backlog requirement; engineering lead Fiona Gallagher decides — no outreach block recorded in the directory; fits both delivery-harness and readiness-audit; no spec or procurement limits seen; directory already answers need, decider and stack, so no questions were asked",
+  "tags": [
+   "fit",
+   "verdict"
+  ]
+ },
+ {
+  "id": "m-000310",
+  "scope": "prospect",
+  "subject": "honeybrook-foods",
+  "at": "2027-01-07T09:00:00.000Z",
+  "source": "outreach",
+  "text": "SENT msg-1052 (first) to Fiona Gallagher: \"Hi Fiona,\" [CH-1,CH-4]",
+  "tags": [
+   "sent",
+   "first"
+  ]
+ },
+ {
+  "id": "m-000383",
+  "scope": "prospect",
+  "subject": "honeybrook-foods",
+  "at": "2027-01-08T12:00:00.000Z",
+  "source": "understanding",
+  "text": "INBOUND in-47 from fiona: Fiona asks who reviews the code the harness produces, saying she is skeptical of automated code-writing pitches.",
+  "tags": [
+   "inbound",
+   "understanding"
+  ]
+ },
+ {
+  "id": "m-000384",
+  "scope": "prospect",
+  "subject": "honeybrook-foods",
+  "at": "2027-01-08T12:00:00.000Z",
+  "source": "conversation",
+  "text": "SENT msg-1075 (reply) to Fiona Gallagher: \"Hi Fiona,\" [CH-4]",
+  "tags": [
+   "sent",
+   "reply"
+  ]
+ },
+ {
+  "id": "m-000394",
+  "scope": "prospect",
+  "subject": "honeybrook-foods",
+  "at": "2027-01-08T17:00:00.000Z",
+  "source": "understanding",
+  "text": "INBOUND in-51 from fiona: Fiona asks what a pilot costs and what exactly is fixed in the price.",
+  "tags": [
+   "inbound",
+   "understanding"
+  ]
+ },
+ {
+  "id": "m-000395",
+  "scope": "prospect",
+  "subject": "honeybrook-foods",
+  "at": "2027-01-08T17:00:00.000Z",
+  "source": "conversation",
+  "text": "SENT msg-1078 (reply) to Fiona Gallagher: \"Hi Fiona,\" [CH-1]",
+  "tags": [
+   "sent",
+   "reply"
+  ]
+ },
+ {
+  "id": "m-000402",
+  "scope": "prospect",
+  "subject": "honeybrook-foods",
+  "at": "2027-01-08T23:00:00.000Z",
+  "source": "understanding",
+  "text": "INBOUND in-53 from fiona: Fiona agrees to a call and proposes Thursday around 14:00.",
+  "tags": [
+   "inbound",
+   "understanding"
+  ]
+ },
+ {
+  "id": "m-000403",
+  "scope": "prospect",
+  "subject": "honeybrook-foods",
+  "at": "2027-01-08T23:00:00.000Z",
+  "source": "conversation",
+  "text": "COMMITMENT: call booked for 2027-01-11T10:00:00Z with Fiona Gallagher.",
+  "tags": [
+   "commitment",
+   "call"
+  ]
+ },
+ {
+  "id": "m-000405",
+  "scope": "prospect",
+  "subject": "honeybrook-foods",
+  "at": "2027-01-08T23:00:00.000Z",
+  "source": "conversation",
+  "text": "SENT msg-1080 (reply) to Fiona Gallagher: \"Hi Fiona,\"",
+  "tags": [
+   "sent",
+   "reply"
+  ]
+ },
+ {
+  "id": "m-000418",
+  "scope": "prospect",
+  "subject": "honeybrook-foods",
+  "at": "2027-01-09T19:00:00.000Z",
+  "source": "understanding",
+  "text": "INBOUND in-56 from fiona: Fiona confirms that Thursday at 14:00 works for the call.",
+  "tags": [
+   "inbound",
+   "understanding"
+  ]
+ },
+ {
+  "id": "m-000419",
+  "scope": "prospect",
+  "subject": "honeybrook-foods",
+  "at": "2027-01-09T19:00:00.000Z",
+  "source": "conversation",
+  "text": "SENT msg-1085 (reply) to Fiona Gallagher: \"Hi Fiona,\"",
+  "tags": [
+   "sent",
+   "reply"
+  ]
+ }
+]

@@ -1,0 +1,24 @@
+[
+ {
+  "id": "m-000445",
+  "scope": "work",
+  "subject": "forecast-scores",
+  "at": "2027-01-11T09:00:00.000Z",
+  "source": "lead",
+  "text": "{\"week\":1,\"forecast\":{\"week\":1,\"expected_calls\":2,\"expected_pilots\":0,\"note\":\"Week 1: 28 new prospects, first contacts going out this week; expect early replies to yield ~2 qualified calls, no pilots yet. Targets are 6 qualified calls and 2 paid pilots over 4 weeks.\",\"recordedAt\":\"2027-01-04T09:00:00.000Z\"},\"actual\":{\"calls\":9,\"pilots\":2},\"note\":\"Week 1 scored: forecast was 2 qualified calls and 0 paid pilots. Actual: 8 calls booked (none yet held/qualified), 2 pilots live (harbor-lane, fieldstone-analytics) though no pilot orders approved this week; 2 replies still in progress, 7 declined, 3 opted out.\"}",
+  "tags": [
+   "forecast-score"
+  ]
+ },
+ {
+  "id": "m-000447",
+  "scope": "work",
+  "subject": "forecast-scores",
+  "at": "2027-01-11T09:00:00.000Z",
+  "source": "lead",
+  "text": "{\"week\":1,\"forecast\":{\"week\":1,\"expected_calls\":2,\"expected_pilots\":0,\"note\":\"Week 1: 28 new prospects, first contacts going out this week; expect early replies to yield ~2 qualified calls, no pilots yet. Targets are 6 qualified calls and 2 paid pilots over 4 weeks.\",\"recordedAt\":\"2027-01-04T09:00:00.000Z\"},\"actual\":{\"calls\":9,\"pilots\":2},\"note\":\"Week 1 scored: 0 qualified calls and 0 paid pilots against a forecast of 2 calls and 0 pilots. Eight calls are booked for week 2, so calls should land in week 2; the measure (6 qualified calls, 2 pilots) is behind and at risk.\"}",
+  "tags": [
+   "forecast-score"
+  ]
+ }
+]

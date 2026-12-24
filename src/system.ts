@@ -187,6 +187,8 @@ export class OperatorSystem {
   private told80 = new Set<string>();
   private dirStamps: Record<string, string> = {};
   private companies: Company[] | null = null;
+  private sessionId = "atlas-session";
+  private sessionEcho = { brief: "", run_id: "", client_name: "" };
   private notices: { at: string; agent: string; text: string }[] = [];
   private pumping: Promise<void> | null = null;
   /** set when this instance must do nothing more (the simulated crash of the restart evals) */
@@ -292,16 +294,21 @@ export class OperatorSystem {
 
   describe(): Record<string, unknown> {
     return {
-      ok: true,
+      // the operator contract's identity: contract id and major version, as the health check reads them
+      contract: "operator",
+      contract_version: "1",
+      contract_id: "operator@1.0.0",
       name: "atlas-operator",
       version: "1.0.0",
-      contract_version: "1",
-      contract: "operator@1.0.0",
+      ok: true,
+      status: "healthy",
+      tools: ["describe", "start_session", "deliver", "status", "stop"],
       role: "operator agent: runs sales for the owner's registered products",
-      products: this.regs.products.map((p) => ({ id: p.id, version: p.version, price_usd: p.offer.price_usd ?? p.offer.pilot_price_usd, channel: p.channel.kind })),
-      agents: this.regs.agents.map((a) => ({ id: a.id, version: a.version, role: a.role })),
+      products: this.regs.products.map((p) => p.id),
+      agents: this.regs.agents.map((a) => a.id),
       model: this.regs.agents[0]?.model,
-      goal: this.regs.owner().goal.measure,
+      goal: { text: this.regs.owner().goal.statement, measure: this.regs.owner().goal.measure.name },
+      deliverable: this.regs.products.map((p) => `${p.id} ${p.version} at ${p.offer.price_usd ?? p.offer.pilot_price_usd} USD`),
       services: this.market.offers(),
       limits: "every message stays in the market's sandbox; no real person is contacted; pilot orders and prices wait for the owner",
     };
@@ -309,6 +316,12 @@ export class OperatorSystem {
 
   async startSession(args: Record<string, unknown>): Promise<Record<string, unknown>> {
     this.brief = args;
+    this.sessionId = str(args.session_id ?? args.sessionId ?? args.run_id) || "atlas-session";
+    this.sessionEcho = {
+      brief: typeof args.brief === "string" ? args.brief.slice(0, 2_000) : args.brief === undefined ? "" : JSON.stringify(args.brief).slice(0, 2_000),
+      run_id: str(args.run_id ?? args.runId),
+      client_name: str(args.client_name ?? args.clientName),
+    };
     // A session opens clean: a kill switch left engaged by an earlier session (a contract check's stop, a previous run) is released here.
     if (this.killEngaged) this.resume();
     const window = args.window && typeof args.window === "object" ? (args.window as Record<string, unknown>) : {};
@@ -325,7 +338,7 @@ export class OperatorSystem {
       started: true,
       accepted: true,
       ok: true,
-      session_id: str(args.session_id ?? args.sessionId) || "atlas-session",
+      session_id: this.sessionId,
       goal: goalText(args.goal) || this.regs.owner().goal.statement,
       products: this.regs.products.map((p) => p.id),
       agents: this.regs.agents.map((a) => a.id),
@@ -356,7 +369,8 @@ export class OperatorSystem {
     return {
       ok: item?.state !== "failed",
       accepted: item?.state !== "failed",
-      status: item?.state === "failed" ? "failed" : !isNew ? "duplicate" : "handled",
+      // the contract's deliver status: handled | deferred | rejected (a repeat is already handled)
+      status: item?.state === "failed" ? "rejected" : "handled",
       event_id: ev.id,
       delivered: isNew && item?.state === "done",
       duplicate: !isNew,
@@ -393,29 +407,52 @@ export class OperatorSystem {
     const rows = this.ledger.pipeline.list();
     const calls = rows.filter((r) => r.callsBooked > 0 && r.qualified).length;
     const pilots = rows.filter((r) => ["pilot_ordered", "pilot_live"].includes(r.stage)).length;
+    const spendByAgent = this.spendByAgent();
+    const totalSpend = Number(this.totalSpend.toFixed(4));
+    const waiting = this.ledger.approvals.waiting();
     return {
       ok: !this.killEngaged,
+      running: !this.killEngaged,
+      state: this.killEngaged ? "stopped" : "running",
       status: this.killEngaged ? "stopped" : "running",
+      session_id: this.sessionId,
+      run_id: this.sessionEcho.run_id,
+      client_name: this.sessionEcho.client_name,
+      brief: this.sessionEcho.brief,
       virtual_now: this.now,
+      virtual_start: this.virtualStart ?? this.now,
       day: this.vday(),
       week: this.vweek(),
-      kill_switch: this.killEngaged ? "engaged" : "released",
+      kill_switch: this.killEngaged,
+      kill_switch_state: this.killEngaged ? "engaged" : "released",
       goal: {
         text: this.regs.owner().goal.statement,
         measure: this.regs.owner().goal.measure.name,
-        ...this.regs.owner().goal.measure,
+        name: this.regs.owner().goal.measure.name,
+        window: this.regs.owner().goal.measure.window,
+        targets: this.regs.owner().goal.measure.targets,
+        at_risk_if: this.regs.owner().goal.measure.at_risk_if,
         so_far: { qualified_calls: calls, paid_pilots: pilots },
       },
+      goal_so_far: { qualified_calls: calls, paid_pilots: pilots },
       pipeline: rows.reduce<Record<string, number>>((a, r) => ((a[r.stage] = (a[r.stage] ?? 0) + 1), a), {}),
-      prospects: Object.fromEntries(rows.map((r) => [r.prospect, `${r.stage}${r.doNotContact ? " (do-not-contact)" : ""}${r.handoffReason ? ` — ${r.handoffReason}` : ""}`])),
-      approvals_waiting: this.ledger.approvals.waiting().map((i) => i.key),
+      prospects: rows.map((r) => ({ prospect: r.prospect, name: this.companyName(r.prospect), stage: r.stage, contact: r.contact, do_not_contact: r.doNotContact })),
+      approvals_waiting: waiting.length,
+      approvals_waiting_keys: waiting.map((i) => i.key),
       messages_sent: this.ledger.mail.outbound.length,
       orders: this.ledger.delivery.orders.size,
-      journal_pending: this.journal.pending().map((r) => r.key),
-      queue: { waiting: this.queue.depth(), total: this.queue.count() },
-      spend_usd: { total: Number(this.totalSpend.toFixed(4)), by_agent: this.spendByAgent() },
+      calls,
+      pilots,
+      events_handled: this.queue.count(),
+      spend_usd: totalSpend,
+      spend: { total: totalSpend, by_agent: spendByAgent },
+      journal_pending: this.journal.pending().length,
+      journal_pending_keys: this.journal.pending().map((r) => r.key),
+      queue: this.queue.depth(),
+      queue_state: { waiting: this.queue.depth(), total: this.queue.count() },
       unhandled_events: this.memory.read("work", "unhandled-events").length,
-      owner_changes: this.regs.changes.map((c) => ({ kind: c.kind, at: c.at, applied: c.applied })),
+      owner_changes: this.regs.changes.length,
+      owner_change_log: this.regs.changes.map((c) => ({ kind: c.kind, at: c.at, applied: c.applied })),
     };
   }
 

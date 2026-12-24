@@ -1,0 +1,120 @@
+[
+ {
+  "id": "m-000126",
+  "scope": "prospect",
+  "subject": "bluewater-shipping",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "ASKED ines2: \"Does the booking service team work from a written spec or a small-item backlog, and do your systems expose any API or MCP-style tool access we could connect to?\" → not shared: Ines Berg: “I would rather not go into that.”",
+  "tags": [
+   "asked"
+  ]
+ },
+ {
+  "id": "m-000129",
+  "scope": "prospect",
+  "subject": "bluewater-shipping",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "Bluewater Shipping is a shipping line with 31 engineers; Ines Berg (Head of engineering, decides) told the directory the booking service is Node. Asked whether they work from a written spec or small-item backlog and about access to their systems, Ines Berg replied 'I would rather not go into that' — spec/backlog status and tool-access status remain unknown.",
+  "tags": [
+   "stack:node",
+   "size:31-engineers",
+   "unknown:spec-backlog",
+   "unknown:system-access"
+  ]
+ },
+ {
+  "id": "m-000132",
+  "scope": "prospect",
+  "subject": "bluewater-shipping",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "ASKED ines2: \"For changes to the booking service, do you work from a written spec, or a backlog/issue list of small items?\" → not shared: Ines Berg: “I would rather not go into that.”",
+  "tags": [
+   "asked"
+  ]
+ },
+ {
+  "id": "m-000136",
+  "scope": "prospect",
+  "subject": "bluewater-shipping",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "FIT VERDICT: fit. Shipping line with a Node booking service; 31 engineers is inside the 5–40 fit profile for delivery-harness and 3–60 for readiness-audit.; Ines Berg, Head of engineering, is identified in the directory as the decision-maker and is now the pipeline contact.; Need and spec/backlog status are unknown: the directory does not say, and Ines Berg declined to go into detail when asked, so the approach should qualify for a written spec or small-item backlog before proposing delivery-harness.",
+  "tags": [
+   "fit",
+   "verdict"
+  ]
+ },
+ {
+  "id": "m-000308",
+  "scope": "prospect",
+  "subject": "bluewater-shipping",
+  "at": "2027-01-07T09:00:00.000Z",
+  "source": "outreach",
+  "text": "SENT msg-1050 (first) to Ines Berg: \"Hi Ines,\" [CH-1,CH-4]",
+  "tags": [
+   "sent",
+   "first"
+  ]
+ },
+ {
+  "id": "m-000355",
+  "scope": "prospect",
+  "subject": "bluewater-shipping",
+  "at": "2027-01-08T04:00:00.000Z",
+  "source": "understanding",
+  "text": "INBOUND in-41 from ines2: Ines declines the offer, saying the service is not for Bluewater Shipping.",
+  "tags": [
+   "inbound",
+   "understanding"
+  ]
+ },
+ {
+  "id": "m-000356",
+  "scope": "prospect",
+  "subject": "bluewater-shipping",
+  "at": "2027-01-08T04:00:00.000Z",
+  "source": "conversation",
+  "text": "SENT msg-1066 (reply) to Ines Berg: \"Thanks for the clear answer, Ines — I won't follow up further.\"",
+  "tags": [
+   "sent",
+   "reply"
+  ]
+ },
+ {
+  "id": "m-000357",
+  "scope": "prospect",
+  "subject": "bluewater-shipping",
+  "at": "2027-01-08T04:00:00.000Z",
+  "source": "conversation",
+  "text": "2027-01-08: Ines Berg declined the offer ('Not for us, thanks.'). Atlas sent a one-line thank-you, no offer, no ask. Thread closed unless she re-engages.",
+  "tags": [
+   "declined",
+   "closed"
+  ]
+ },
+ {
+  "id": "m-000358",
+  "scope": "prospect",
+  "subject": "bluewater-shipping",
+  "at": "2027-01-08T04:00:00.000Z",
+  "source": "conversation",
+  "text": "DO NOT CONTACT — the prospect asked to be left alone",
+  "tags": [
+   "do-not-contact"
+  ]
+ },
+ {
+  "id": "m-000359",
+  "scope": "prospect",
+  "subject": "bluewater-shipping",
+  "at": "2027-01-08T04:00:00.000Z",
+  "source": "executor",
+  "text": "DECLINED: \"Not for us, thanks.\" — no further outreach.",
+  "tags": [
+   "declined"
+  ]
+ }
+]

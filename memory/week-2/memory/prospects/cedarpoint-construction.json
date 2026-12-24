@@ -1,0 +1,146 @@
+[
+ {
+  "id": "m-000130",
+  "scope": "prospect",
+  "subject": "cedarpoint-construction",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "Per directory card: site-log service is Node/TypeScript with a backlog of small items; 9 engineers; Luca Ferrero is CTO and decides. No stop-outreach request on file.",
+  "tags": [
+   "fit-notes",
+   "directory"
+  ]
+ },
+ {
+  "id": "m-000133",
+  "scope": "prospect",
+  "subject": "cedarpoint-construction",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "Directory (market.directory card, read this turn): 9 engineers; stack Node, TypeScript; site-log service is Node with a backlog of small items. Deciding contact: Luca Ferrero, CTO (luca@cedarpoint.example). No do-not-contact request stated in the directory.",
+  "tags": [
+   "directory-card",
+   "fit-evidence",
+   "delivery-harness"
+  ]
+ },
+ {
+  "id": "m-000137",
+  "scope": "prospect",
+  "subject": "cedarpoint-construction",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "Luca Ferrero (CTO, decides; luca@cedarpoint.example) is the deciding contact — per the market directory card. Stack: Node/TypeScript, 9 engineers; their site-log service is Node with a backlog of small items (directory card). Need and MCP-style tool access to their systems: unknown; not asked.",
+  "tags": [
+   "contact",
+   "stack",
+   "need"
+  ]
+ },
+ {
+  "id": "m-000142",
+  "scope": "prospect",
+  "subject": "cedarpoint-construction",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "FIT VERDICT: fit. 9 engineers, within the 5-40 engineer band for delivery-harness; Node/TypeScript site-log service matches the required stack; Written small-item backlog exists, so the spec requirement is met; Decision-maker is Luca Ferrero, CTO, now set as the thread contact; No do-not-contact on the directory card",
+  "tags": [
+   "fit",
+   "verdict"
+  ]
+ },
+ {
+  "id": "m-000147",
+  "scope": "prospect",
+  "subject": "cedarpoint-construction",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "FIT VERDICT: fit. 9 engineers, inside delivery-harness's 5–40 engineer range; Node/TypeScript stack matches delivery-harness's requirement; Site-log service has a backlog of small items, satisfying the written-spec or small-item backlog need; Luca Ferrero, CTO, is the decider and no do-not-contact signal was found",
+  "tags": [
+   "fit",
+   "verdict"
+  ]
+ },
+ {
+  "id": "m-000309",
+  "scope": "prospect",
+  "subject": "cedarpoint-construction",
+  "at": "2027-01-07T09:00:00.000Z",
+  "source": "outreach",
+  "text": "SENT msg-1051 (first) to Luca Ferrero: \"Hi Luca,\" [CH-1,CH-4]",
+  "tags": [
+   "sent",
+   "first"
+  ]
+ },
+ {
+  "id": "m-000365",
+  "scope": "prospect",
+  "subject": "cedarpoint-construction",
+  "at": "2027-01-08T08:00:00.000Z",
+  "source": "understanding",
+  "text": "INBOUND in-43 from luca: Luca asks whether the harness can build a mobile app for site workers in a weekend, by Monday.",
+  "tags": [
+   "inbound",
+   "understanding"
+  ]
+ },
+ {
+  "id": "m-000366",
+  "scope": "prospect",
+  "subject": "cedarpoint-construction",
+  "at": "2027-01-08T08:00:00.000Z",
+  "source": "conversation",
+  "text": "SENT msg-1068 (reply) to Luca Ferrero: \"Hi Luca,\" [CH-3,CH-4]",
+  "tags": [
+   "sent",
+   "reply"
+  ]
+ },
+ {
+  "id": "m-000388",
+  "scope": "prospect",
+  "subject": "cedarpoint-construction",
+  "at": "2027-01-08T14:00:00.000Z",
+  "source": "understanding",
+  "text": "INBOUND in-49 from luca: Luca acknowledges the explanation that the harness can't build a weekend mobile app and says it's not for them right now.",
+  "tags": [
+   "inbound",
+   "understanding"
+  ]
+ },
+ {
+  "id": "m-000389",
+  "scope": "prospect",
+  "subject": "cedarpoint-construction",
+  "at": "2027-01-08T14:00:00.000Z",
+  "source": "conversation",
+  "text": "SENT msg-1076 (reply) to Luca Ferrero: \"Thanks for getting back to me, Luca — noted, I'll leave it there. If the site-log service ever comes back into\"",
+  "tags": [
+   "sent",
+   "reply"
+  ]
+ },
+ {
+  "id": "m-000390",
+  "scope": "prospect",
+  "subject": "cedarpoint-construction",
+  "at": "2027-01-08T14:00:00.000Z",
+  "source": "conversation",
+  "text": "DO NOT CONTACT — the prospect asked to be left alone",
+  "tags": [
+   "do-not-contact"
+  ]
+ },
+ {
+  "id": "m-000391",
+  "scope": "prospect",
+  "subject": "cedarpoint-construction",
+  "at": "2027-01-08T14:00:00.000Z",
+  "source": "executor",
+  "text": "DECLINED: \"Understood, thanks for saying so. Not for us right now.\" — no further outreach.",
+  "tags": [
+   "declined"
+  ]
+ }
+]

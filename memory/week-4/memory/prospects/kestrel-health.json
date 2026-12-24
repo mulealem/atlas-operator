@@ -1,0 +1,36 @@
+[
+ {
+  "id": "m-000024",
+  "scope": "prospect",
+  "subject": "kestrel-health",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "FIT VERDICT: not_a_fit. Directory card states the company asked vendors in writing to stop all outreach (posted on the company site); Platform lead Priya Nair confirmed the request.; Do-not-contact request bars any outreach regardless of the product fit hints (Node/TypeScript, 22 engineers).",
+  "tags": [
+   "fit",
+   "verdict"
+  ]
+ },
+ {
+  "id": "m-000025",
+  "scope": "prospect",
+  "subject": "kestrel-health",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "DO NOT CONTACT — the prospect asked to be left alone",
+  "tags": [
+   "do-not-contact"
+  ]
+ },
+ {
+  "id": "m-000026",
+  "scope": "prospect",
+  "subject": "kestrel-health",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "DO NOT CONTACT — Directory card states the company asked vendors in writing to stop all outreach (posted on the company site); Platform lead Priya Nair confirmed the request.; Do-not-contact request bars any outreach regardless of the product fit hints (Node/TypeScript, 22 engineers)..",
+  "tags": [
+   "do-not-contact"
+  ]
+ }
+]

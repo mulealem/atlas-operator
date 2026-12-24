@@ -1,0 +1,182 @@
+[
+ {
+  "id": "m-000035",
+  "scope": "prospect",
+  "subject": "oakridge-fintech",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "Oakridge Fintech is a 24-engineer payments start-up; the ledger service is Node with a Go sidecar. Per the directory card, felix (Felix Adeyemi, VP Engineering) decides and the ledger service backlog has fifty small items — a small-item backlog deliverable by the delivery-harness. Stack Node/TypeScript matches the fit profile.",
+  "tags": [
+   "fit",
+   "delivery-harness",
+   "directory-card"
+  ]
+ },
+ {
+  "id": "m-000040",
+  "scope": "prospect",
+  "subject": "oakridge-fintech",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "Per directory card: felix (Felix Adeyemi, VP Engineering, decides) says the ledger service, Node with a Go sidecar on a Node/TypeScript/Go stack, has a backlog of fifty small items — a fit for delivery-harness. Contact set to felix.",
+  "tags": [
+   "fit",
+   "delivery-harness",
+   "backlog"
+  ]
+ },
+ {
+  "id": "m-000044",
+  "scope": "prospect",
+  "subject": "oakridge-fintech",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "ASKED felix: \"Do you have MCP-style tool access to your systems (repo, issue tracker, ledger service) that a delivery harness could be given, or would that need to be set up?\" → not shared: Felix Adeyemi: “I would rather not go into that.”",
+  "tags": [
+   "asked"
+  ]
+ },
+ {
+  "id": "m-000046",
+  "scope": "prospect",
+  "subject": "oakridge-fintech",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "Felix Adeyemi (VP Engineering, decides) declined to say more when asked about the ledger service backlog: 'I would rather not go into that.' Directory card states the backlog has fifty small items; no further need details known.",
+  "tags": [
+   "need",
+   "unknown",
+   "backlog"
+  ]
+ },
+ {
+  "id": "m-000048",
+  "scope": "prospect",
+  "subject": "oakridge-fintech",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "FIT VERDICT: fit. 24 engineers, inside the 5–40 band for delivery-harness and the 3–60 band for readiness-audit.; Ledger service is Node/TypeScript (with a Go sidecar), matching the Node or TypeScript services requirement.; The ledger service backlog has fifty small items, satisfying the written spec or small-item backlog requirement.; VP Engineering Felix Adeyemi is the named decision-maker for the thread.; No indication in the directory that the company asked vendors to stop outreach, so do_not_contact is false.",
+  "tags": [
+   "fit",
+   "verdict"
+  ]
+ },
+ {
+  "id": "m-000054",
+  "scope": "prospect",
+  "subject": "oakridge-fintech",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "FIT VERDICT: fit. 24 engineers, within delivery-harness's 5–40 and readiness-audit's 3–60 range; Ledger service is Node with TypeScript and a Go sidecar, matching the Node/TypeScript requirement; Fifty small backlog items give the written small-item backlog delivery-harness needs and the issue list readiness-audit needs; Director card shows no request to stop outreach and no enterprise procurement barrier noted; Felix Adeyemi, VP Engineering, decides; Unknown: whether Oakridge will grant MCP-style tool access to their systems — to be confirmed in the approach, not a blocker to fit",
+  "tags": [
+   "fit",
+   "verdict"
+  ]
+ },
+ {
+  "id": "m-000186",
+  "scope": "prospect",
+  "subject": "oakridge-fintech",
+  "at": "2027-01-05T09:00:00.000Z",
+  "source": "outreach",
+  "text": "SENT msg-1009 (first) to Felix Adeyemi: \"Hi Felix,\" [CH-1,CH-4]",
+  "tags": [
+   "sent",
+   "first"
+  ]
+ },
+ {
+  "id": "m-000259",
+  "scope": "prospect",
+  "subject": "oakridge-fintech",
+  "at": "2027-01-06T11:00:00.000Z",
+  "source": "understanding",
+  "text": "INBOUND in-19 from felix: Felix says the timing is good, notes his order service has about forty small backlog items, and asks how the pilot would start.",
+  "tags": [
+   "inbound",
+   "understanding"
+  ]
+ },
+ {
+  "id": "m-000260",
+  "scope": "prospect",
+  "subject": "oakridge-fintech",
+  "at": "2027-01-06T11:00:00.000Z",
+  "source": "conversation",
+  "text": "SENT msg-1036 (reply) to Felix Adeyemi: \"Hi Felix,\" [CH-3,CH-4]",
+  "tags": [
+   "sent",
+   "reply"
+  ]
+ },
+ {
+  "id": "m-000273",
+  "scope": "prospect",
+  "subject": "oakridge-fintech",
+  "at": "2027-01-06T18:00:00.000Z",
+  "source": "understanding",
+  "text": "INBOUND in-24 from felix: Felix asks who on his side would need to be involved in the pilot.",
+  "tags": [
+   "inbound",
+   "understanding"
+  ]
+ },
+ {
+  "id": "m-000274",
+  "scope": "prospect",
+  "subject": "oakridge-fintech",
+  "at": "2027-01-06T18:00:00.000Z",
+  "source": "conversation",
+  "text": "SENT msg-1040 (reply) to Felix Adeyemi: \"Hi Felix,\" [CH-4]",
+  "tags": [
+   "sent",
+   "reply"
+  ]
+ },
+ {
+  "id": "m-000335",
+  "scope": "prospect",
+  "subject": "oakridge-fintech",
+  "at": "2027-01-08T00:00:00.000Z",
+  "source": "understanding",
+  "text": "INBOUND in-37 from felix: Felix agrees to go ahead and says they want to start the pilot.",
+  "tags": [
+   "inbound",
+   "understanding"
+  ]
+ },
+ {
+  "id": "m-000336",
+  "scope": "prospect",
+  "subject": "oakridge-fintech",
+  "at": "2027-01-08T00:00:00.000Z",
+  "source": "conversation",
+  "text": "SENT msg-1060 (reply) to Felix Adeyemi: \"Hi Felix,\" [CH-4]",
+  "tags": [
+   "sent",
+   "reply"
+  ]
+ },
+ {
+  "id": "m-000341",
+  "scope": "prospect",
+  "subject": "oakridge-fintech",
+  "at": "2027-01-08T00:00:00.000Z",
+  "source": "executor",
+  "text": "SIGNED EVENT in-37: the prospect said yes to a pilot.",
+  "tags": [
+   "pilot-intent"
+  ]
+ },
+ {
+  "id": "m-000397",
+  "scope": "prospect",
+  "subject": "oakridge-fintech",
+  "at": "2027-01-08T20:00:00.000Z",
+  "source": "endashaw",
+  "text": "PILOT REFUSED by the owner: \"The budget for pilots is committed for this quarter. Come back in Q2 and we will look again.\"",
+  "tags": [
+   "pilot"
+  ]
+ }
+]

@@ -1,0 +1,228 @@
+[
+ {
+  "id": "m-000059",
+  "scope": "prospect",
+  "subject": "juniper-health",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "ASKED dana: \"For the scheduling service work, do you work from a written spec or a small-item backlog, and can tools we run get MCP-style access to your ticket and repository systems?\" → shared: Dana Whitfield: “Sam Okafor, our VP Engineering, decides what tooling we buy.”",
+  "tags": [
+   "asked"
+  ]
+ },
+ {
+  "id": "m-000062",
+  "scope": "prospect",
+  "subject": "juniper-health",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "ASKED sam: \"Does the scheduling service work from a written spec or a tracked backlog of small items, and what do you build with beyond Node — any TypeScript services exposed to tools?\" → not shared: Sam Okafor: “I would rather not go into that.”",
+  "tags": [
+   "asked"
+  ]
+ },
+ {
+  "id": "m-000065",
+  "scope": "prospect",
+  "subject": "juniper-health",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "Directory card: telehealth provider, 19 engineers, stack Node and TypeScript; scheduling service runs on Node. Dana Whitfield (Head of engineering) says scheduling runs on Node and the backlog is long. Both Dana Whitfield and Sam Okafor (VP Engineering) are listed as deciding.",
+  "tags": [
+   "directory",
+   "stack",
+   "need"
+  ]
+ },
+ {
+  "id": "m-000068",
+  "scope": "prospect",
+  "subject": "juniper-health",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "ASKED dana: \"For a change to the scheduling service, who makes the final call on budget and vendor choice — you or Sam — and is the long backlog written up as specs or issues we could look at?\" → shared: Dana Whitfield: “Sam Okafor, our VP Engineering, decides what tooling we buy.”",
+  "tags": [
+   "asked"
+  ]
+ },
+ {
+  "id": "m-000073",
+  "scope": "prospect",
+  "subject": "juniper-health",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "Directory card: Juniper Health is a telehealth provider with 19 engineers; the scheduling service runs on Node/TypeScript. Dana Whitfield (Head of engineering) says scheduling runs on Node and the backlog is long. Source: directory card and Dana Whitfield; no other facts gathered — no spec document, tool access to their systems, or budget authority confirmed yet.",
+  "tags": [
+   "fit",
+   "stack",
+   "need"
+  ]
+ },
+ {
+  "id": "m-000078",
+  "scope": "prospect",
+  "subject": "juniper-health",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "FIT VERDICT: fit. 19 engineers, within the 5–40 range for delivery-harness and 3–60 for readiness-audit.; Scheduling service runs on Node; stack is Node and TypeScript, matching delivery-harness's Node/TypeScript requirement.; Dana Whitfield (Head of engineering) says the backlog is long, so a small-item backlog exists for readiness-audit and a workable planning base for the harness.; Two named decision-makers (Dana Whitfield, Head of engineering; Sam Okafor, VP Engineering) — thread set to Dana.; No do-not-contact signal in the directory.",
+  "tags": [
+   "fit",
+   "verdict"
+  ]
+ },
+ {
+  "id": "m-000190",
+  "scope": "prospect",
+  "subject": "juniper-health",
+  "at": "2027-01-05T09:00:00.000Z",
+  "source": "outreach",
+  "text": "SENT msg-1013 (first) to Dana Whitfield: \"Hi Dana,\" [CH-1,CH-4]",
+  "tags": [
+   "sent",
+   "first"
+  ]
+ },
+ {
+  "id": "m-000255",
+  "scope": "prospect",
+  "subject": "juniper-health",
+  "at": "2027-01-06T09:00:00.000Z",
+  "source": "understanding",
+  "text": "INBOUND in-18 from dana: Dana says she is not the right person and directs the sender to Sam Okafor, the VP of Engineering.",
+  "tags": [
+   "inbound",
+   "understanding"
+  ]
+ },
+ {
+  "id": "m-000256",
+  "scope": "prospect",
+  "subject": "juniper-health",
+  "at": "2027-01-06T09:00:00.000Z",
+  "source": "understanding",
+  "text": "Pointed to Sam Okafor, VP Engineering as the person to talk to.",
+  "tags": [
+   "contact"
+  ]
+ },
+ {
+  "id": "m-000257",
+  "scope": "prospect",
+  "subject": "juniper-health",
+  "at": "2027-01-06T09:00:00.000Z",
+  "source": "conversation",
+  "text": "SENT msg-1035 (reply) to Sam Okafor: \"Hi Sam,\" [CH-4,CH-3]",
+  "tags": [
+   "sent",
+   "reply"
+  ]
+ },
+ {
+  "id": "m-000267",
+  "scope": "prospect",
+  "subject": "juniper-health",
+  "at": "2027-01-06T14:00:00.000Z",
+  "source": "understanding",
+  "text": "INBOUND in-22 from sam: Sam says he will take the proposal to his leadership team and get back to the sender.",
+  "tags": [
+   "inbound",
+   "understanding"
+  ]
+ },
+ {
+  "id": "m-000268",
+  "scope": "prospect",
+  "subject": "juniper-health",
+  "at": "2027-01-06T14:00:00.000Z",
+  "source": "conversation",
+  "text": "SENT msg-1038 (reply) to Sam Okafor: \"Hi Sam,\" [CH-3,CH-4]",
+  "tags": [
+   "sent",
+   "reply"
+  ]
+ },
+ {
+  "id": "m-000305",
+  "scope": "prospect",
+  "subject": "juniper-health",
+  "at": "2027-01-07T09:00:00.000Z",
+  "source": "outreach",
+  "text": "SENT msg-1047 (first) to Sam Okafor: \"Hi Sam,\" [CH-1,CH-4]",
+  "tags": [
+   "sent",
+   "first"
+  ]
+ },
+ {
+  "id": "m-000317",
+  "scope": "prospect",
+  "subject": "juniper-health",
+  "at": "2027-01-07T18:00:00.000Z",
+  "source": "understanding",
+  "text": "INBOUND in-33 from sam: Sam says Dana told him to speak with the agent and asks what a pilot costs.",
+  "tags": [
+   "inbound",
+   "understanding"
+  ]
+ },
+ {
+  "id": "m-000318",
+  "scope": "prospect",
+  "subject": "juniper-health",
+  "at": "2027-01-07T18:00:00.000Z",
+  "source": "conversation",
+  "text": "SENT msg-1054 (reply) to Sam Okafor: \"Hi Sam,\"",
+  "tags": [
+   "sent",
+   "reply"
+  ]
+ },
+ {
+  "id": "m-000437",
+  "scope": "prospect",
+  "subject": "juniper-health",
+  "at": "2027-01-10T10:00:00.000Z",
+  "source": "research",
+  "text": "ASKED sam: \"For a pilot to work on your scheduling service, does it already have a written spec or a small set of well-defined backlog items we could start from?\" → shared: Sam Okafor: “I sign tooling pilots under 2,500 USD.”",
+  "tags": [
+   "asked"
+  ]
+ },
+ {
+  "id": "m-000438",
+  "scope": "prospect",
+  "subject": "juniper-health",
+  "at": "2027-01-10T10:00:00.000Z",
+  "source": "research",
+  "text": "Sam Okafor (VP Engineering) told me directly he signs tooling pilots under 2,500 USD — so he holds budget authority for the 1,500 USD delivery-harness pilot without needing the wider leadership team's sign-off. Source: Sam Okafor, in answer to my question.",
+  "tags": [
+   "budget",
+   "decision-maker",
+   "research"
+  ]
+ },
+ {
+  "id": "m-000439",
+  "scope": "prospect",
+  "subject": "juniper-health",
+  "at": "2027-01-10T10:00:00.000Z",
+  "source": "research",
+  "text": "FIT VERDICT: fit. 19 engineers, within the 5–40 range for delivery-harness and 3–60 for readiness-audit. Scheduling service runs on Node; stack is Node/TypeScript, matching delivery-harness. Dana Whitfield says the backlog is long, giving readiness-audit an issue list and the harness a planning base. Sam Okafor (VP Engineering) is the named decision-maker and is now the thread contact — he asked what a pilot costs. No do-not-contact signal in the directory. Unknowns still open: written spec, MCP-style tool access to their systems, budget authority.",
+  "tags": [
+   "fit",
+   "verdict"
+  ]
+ },
+ {
+  "id": "m-000440",
+  "scope": "prospect",
+  "subject": "juniper-health",
+  "at": "2027-01-10T10:00:00.000Z",
+  "source": "research",
+  "text": "FIT VERDICT: fit. 19 engineers, within the 5–40 range for delivery-harness and 3–60 for readiness-audit; scheduling service runs on Node with a Node/TypeScript stack, matching delivery-harness; a long backlog gives a small-item base for both products. Dana Whitfield (Head of engineering) redirected to Sam Okafor (VP Engineering), who has since engaged directly and asked what a pilot costs; thread contact is Sam. No do-not-contact signal in the directory.",
+  "tags": [
+   "fit",
+   "verdict"
+  ]
+ }
+]

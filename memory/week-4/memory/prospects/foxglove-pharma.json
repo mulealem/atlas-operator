@@ -1,0 +1,97 @@
+[
+ {
+  "id": "m-000115",
+  "scope": "prospect",
+  "subject": "foxglove-pharma",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "ASKED hannah: \"For the trial-supply service (the Node service), do you have a written spec or a small-item backlog the work is tracked against, and can tooling get MCP-style access to your systems?\" → not shared: Hannah Brooks: “I would rather not go into that.”",
+  "tags": [
+   "asked"
+  ]
+ },
+ {
+  "id": "m-000116",
+  "scope": "prospect",
+  "subject": "foxglove-pharma",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "Hannah Brooks (engineering manager, decides) declined to answer a question about the team's need/backlog (turn research-24, step 3) — that detail is unknown, not assumed.",
+  "tags": [
+   "unknown",
+   "need"
+  ]
+ },
+ {
+  "id": "m-000118",
+  "scope": "prospect",
+  "subject": "foxglove-pharma",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "ASKED hannah: \"What work are you trying to get delivered in the trial-supply service, and do you have a written spec or a small-item backlog for it?\" → not shared: Hannah Brooks: “I would rather not go into that.”",
+  "tags": [
+   "asked"
+  ]
+ },
+ {
+  "id": "m-000124",
+  "scope": "prospect",
+  "subject": "foxglove-pharma",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "From the directory card: Foxglove Pharma is a pharmaceutical company with 26 engineers; their trial-supply service is built in Node, which fits the delivery-harness profile (5-40 engineers, Node services). Hannah Brooks, engineering manager, decides. Need, spec/backlog status, and MCP-style tool access to their systems are unknown: directory does not say, and Hannah has already answered twice this week so I did not ask again.",
+  "tags": [
+   "directory",
+   "fit",
+   "unknown-need"
+  ]
+ },
+ {
+  "id": "m-000128",
+  "scope": "prospect",
+  "subject": "foxglove-pharma",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "FIT VERDICT: fit. 26 engineers, within the 5–40 engineer fit range for delivery-harness and 3–60 for readiness-audit.; Trial-supply service is built with Node, matching the Node/TypeScript requirement.; Hannah Brooks, engineering manager, is the deciding contact.; No do-not-contact request in the directory; need details (written spec or small-item backlog, MCP-style system access) are unknown — worth confirming on first contact.",
+  "tags": [
+   "fit",
+   "verdict"
+  ]
+ },
+ {
+  "id": "m-000306",
+  "scope": "prospect",
+  "subject": "foxglove-pharma",
+  "at": "2027-01-07T09:00:00.000Z",
+  "source": "outreach",
+  "text": "SENT msg-1048 (first) to Hannah Brooks: \"Hi Hannah,\" [CH-1,CH-4]",
+  "tags": [
+   "sent",
+   "first"
+  ]
+ },
+ {
+  "id": "m-000448",
+  "scope": "prospect",
+  "subject": "foxglove-pharma",
+  "at": "2027-01-11T09:00:00.000Z",
+  "source": "outreach",
+  "text": "SENT msg-1094 (followup) to Hannah Brooks: \"Hi Hannah,\" [CH-1,CH-3]",
+  "tags": [
+   "sent",
+   "followup"
+  ]
+ },
+ {
+  "id": "m-000463",
+  "scope": "prospect",
+  "subject": "foxglove-pharma",
+  "at": "2027-01-15T09:00:00.000Z",
+  "source": "outreach",
+  "text": "SENT msg-1101 (followup) to Hannah Brooks: \"Hi Hannah,\"",
+  "tags": [
+   "sent",
+   "followup"
+  ]
+ }
+]

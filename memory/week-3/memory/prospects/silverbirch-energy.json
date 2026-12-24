@@ -1,0 +1,108 @@
+[
+ {
+  "id": "m-000039",
+  "scope": "prospect",
+  "subject": "silverbirch-energy",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "ASKED greta: \"For the billing service backlog — is there a written spec or a small-item backlog the team works from, and do you have MCP-style tool access to your systems (issue tracker, repo) that an outside service could use?\" → not shared: Greta Holm: “I would rather not go into that.”",
+  "tags": [
+   "asked"
+  ]
+ },
+ {
+  "id": "m-000043",
+  "scope": "prospect",
+  "subject": "silverbirch-energy",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "FIT VERDICT: fit. 20 engineers, within both product entries' 5–40 and 3–60 ranges; Billing service runs on Node (per directory card), matching delivery-harness's Node/TypeScript requirement; Greta Holm, Head of platform, is the decider and cites a long backlog — a written item list exists; Directory card states no do-not-contact request; she declined to add detail, so stack detail beyond Node/Python and any MCP-style tool access remain unknown; readiness-audit also fits: a repository and backlog appear to exist (per the directory card) — not verified further",
+  "tags": [
+   "fit",
+   "verdict"
+  ]
+ },
+ {
+  "id": "m-000045",
+  "scope": "prospect",
+  "subject": "silverbirch-energy",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "From the directory card: Silverbirch Energy is a metering company with 20 engineers; the billing service runs on Node, and the team runs a long backlog. No spec, MCP-style tool access, or budget detail is recorded — those remain unknown.",
+  "tags": [
+   "fit-profile",
+   "directory-card"
+  ]
+ },
+ {
+  "id": "m-000047",
+  "scope": "prospect",
+  "subject": "silverbirch-energy",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "ASKED greta: \"Is the billing backlog written as small, well-specified items — and if so, could a tool access your issue tracker, repo, or docs via an API or MCP-style integration?\" → not shared: Greta Holm: “I would rather not go into that.”",
+  "tags": [
+   "asked"
+  ]
+ },
+ {
+  "id": "m-000051",
+  "scope": "prospect",
+  "subject": "silverbirch-energy",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "Asked Greta Holm (Head of platform) a follow-up question about the billing work; she said she would rather not go into that, so no further need or build details are known beyond the directory. Source: Greta Holm via directory.ask.",
+  "tags": [
+   "needs-unknown",
+   "asked-declined"
+  ]
+ },
+ {
+  "id": "m-000055",
+  "scope": "prospect",
+  "subject": "silverbirch-energy",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "From directory card (not from a person this turn): Silverbirch Energy is a metering company, 20 engineers, stack Node and Python; the billing service is Node with a long backlog. Greta Holm, Head of platform, decides.",
+  "tags": [
+   "directory-fact",
+   "fit-context"
+  ]
+ },
+ {
+  "id": "m-000187",
+  "scope": "prospect",
+  "subject": "silverbirch-energy",
+  "at": "2027-01-05T09:00:00.000Z",
+  "source": "outreach",
+  "text": "SENT msg-1010 (first) to Greta Holm: \"Hi Greta,\" [CH-1,CH-4]",
+  "tags": [
+   "sent",
+   "first"
+  ]
+ },
+ {
+  "id": "m-000428",
+  "scope": "prospect",
+  "subject": "silverbirch-energy",
+  "at": "2027-01-10T09:00:00.000Z",
+  "source": "outreach",
+  "text": "SENT msg-1089 (followup) to Greta Holm: \"Hi Greta,\" [CH-1,CH-3]",
+  "tags": [
+   "sent",
+   "followup"
+  ]
+ },
+ {
+  "id": "m-000461",
+  "scope": "prospect",
+  "subject": "silverbirch-energy",
+  "at": "2027-01-14T09:00:00.000Z",
+  "source": "outreach",
+  "text": "SENT msg-1099 (followup) to Greta Holm: \"Hi Greta,\"",
+  "tags": [
+   "sent",
+   "followup"
+  ]
+ }
+]

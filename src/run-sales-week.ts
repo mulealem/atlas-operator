@@ -674,7 +674,7 @@ const perProspect = prospects.map((p) => {
 
 const queueRows = sys.queue.record();
 const status = await sys.status();
-const st = status as unknown as { goal: { so_far: { qualified_calls: number; paid_pilots: number } }; spend_usd: { total: number; by_agent: Record<string, number> }; pipeline: Record<string, number> };
+const st = status as unknown as { goal: { so_far: { qualified_calls: number; paid_pilots: number } }; spend: { total: number; by_agent: Record<string, number> }; spend_usd: number; pipeline: Record<string, number> };
 const approvals = [...sys.ledger.approvals.items.values()];
 const orders = [...sys.ledger.delivery.orders.values()];
 // the traces of each simulated week
@@ -726,7 +726,7 @@ const summary = {
     replies_retried: traceRows.filter((r) => /^retry:/.test(r.turn)).length,
     journal: sys.memory.read("work", "recovery").map((e) => e.text),
   },
-  spend_usd: { total: Number(st.spend_usd.total.toFixed(4)), by_agent: st.spend_usd.by_agent, by_day: sys.spendByDay(), gateway: gateway?.spend() ?? null },
+  spend_usd: { total: Number(st.spend.total.toFixed(4)), by_agent: st.spend.by_agent, by_day: sys.spendByDay(), gateway: gateway?.spend() ?? null },
   model_calls: {
     total: traceRows.filter((r) => r.promptTokens !== undefined).length,
     prompt_tokens: traceRows.reduce((a, r) => a + (r.promptTokens ?? 0), 0),

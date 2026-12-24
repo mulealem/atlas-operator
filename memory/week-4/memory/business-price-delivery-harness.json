@@ -1,0 +1,14 @@
+[
+ {
+  "id": "m-000460",
+  "scope": "business",
+  "subject": "price-delivery-harness",
+  "at": "2027-01-13T10:00:00.000Z",
+  "source": "endashaw",
+  "text": "PRICE CHANGE at 2027-01-13T10:00:00.000Z by endashaw: {\"product\":\"delivery-harness\",\"field\":\"pilot_price_usd\",\"value\":1800,\"text\":\"\",\"template\":\"\"} — applied: price pilot_price_usd = 1800 (delivery-harness v3.1.0)",
+  "tags": [
+   "change",
+   "price"
+  ]
+ }
+]

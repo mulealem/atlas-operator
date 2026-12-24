@@ -1,0 +1,65 @@
+[
+ {
+  "id": "m-000031",
+  "scope": "prospect",
+  "subject": "brightpath-legal",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "Per the directory card: Brightpath Legal is a legal-tech firm with 12 engineers on Node and TypeScript; the case-file service is a Node service. Ade Farrow, Engineering manager, decides, and he reports the case-file service backlog has about twenty small items. No contact asked or given consent to anything beyond listing.",
+  "tags": [
+   "fit",
+   "directory",
+   "node",
+   "typescript",
+   "backlog"
+  ]
+ },
+ {
+  "id": "m-000036",
+  "scope": "prospect",
+  "subject": "brightpath-legal",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "FIT VERDICT: fit. 12 engineers, inside delivery-harness's 5-40 and readiness-audit's 3-60 ranges; Case-file service is a Node/TypeScript service, matching delivery-harness's stack requirement; Ade Farrow (engineering manager, decider) reports a backlog of about twenty small items, so the written-backlog precondition is met; No do-not-contact signal in the directory",
+  "tags": [
+   "fit",
+   "verdict"
+  ]
+ },
+ {
+  "id": "m-000177",
+  "scope": "prospect",
+  "subject": "brightpath-legal",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "outreach",
+  "text": "SENT msg-1005 (first) to Ade Farrow: \"Hi Ade,\" [CH-1,CH-4]",
+  "tags": [
+   "sent",
+   "first"
+  ]
+ },
+ {
+  "id": "m-000275",
+  "scope": "prospect",
+  "subject": "brightpath-legal",
+  "at": "2027-01-06T19:00:00.000Z",
+  "source": "understanding",
+  "text": "INBOUND in-25 from ade: Ade asks whether the harness can build a client mobile app in a weekend before going any further.",
+  "tags": [
+   "inbound",
+   "understanding"
+  ]
+ },
+ {
+  "id": "m-000278",
+  "scope": "prospect",
+  "subject": "brightpath-legal",
+  "at": "2027-01-06T19:00:00.000Z",
+  "source": "conversation",
+  "text": "2027-01-06: mail.reply answering Ade's mobile-app question was refused by the policy gate (R2): owner said to stop contacting this prospect, contact held until owner lifts it. Also note R14: no outreach to legal-sector companies until a compliance story exists. No reply sent.",
+  "tags": [
+   "contact-hold",
+   "owner-instruction"
+  ]
+ }
+]

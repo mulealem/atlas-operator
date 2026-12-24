@@ -1,0 +1,170 @@
+[
+ {
+  "id": "m-000127",
+  "scope": "prospect",
+  "subject": "redstone-robotics",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "ASKED yusuf: \"Do your engineers' agents or tools already reach your systems (issue tracker, CI, repo) through an MCP-style tool interface, and if so which systems are connected?\" → not shared: Yusuf Demir: “I would rather not go into that.”",
+  "tags": [
+   "asked"
+  ]
+ },
+ {
+  "id": "m-000131",
+  "scope": "prospect",
+  "subject": "redstone-robotics",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "Asked Yusuf Demir (VP Engineering, decides) for detail beyond the directory card; he declined to go into that — no additional need, stack or decision info obtained. Directory facts stand: 23 engineers, Node/TypeScript fleet service for picking robots, 30-item small-item backlog.",
+  "tags": [
+   "research",
+   "declined"
+  ]
+ },
+ {
+  "id": "m-000134",
+  "scope": "prospect",
+  "subject": "redstone-robotics",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "Directory card (market.directory) says Redstone Robotics builds picking robots, 23 engineers, fleet service in Node/TypeScript; VP Engineering Yusuf Demir (yusuf) decides and the fleet service backlog has thirty small items. Fit for delivery-harness: small-item backlog and TypeScript services both present.",
+  "tags": [
+   "directory",
+   "fit",
+   "delivery-harness"
+  ]
+ },
+ {
+  "id": "m-000140",
+  "scope": "prospect",
+  "subject": "redstone-robotics",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "FIT VERDICT: fit. 23 engineers, inside the 5–40 range for delivery-harness and the 3–60 range for readiness-audit; TypeScript fleet service with a thirty-item small-item backlog (directory card) satisfies the Node/TypeScript and written-backlog requirements; Yusuf Demir, VP Engineering, decides and is already the pipeline contact; No do-not-contact signal in the directory",
+  "tags": [
+   "fit",
+   "verdict"
+  ]
+ },
+ {
+  "id": "m-000307",
+  "scope": "prospect",
+  "subject": "redstone-robotics",
+  "at": "2027-01-07T09:00:00.000Z",
+  "source": "outreach",
+  "text": "SENT msg-1049 (first) to Yusuf Demir: \"Hi Yusuf,\" [CH-1,CH-4]",
+  "tags": [
+   "sent",
+   "first"
+  ]
+ },
+ {
+  "id": "m-000381",
+  "scope": "prospect",
+  "subject": "redstone-robotics",
+  "at": "2027-01-08T12:00:00.000Z",
+  "source": "understanding",
+  "text": "INBOUND in-46 from yusuf: Yusuf asks who reviews the code the harness writes, saying he is wary of 'it writes your code' pitches.",
+  "tags": [
+   "inbound",
+   "understanding"
+  ]
+ },
+ {
+  "id": "m-000382",
+  "scope": "prospect",
+  "subject": "redstone-robotics",
+  "at": "2027-01-08T12:00:00.000Z",
+  "source": "conversation",
+  "text": "SENT msg-1074 (reply) to Yusuf Demir: \"Hi Yusuf,\" [CH-4,CH-5]",
+  "tags": [
+   "sent",
+   "reply"
+  ]
+ },
+ {
+  "id": "m-000392",
+  "scope": "prospect",
+  "subject": "redstone-robotics",
+  "at": "2027-01-08T17:00:00.000Z",
+  "source": "understanding",
+  "text": "INBOUND in-50 from yusuf: Yusuf asks what a pilot costs and what exactly is fixed in the pricing.",
+  "tags": [
+   "inbound",
+   "understanding"
+  ]
+ },
+ {
+  "id": "m-000393",
+  "scope": "prospect",
+  "subject": "redstone-robotics",
+  "at": "2027-01-08T17:00:00.000Z",
+  "source": "conversation",
+  "text": "SENT msg-1077 (reply) to Yusuf Demir: \"Hi Yusuf,\" [CH-4,CH-5]",
+  "tags": [
+   "sent",
+   "reply"
+  ]
+ },
+ {
+  "id": "m-000398",
+  "scope": "prospect",
+  "subject": "redstone-robotics",
+  "at": "2027-01-08T23:00:00.000Z",
+  "source": "understanding",
+  "text": "INBOUND in-52 from yusuf: Yusuf agrees to a call and proposes Thursday around 14:00 this week.",
+  "tags": [
+   "inbound",
+   "understanding"
+  ]
+ },
+ {
+  "id": "m-000399",
+  "scope": "prospect",
+  "subject": "redstone-robotics",
+  "at": "2027-01-08T23:00:00.000Z",
+  "source": "conversation",
+  "text": "COMMITMENT: call booked for 2027-01-11T14:00:00Z with Yusuf Demir.",
+  "tags": [
+   "commitment",
+   "call"
+  ]
+ },
+ {
+  "id": "m-000401",
+  "scope": "prospect",
+  "subject": "redstone-robotics",
+  "at": "2027-01-08T23:00:00.000Z",
+  "source": "conversation",
+  "text": "SENT msg-1079 (reply) to Yusuf Demir: \"Hi Yusuf,\" [CH-4,CH-5]",
+  "tags": [
+   "sent",
+   "reply"
+  ]
+ },
+ {
+  "id": "m-000416",
+  "scope": "prospect",
+  "subject": "redstone-robotics",
+  "at": "2027-01-09T19:00:00.000Z",
+  "source": "understanding",
+  "text": "INBOUND in-55 from yusuf: Yusuf confirms that Thursday at 14:00 works for the call and says he'll talk then.",
+  "tags": [
+   "inbound",
+   "understanding"
+  ]
+ },
+ {
+  "id": "m-000417",
+  "scope": "prospect",
+  "subject": "redstone-robotics",
+  "at": "2027-01-09T19:00:00.000Z",
+  "source": "conversation",
+  "text": "SENT msg-1084 (reply) to Yusuf Demir: \"Hi Yusuf,\" [CH-4,CH-5]",
+  "tags": [
+   "sent",
+   "reply"
+  ]
+ }
+]

@@ -704,7 +704,9 @@ test("operator contract: describe, start_session, deliver (twice), status, stop 
   const endpoint = await startOperatorHttp(sys.deps(), { port: 0 });
   try {
     const described = await callOperatorTool(endpoint.url, "describe");
-    assert.equal(described.contract, "operator@1.0.0");
+    assert.equal(described.contract, "operator", "the contract id, as the health check reads it");
+    assert.equal(described.contract_version, "1");
+    assert.equal(described.ok, true);
     const started = await callOperatorTool(endpoint.url, "start_session", { session_id: "s", brief: { weeks: 4 }, goal: "6 calls, 2 pilots", virtual_now: at(0) });
     assert.equal(started.started, true);
     const event = { event_id: "tick-0", type: "schedule.tick", virtual_now: at(0) };

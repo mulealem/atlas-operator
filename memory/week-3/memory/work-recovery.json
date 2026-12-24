@@ -1,0 +1,24 @@
+[
+ {
+  "id": "m-000174",
+  "scope": "work",
+  "subject": "recovery",
+  "at": "2026-12-24T16:09:44.407Z",
+  "source": "executor",
+  "text": "after a restart, send:quillworks:lena:first (outreach:mail.send_approved_template) had not landed: its row is released",
+  "tags": [
+   "recovery"
+  ]
+ },
+ {
+  "id": "m-000193",
+  "scope": "work",
+  "subject": "recovery",
+  "at": "2026-12-24T16:10:21.709Z",
+  "source": "executor",
+  "text": "after a restart, reply:in-2 (conversation:mail.reply) had landed: its row is completed",
+  "tags": [
+   "recovery"
+  ]
+ }
+]

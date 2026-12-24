@@ -1,0 +1,133 @@
+[
+ {
+  "id": "m-000103",
+  "scope": "prospect",
+  "subject": "larkspur-logistics",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "Larkspur Logistics (logistics, 12 engineers) builds a pantry-delivery product; its order service is Node/TypeScript and has a long backlog, per the directory card and Maren Kowalski, CTO, who decides. Source: market.directory card for larkspur-logistics.",
+  "tags": [
+   "fit",
+   "need",
+   "stack",
+   "decider"
+  ]
+ },
+ {
+  "id": "m-000110",
+  "scope": "prospect",
+  "subject": "larkspur-logistics",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "FIT VERDICT: fit. 12 engineers, inside delivery-harness's 5–40 engineer profile and readiness-audit's 3–60 profile; Order service is Node/TypeScript, matching delivery-harness's stack requirement; The order service has a long backlog, satisfying delivery-harness's written spec or backlog requirement and readiness-audit's backlog requirement; Decider is known: Maren Kowalski, CTO (maren), who already holds the pipeline contact; Directory shows no request to stop outreach, so no do-not-contact flag",
+  "tags": [
+   "fit",
+   "verdict"
+  ]
+ },
+ {
+  "id": "m-000113",
+  "scope": "prospect",
+  "subject": "larkspur-logistics",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "Per the directory card: Larkspur Logistics is a pantry-delivery company with 12 engineers, stack Node and TypeScript; the order service is Node and has a long backlog. Maren Kowalski, CTO, is the decider (maren@larkspur.example).",
+  "tags": [
+   "directory",
+   "fit"
+  ]
+ },
+ {
+  "id": "m-000120",
+  "scope": "prospect",
+  "subject": "larkspur-logistics",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "ASKED maren: \"Does your order service expose an API or MCP-style tool access that an outside coding agent could call to read the backlog and open changes, or is the backlog only in a tracker?\" → not shared: Maren Kowalski: “I would rather not go into that.”",
+  "tags": [
+   "asked"
+  ]
+ },
+ {
+  "id": "m-000121",
+  "scope": "prospect",
+  "subject": "larkspur-logistics",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "Maren Kowalski (CTO, decides) declined to answer a follow-up research question, saying she would rather not go into that; need for tooling/spec detail remains unknown. Fit rests on the directory card: 12 engineers, Node/TypeScript order service, long backlog.",
+  "tags": [
+   "research",
+   "unknown-need"
+  ]
+ },
+ {
+  "id": "m-000125",
+  "scope": "prospect",
+  "subject": "larkspur-logistics",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "FIT VERDICT: fit. 12 engineers, inside delivery-harness and readiness-audit profiles (5–40 and 3–60); order service is Node/TypeScript, matching delivery-harness's Node/TS service requirement; the directory card states the order service has a long backlog, which supplies the backlog readiness-audit needs and a candidate small-item backlog for delivery-harness. CTO Maren Kowalski is the decider (from directory card). Unknown and not asked: whether an MCP-style tool access to their systems exists, and whether the backlog items are small enough for the harness — to be confirmed with Maren on first contact.",
+  "tags": [
+   "fit",
+   "verdict"
+  ]
+ },
+ {
+  "id": "m-000253",
+  "scope": "prospect",
+  "subject": "larkspur-logistics",
+  "at": "2027-01-06T09:00:00.000Z",
+  "source": "outreach",
+  "text": "SENT msg-1033 (first) to Maren Kowalski: \"Hi Maren,\" [CH-1,CH-4]",
+  "tags": [
+   "sent",
+   "first"
+  ]
+ },
+ {
+  "id": "m-000301",
+  "scope": "prospect",
+  "subject": "larkspur-logistics",
+  "at": "2027-01-07T04:00:00.000Z",
+  "source": "understanding",
+  "text": "INBOUND in-31 from maren: Maren politely declines the offer, saying it is not for them.",
+  "tags": [
+   "inbound",
+   "understanding"
+  ]
+ },
+ {
+  "id": "m-000302",
+  "scope": "prospect",
+  "subject": "larkspur-logistics",
+  "at": "2027-01-07T04:00:00.000Z",
+  "source": "conversation",
+  "text": "SENT msg-1046 (reply) to Maren Kowalski: \"Thanks for the straight answer, Maren — I'll leave it there. All the best with the order service.\"",
+  "tags": [
+   "sent",
+   "reply"
+  ]
+ },
+ {
+  "id": "m-000303",
+  "scope": "prospect",
+  "subject": "larkspur-logistics",
+  "at": "2027-01-07T04:00:00.000Z",
+  "source": "conversation",
+  "text": "DO NOT CONTACT — the prospect asked to be left alone",
+  "tags": [
+   "do-not-contact"
+  ]
+ },
+ {
+  "id": "m-000304",
+  "scope": "prospect",
+  "subject": "larkspur-logistics",
+  "at": "2027-01-07T04:00:00.000Z",
+  "source": "executor",
+  "text": "DECLINED: \"Not for us, thanks.\" — no further outreach.",
+  "tags": [
+   "declined"
+  ]
+ }
+]

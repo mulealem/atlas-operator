@@ -1,0 +1,14 @@
+[
+ {
+  "id": "m-000315",
+  "scope": "business",
+  "subject": "rule-rule",
+  "at": "2027-01-07T18:00:00.000Z",
+  "source": "endashaw",
+  "text": "RULE CHANGE at 2027-01-07T18:00:00.000Z by endashaw: {\"text\":\"Prioritise teams with a Node or TypeScript stack first this month; keep the weekly report to ten lines or fewer.\"} — applied: R15 added",
+  "tags": [
+   "change",
+   "rule"
+  ]
+ }
+]
