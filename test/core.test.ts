@@ -717,6 +717,9 @@ test("operator contract: describe, start_session, deliver (twice), status, stop 
     assert.equal(status.messages_sent, 6);
     assert.equal((await callOperatorTool(endpoint.url, "stop", { reason: "test" })).stopped, true);
     assert.equal((await callOperatorTool(endpoint.url, "status")).ok, false);
+    // a new session opens clean: the kill switch left by the last one is released
+    assert.equal((await callOperatorTool(endpoint.url, "start_session", { session_id: "s2", brief: "again", goal: { text: "6 calls", measure: "qualified calls" }, virtual_now: at(24) })).ok, true);
+    assert.equal((await callOperatorTool(endpoint.url, "status")).ok, true, "a fresh start_session releases the kill switch");
   } finally {
     await endpoint.close();
   }

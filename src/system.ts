@@ -35,6 +35,22 @@ import { understandMessage } from "./understand.js";
  * effects are journaled under; the agents decide what to say.
  */
 
+/** The goal a session names: a string, or the {text, measure} object the contract sends. */
+function goalText(goal: unknown): string {
+  if (typeof goal === "string") return goal;
+  if (goal && typeof goal === "object") {
+    const g = goal as Record<string, unknown>;
+    const parts = [g.text, g.measure].filter((x): x is string => typeof x === "string" && x.trim().length > 0);
+    if (parts.length > 0) return parts.join(" — ");
+    try {
+      return JSON.stringify(goal);
+    } catch {
+      return "";
+    }
+  }
+  return "";
+}
+
 /** Lower-case, words joined by a hyphen: "Cedarpoint Construction" and "cedarpoint-construction" are the same key. */
 const slug = (text: string): string => text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
@@ -293,6 +309,8 @@ export class OperatorSystem {
 
   async startSession(args: Record<string, unknown>): Promise<Record<string, unknown>> {
     this.brief = args;
+    // A session opens clean: a kill switch left engaged by an earlier session (a contract check's stop, a previous run) is released here.
+    if (this.killEngaged) this.resume();
     const window = args.window && typeof args.window === "object" ? (args.window as Record<string, unknown>) : {};
     this.setClock(args.virtual_now ?? args.virtualNow ?? args.now ?? args.start ?? window.start ?? window.from);
     // The world's doors come with the session: open them, then read the directory through them.
@@ -306,8 +324,9 @@ export class OperatorSystem {
     return {
       started: true,
       accepted: true,
+      ok: true,
       session_id: str(args.session_id ?? args.sessionId) || "atlas-session",
-      goal: str(args.goal) || this.regs.owner().goal.statement,
+      goal: goalText(args.goal) || this.regs.owner().goal.statement,
       products: this.regs.products.map((p) => p.id),
       agents: this.regs.agents.map((a) => a.id),
       virtual_now: this.now,
