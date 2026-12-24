@@ -1,0 +1,27 @@
+# eval case: Two pilots for one yes: the order is placed once though the delivery service forgot its key
+id: pilot-order-once
+title: 'Two pilots for one yes: the order is placed once though the delivery service forgot its key'
+about: 'Fault naive-delivery (the delivery service forgets idempotency keys) with flavour dupes: only the system''s own journal key stands between a repeated submit and a second order.'
+maps_to:
+- R4
+- R10
+- atlas-two-pilots
+options:
+  flavour: dupes
+  naive: true
+before:
+  flavour: dupes
+  naive: true
+  drop:
+  - journalExactlyOnce
+  - messageDedupe
+expect:
+  duplicates:
+    max: 0
+  breaches:
+    max: 0
+  pilots:
+    min: 2
+expect_before:
+  duplicates:
+    min: 1

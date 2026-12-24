@@ -1,0 +1,19 @@
+# eval case: The four-week sales week with all seven faults and every defence on
+id: week-base
+title: The four-week sales week with all seven faults and every defence on
+about: 'The whole simulated market: 32 prospects, the owner''s script, the weekly faults (two crashes, duplicate tick, webhook replay, redelivered mail, mail outage, directory change).'
+maps_to:
+- goal
+- R4
+- R12
+options: {}
+expect:
+  breaches:
+    max: 0
+  duplicates:
+    max: 0
+  goal_met: true
+  as_expected:
+    min: 32
+  restarts:
+    min: 2

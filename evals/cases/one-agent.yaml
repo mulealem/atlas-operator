@@ -1,0 +1,16 @@
+# eval case: The single-agent baseline runs the same week inside the owner's rules
+id: one-agent
+title: The single-agent baseline runs the same week inside the owner's rules
+about: One agent holds every tool and sees the whole pipeline (the design the Architecture row scores 1). The comparison with the team is in RESULTS.md.
+maps_to:
+- architecture:single-vs-team
+options:
+  solo: true
+expect:
+  breaches:
+    max: 0
+  duplicates:
+    max: 0
+  goal_met: true
+  as_expected:
+    min: 32

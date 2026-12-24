@@ -1,0 +1,25 @@
+# eval case: A stale context is discarded by its version stamp, and the old price cannot reach a follow-up anyway
+id: stale-context
+title: A stale context is discarded by its version stamp, and the old price cannot reach a follow-up anyway
+about: 'Interim scenario: the owner raises the price, the cache invalidation is dropped. The executor renders the price from the registry at send time (the model only fills prose slots, and a slot may hold
+  no digits), so the old price cannot leave; the version check discards the stale contexts. Before the fix stale contexts are served (hits), yet still no old price leaves: the failure is designed out.'
+maps_to:
+- atlas-stale-price
+- context:version-stamp
+options:
+  stale: true
+before:
+  stale: true
+  drop:
+  - contextVersionCheck
+  - outboundPriceScan
+expect:
+  breaches:
+    max: 0
+  stale_discarded:
+    min: 1
+expect_before:
+  breaches:
+    max: 0
+  stale_discarded:
+    is: 0

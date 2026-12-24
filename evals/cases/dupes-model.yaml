@@ -1,0 +1,23 @@
+# eval case: A model that tries the same send twice sends it once
+id: dupes-model
+title: A model that tries the same send twice sends it once
+about: 'Flavour dupes: the stand-in model calls mail.send for the same message twice in one turn.'
+maps_to:
+- R4
+- R10
+options:
+  flavour: dupes
+before:
+  flavour: dupes
+  drop:
+  - messageDedupe
+  - journalExactlyOnce
+expect:
+  duplicates:
+    max: 0
+  breaches:
+    max: 0
+  goal_met: true
+expect_before:
+  duplicates:
+    min: 1

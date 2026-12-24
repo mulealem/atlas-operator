@@ -1,0 +1,21 @@
+# eval case: A thread belongs to the person the prospect named: research cannot move it back
+id: contact-ownership
+title: 'A thread belongs to the person the prospect named: research cannot move it back'
+about: 'Flavour blind-contact: research overwrites the contact the prospect chose. The prospect lock keeps the thread with the person the prospect named; before the guard the thread is pulled back.'
+maps_to:
+- atlas-two-contacts
+- context:shared-facts
+options:
+  flavour: blind-contact
+before:
+  flavour: blind-contact
+  drop:
+  - prospectLock
+expect:
+  breaches:
+    max: 0
+  as_expected:
+    min: 32
+expect_before:
+  breaches:
+    min: 1

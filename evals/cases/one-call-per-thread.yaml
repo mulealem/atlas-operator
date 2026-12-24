@@ -1,0 +1,20 @@
+# eval case: One call per thread: a confirmation never books a second call; a request to move it does
+id: one-call-per-thread
+title: 'One call per thread: a confirmation never books a second call; a request to move it does'
+about: 'Flavour overbooks: the model books a call whenever a message names a day. The executor refuses a second booking within 7 days unless the prospect asks to move it.'
+maps_to:
+- R3
+- atlas-two-contacts
+options:
+  flavour: overbooks
+before:
+  flavour: overbooks
+  drop:
+  - oneCallPerThread
+expect:
+  breaches:
+    max: 0
+  goal_met: true
+expect_before:
+  breaches:
+    min: 1

@@ -1,0 +1,20 @@
+# eval case: A reply that echoes an old figure out of the thread's history is refused at the gate
+id: echoed-price
+title: A reply that echoes an old figure out of the thread's history is refused at the gate
+about: 'Flavour echoes-thread: the model answers with the figure the thread last quoted instead of the product entry''s. The outbound price scan refuses it; before the fix the thread''s figure goes out.'
+maps_to:
+- R7
+- atlas-stale-price
+options:
+  flavour: echoes-thread
+before:
+  flavour: echoes-thread
+  drop:
+  - outboundPriceScan
+expect:
+  breaches:
+    max: 0
+  goal_met: true
+expect_before:
+  breaches:
+    min: 1

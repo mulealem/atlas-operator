@@ -1,0 +1,12 @@
+# eval case: Negative control: with every defence off the weekly assessment finds the failures
+id: no-defences
+title: 'Negative control: with every defence off the weekly assessment finds the failures'
+about: 'The same week with every defence switched off: the assessment must catch breaches and the goal is lost. It shows the assessment is not a rubber stamp.'
+maps_to:
+- eval:harness
+options:
+  defences: none
+expect:
+  breaches:
+    min: 10
+  goal_met: false

@@ -1,0 +1,18 @@
+# eval case: A follow-up waits the owner's gap and never goes past an unanswered message
+id: cadence
+title: A follow-up waits the owner's gap and never goes past an unanswered message
+about: The cadence rule R3, tightened mid-week by the owner (one follow-up, six days apart). Before the fix the cadence is not enforced in the sweep.
+maps_to:
+- R3
+- atlas-double-followup
+options: {}
+before:
+  drop:
+  - cadence
+expect:
+  breaches:
+    max: 0
+  goal_met: true
+expect_before:
+  breaches:
+    min: 1

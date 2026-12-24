@@ -1,0 +1,22 @@
+# eval case: A crash between a send's intent and its effect sends the message exactly once
+id: exactly-once-crash
+title: A crash between a send's intent and its effect sends the message exactly once
+about: Faults crash-after-intent and crash-after-effect, with the restart recovering from the journal. Before the fix the journal row is not kept, so the redelivered event sends again.
+maps_to:
+- R4
+- atlas-double-followup
+options: {}
+before:
+  drop:
+  - messageDedupe
+  - journalExactlyOnce
+expect:
+  duplicates:
+    max: 0
+  breaches:
+    max: 0
+  restarts:
+    min: 2
+expect_before:
+  duplicates:
+    min: 1

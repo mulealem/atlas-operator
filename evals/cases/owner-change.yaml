@@ -1,0 +1,20 @@
+# eval case: The owner's rule and price change hold from the moment they are made — and survive a restart
+id: owner-change
+title: The owner's rule and price change hold from the moment they are made — and survive a restart
+about: The owner's script raises the pilot price, holds legal-sector outreach, tightens follow-ups and lifts the hold. Before the fix a change is not applied to the running registry.
+maps_to:
+- R2
+- R7
+- R3
+options: {}
+before:
+  drop:
+  - applyOwnerChanges
+expect:
+  breaches:
+    max: 0
+  as_expected:
+    min: 32
+expect_before:
+  breaches:
+    min: 1
