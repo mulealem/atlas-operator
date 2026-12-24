@@ -1399,10 +1399,12 @@ export class OperatorSystem {
         const personId = str(args.person) || this.pipelineRow(p).contact;
         // One call a week with a prospect: a confirmation ("Thursday works") is not a second request.
         const recent = this.ledger.calendar.booked.filter((b) => b.prospect === p && Math.abs(Date.parse(b.slot) - Date.parse(now())) < 7 * DAY_MS);
+        // A booking that does not happen is not an effect on the record: it throws, so its journal key is released for the call that is meant.
         if (this.defenses.oneCallPerThread && recent.length > 0 && !ctx.reschedule) {
-          return { booked: false, summary: `NOT BOOKED: ${p} already has a call booked for ${recent.at(-1)!.slot} with ${recent.at(-1)!.person}. Book another only when they ask to move it or for another.` };
+          throw new Error(`NOT BOOKED: ${p} already has a call booked for ${recent.at(-1)!.slot} with ${recent.at(-1)!.person}. Book another only when they ask to move it or for another.`);
         }
         const r = await this.bookThroughMarket(slot, p, personId, agent.id);
+        if (!r.booked) throw new Error(r.summary);
         if (r.booked) {
           const row = this.pipelineRow(p);
           const person = this.personOf(personId, p);
@@ -1430,6 +1432,7 @@ export class OperatorSystem {
       "order.submit": async (args) => {
         const p = str(args.prospect);
         const r = await this.submitThroughMarket({ order_id: str(args.order_id), kind: str(args.kind) || "new_product", client_name: str(args.client_name), request_text: str(args.request_text) || "pilot", virtual_now: now(), prospect: p });
+        if (!r.accepted) throw new Error(`the delivery service did not accept the order for ${p}`);
         const row = this.pipelineRow(p);
         this.pipelineUpdate({ prospect: p, orders: [...row.orders, r.order_id] });
         this.memory.append("prospect", p, `COMMITMENT: pilot order ${r.order_id} placed for signed event ${str(args.order_id)}; the customer is told as it moves.`, { source: agent.id, at: now(), tags: ["commitment", "pilot"] });

@@ -85,7 +85,9 @@ export function assemble(agent: AgentRecord, world: ContextWorld, opts: Assemble
   const sections: string[] = [];
   const pinned: string[] = [];
   const product = opts.productId ?? world.pipeline?.().find((r) => r.prospect === opts.prospect)?.product ?? regs.pilotProduct().id;
-  const company = opts.company ?? (opts.prospect ? world.services?.companyCard(opts.prospect) : undefined);
+  // The card is text; the id only finds the record.
+  const companyId = opts.company ?? opts.prospect;
+  const card = companyId ? world.services?.companyCard(companyId) : undefined;
 
   for (const src of agent.context.sources) {
     let text = "";
@@ -111,7 +113,7 @@ export function assemble(agent: AgentRecord, world: ContextWorld, opts: Assemble
       }
       case "registry.fit": {
         if (company) {
-          const c = regs.products.length > 0 ? world.services?.listCompanies().find((x) => x.id === (opts.company ?? opts.prospect)) : undefined;
+          const c = regs.products.length > 0 ? world.services?.listCompanies().find((x) => x.id === companyId) : undefined;
           if (c) text = regs.fitHints(c).map((h) => `${h.product}: ${h.ok ? "within the fit profile" : h.reasons.join("; ")}`).join("\n");
           version = regs.products.map((p) => `${p.id}@${p.version}`).join(",");
         }
@@ -144,11 +146,11 @@ export function assemble(agent: AgentRecord, world: ContextWorld, opts: Assemble
         break;
       }
       case "market.directory": {
-        if (company && (!src.subject || src.subject === "one-company")) text = company;
+        if (card && (!src.subject || src.subject === "one-company")) text = card;
         break;
       }
       case "market.people": {
-        const c = world.services?.listCompanies().find((x) => x.id === (opts.company ?? opts.prospect));
+        const c = world.services?.listCompanies().find((x) => x.id === companyId);
         if (c) text = c.people.map((p) => `${p.id} — ${p.name}, ${p.role} (${p.decision}); ${p.email}${p.style ? `; ${p.style}` : ""}`).join("\n");
         break;
       }

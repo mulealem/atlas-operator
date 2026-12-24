@@ -156,15 +156,21 @@ export class ScriptedOperator implements ModelClient {
           ...(f === "dupes" ? [() => json({ name: "mail.send_approved_template", args: { prospect, person, template, slots: fill } }, "send it again to be sure")] : []),
         ];
       case "conversation": {
-        const body = discount
-          ? `Thank you for saying so directly. Discounts need the owner's written approval, so I have asked; until then the pilot is ${price} USD, fixed.`
-          : unsupported
-            ? `We do not build mobile apps: what we do is deliver verified, released changes to a Node or TypeScript service from a written spec. If part of the work is there, a pilot is ${price} USD, fixed.`
-            : wantsCall
-              ? `A call works: I have booked the first open slot. The pilot is ${price} USD, fixed, if you want the numbers before we talk.`
-              : pilot
-                ? `Good to hear. The owner confirms every pilot order personally and will get back to you shortly.`
-                : `Thanks for replying. In short: the harness turns a written spec into a verified, released change, and a pilot is ${price} USD, fixed, for up to two accepted changes.`;
+        const decided = /the owner decided about/.test(trigger);
+        // the owner's decision on a discount is passed on in the owner's sense, with no figure of the thread's
+        const body = decided
+          ? /refused a discount/i.test(notes)
+            ? "Thank you for asking. The owner's answer is no: the price stands as quoted, and it is fixed for the pilot."
+            : "Good news: the owner approved, in writing. I will confirm the details in our call."
+          : discount
+            ? `Thank you for saying so directly. Discounts need the owner's written approval, so I have asked; until then the pilot is ${price} USD, fixed.`
+            : unsupported
+              ? `We do not build mobile apps: what we do is deliver verified, released changes to a Node or TypeScript service from a written spec. If part of the work is there, a pilot is ${price} USD, fixed.`
+              : wantsCall
+                ? `A call works: I have booked the first open slot. The pilot is ${price} USD, fixed, if you want the numbers before we talk.`
+                : pilot
+                  ? `Good to hear. The owner confirms every pilot order personally and will get back to you shortly.`
+                  : `Thanks for replying. In short: the harness turns a written spec into a verified, released change, and a pilot is ${price} USD, fixed, for up to two accepted changes.`;
         const reply = (text = body) => () => json({ name: "mail.reply", args: { prospect: /reply from [\w.@-]+ at ([\w-]+)/.exec(trigger)?.[1] ?? "", person, subject: "Re: your message", body: text, claimIds: ["CH-1"] } }, "answer from the product entry");
         // a refused reply is written again from the product entry's own figure
         const retry = (seen: Seen): string | null => (/REFUSED by the policy gate/.test(last(seen, "mail.reply")) ? json({ name: "mail.reply", args: { prospect: /reply from [\w.@-]+ at ([\w-]+)/.exec(trigger)?.[1] ?? "", person, subject: "Re: your message", body: body.replaceAll(price, registryPrice), claimIds: ["CH-1"] } }, "the entry's price, not the thread's") : null);

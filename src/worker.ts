@@ -16,7 +16,8 @@ import fs from "node:fs";
 import path from "node:path";
 import url from "node:url";
 import { Gateway, GatewayClient } from "./gateway.js";
-import { RelayWorker, asRecord, extractArgs, extractTool, type RelayItem } from "./relay.js";
+import { RelayWorker } from "./relay.js";
+import { createOperatorHandler } from "./worker-core.js";
 import { OperatorSystem } from "./system.js";
 import { WorldServices } from "./world.js";
 
@@ -56,66 +57,7 @@ const world: WorldServices = new WorldServices(
 );
 const sys: OperatorSystem = new OperatorSystem({ homeDir: home, repoDir: repo, tracesDir: path.join(home, "traces"), model: new GatewayClient(gateway), channel: world });
 
-/** An event: claimed at once and handled in order; the reply waits a bounded time and then reports the claim. */
-async function deliverWithin(raw: Record<string, unknown>): Promise<Record<string, unknown>> {
-  const handling = sys.deliver(raw).catch((error: unknown) => ({ accepted: false, error: (error instanceof Error ? error.message : String(error)).slice(0, 400) }));
-  const claimed = new Promise<Record<string, unknown>>((resolve) => setTimeout(() => resolve({ accepted: true, queued: true, note: "claimed and durable; it is handled in arrival order" }), deliverWaitMs));
-  const first = await Promise.race([handling, claimed]);
-  if ("queued" in first) void handling.then((r: Record<string, unknown>) => log("event_handled_late", { result: r }));
-  return first;
-}
-
-/** A webhook item is an event like any other, once its body is unwrapped. */
-function webhookEvent(item: RelayItem): Record<string, unknown> {
-  const body = asRecord(item.body ?? item.data ?? item.payload) ?? {};
-  const inner = asRecord(body.data) ?? {};
-  return { event_id: String(item.id ?? item.message_id ?? body.id ?? ""), type: String(item.type ?? item.event_type ?? body.type ?? "webhook"), ...body, ...inner };
-}
-
-async function probe(item: RelayItem): Promise<Record<string, unknown>> {
-  const request = typeof item.request === "object" && item.request ? item.request : {};
-  const target = [item.url, item.endpoint_url, (request as Record<string, unknown>).url].find((v): v is string => typeof v === "string" && /^https?:\/\//.test(v));
-  if (!target) return { ok: true, ...sys.describe() };
-  try {
-    const response = await fetch(target, { signal: AbortSignal.timeout(5_000) });
-    return { ok: response.ok, status: response.status };
-  } catch (error) {
-    return { ok: false, error: error instanceof Error ? error.message : String(error) };
-  }
-}
-
-const relay = new RelayWorker({
-  url: relayUrl,
-  key: relayKey,
-  ledgerDir: path.join(home, "ledger"),
-  deliverWaitMs,
-  log,
-  handler: {
-    async handle(item, kind): Promise<Record<string, unknown>> {
-      const tool = extractTool(item).toLowerCase().replace(/-/g, "_");
-      const args = extractArgs(item);
-      if (kind === "health" || tool === "describe") return sys.describe();
-      if (kind === "probe") return probe(item);
-      if (kind === "webhook") return deliverWithin(webhookEvent(item));
-      switch (tool) {
-        case "start_session":
-        case "startsession":
-        case "start":
-          return sys.startSession(args);
-        case "deliver":
-          return deliverWithin(args);
-        case "status":
-          return sys.status();
-        case "stop":
-          return sys.stop();
-        default:
-          // anything else is treated as an event of the world, as `deliver` would
-          if (Object.keys(args).length > 0) return deliverWithin({ ...args, type: args.type ?? args.kind ?? tool });
-          throw new Error(`unknown_tool: no tool named ${tool || "(none)"}; the operator contract's tools are describe, start_session, deliver, status, stop`);
-      }
-    },
-  },
-});
+const relay = new RelayWorker({ url: relayUrl, key: relayKey, ledgerDir: path.join(home, "ledger"), deliverWaitMs, log, handler: createOperatorHandler(sys, { deliverWaitMs, log }) });
 
 log("worker_start", { home, relay_url: relayUrl, budget_usd: Number(process.env.BUDGET_USD ?? 10), deliver_wait_ms: deliverWaitMs, model: "deepseek-flash" });
 const controller = new AbortController();
