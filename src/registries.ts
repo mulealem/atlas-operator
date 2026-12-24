@@ -293,7 +293,7 @@ export class Registries {
     const file = path.join(path.dirname(this.root), "RULES.md");
     const text = fs.readFileSync(file, "utf8");
     const out: Rule[] = [];
-    for (const m of text.matchAll(/^### (R\d+) \(([^)]+)\)\n([\s\S]*?)(?=^### |\z)/gm)) {
+    for (const m of text.matchAll(/^### (R\d+) \(([^)]+)\)\n([\s\S]*?)(?=^### |(?![\s\S]))/gm)) {
       out.push({ id: m[1]!, scope: m[2]!, text: m[3]!.trim().replace(/\n/g, " ") });
     }
     return out;

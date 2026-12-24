@@ -177,7 +177,7 @@ test("registries: an owner's change holds from the moment it is made, in order",
   regs.applyOwnerChange({ kind: "template", template: "followup-2", text: "Hi {{first_name}},\n\n{{nudge}}\n\nLast note from me for now.\n\n— Atlas, writing for {{owner_name}}", by: "endashaw", at: at(50) }, on);
   assert.equal(regs.template("followup-2").version, "v1.1.0");
   assert.equal(regs.changes.length, 6, "the one not applied is on record too");
-  assert.equal(regs.changes[2]!.applied, "R12 added; outreach held for legal");
+  assert.equal(regs.changes[2]!.applied, "R13 added; outreach held for legal");
   void (null as unknown as OwnerChange);
 });
 
