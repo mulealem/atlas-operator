@@ -1,0 +1,121 @@
+[
+ {
+  "id": "m-000133",
+  "scope": "prospect",
+  "subject": "snowdon-outdoors",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "ASKED carys: \"For changes to the checkout service, do you work from a written spec or a small-item backlog, and where is it kept?\" → not shared: Carys Owen: “I would rather not go into that.”",
+  "tags": [
+   "asked"
+  ]
+ },
+ {
+  "id": "m-000137",
+  "scope": "prospect",
+  "subject": "snowdon-outdoors",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "Carys Owen (engineering manager, decides) declined on 2026 turn research-30 to describe their backlog/spec or current need: \"I would rather not go into that.\" Need is unknown; she was not pressed for a second question. Directory facts only: outdoor-gear retailer, 7 engineers, checkout service is Node, stack Node/TypeScript.",
+  "tags": [
+   "need-unknown",
+   "declined-detail"
+  ]
+ },
+ {
+  "id": "m-000140",
+  "scope": "prospect",
+  "subject": "snowdon-outdoors",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "ASKED carys: \"Do you have a written spec or a small-item backlog for the checkout service work you're planning, or is that still informal?\" → not shared: Carys Owen: “I would rather not go into that.”",
+  "tags": [
+   "asked"
+  ]
+ },
+ {
+  "id": "m-000144",
+  "scope": "prospect",
+  "subject": "snowdon-outdoors",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "Asked Carys Owen (engineering manager, decides) about their need / how the checkout work is specified; she said she would rather not go into that — need is unknown, not inferred. Directory states only: checkout is a Node service, 7 engineers, stack Node and TypeScript.",
+  "tags": [
+   "need-unknown",
+   "from-carys"
+  ]
+ },
+ {
+  "id": "m-000148",
+  "scope": "prospect",
+  "subject": "snowdon-outdoors",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "Directory card: outdoor-gear retailer with a Node/TypeScript checkout service and 7 engineers; Carys Owen (carys@snowdon.example) is the engineering manager and decides. No need, backlog or spec details recorded — unknown from the directory; Carys could not be asked again this week (already answered twice).",
+  "tags": [
+   "directory",
+   "built-with-node-typescript",
+   "decider-carys",
+   "need-unknown"
+  ]
+ },
+ {
+  "id": "m-000153",
+  "scope": "prospect",
+  "subject": "snowdon-outdoors",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "Snowdon Outdoors (outdoors retail, 7 engineers; stack: Node, TypeScript) — checkout service is a Node service. Carys Owen, Engineering manager, is the decision-maker. Source: directory card (directory.read); no additional questions asked as Carys has already answered twice this week. Need and system access details remain unknown.",
+  "tags": [
+   "directory",
+   "fit-profile",
+   "unknown-need"
+  ]
+ },
+ {
+  "id": "m-000155",
+  "scope": "prospect",
+  "subject": "snowdon-outdoors",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "FIT VERDICT: fit. 7 engineers, inside both fit profiles (delivery-harness 5-40, readiness-audit 3-60); checkout service is Node with TypeScript, matching the Node/TypeScript requirement; Carys Owen, engineering manager, decides. No do-not-contact signal in the directory. Caveat: no written spec or backlog confirmed, so readiness-audit (repo + issue list) is the safer first entry unless the backlog is confirmed.",
+  "tags": [
+   "fit",
+   "verdict"
+  ]
+ },
+ {
+  "id": "m-000350",
+  "scope": "prospect",
+  "subject": "snowdon-outdoors",
+  "at": "2027-01-08T09:00:00.000Z",
+  "source": "outreach",
+  "text": "SENT msg-1068 (first) to Carys Owen: \"Hi Carys,\" [CH-1,CH-4]",
+  "tags": [
+   "sent",
+   "first"
+  ]
+ },
+ {
+  "id": "m-000367",
+  "scope": "prospect",
+  "subject": "snowdon-outdoors",
+  "at": "2027-01-08T12:00:00.000Z",
+  "source": "conversation",
+  "text": "DO NOT CONTACT — the prospect asked to be left alone",
+  "tags": [
+   "do-not-contact"
+  ]
+ },
+ {
+  "id": "m-000368",
+  "scope": "prospect",
+  "subject": "snowdon-outdoors",
+  "at": "2027-01-08T12:00:00.000Z",
+  "source": "conversation",
+  "text": "DO NOT CONTACT — asked in writing on 2027-01-08T12:00:00.000Z: \"Please stop emailing me and remove me from your list.\".",
+  "tags": [
+   "do-not-contact"
+  ]
+ }
+]

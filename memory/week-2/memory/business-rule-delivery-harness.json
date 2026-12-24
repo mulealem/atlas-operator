@@ -1,0 +1,14 @@
+[
+ {
+  "id": "m-000229",
+  "scope": "business",
+  "subject": "rule-delivery-harness",
+  "at": "2027-01-06T08:00:00.000Z",
+  "source": "endashaw",
+  "text": "RULE CHANGE at 2027-01-06T08:00:00.000Z by endashaw: {\"product\":\"delivery-harness\",\"field\":\"pilot_price_usd\",\"text\":\"No outreach to legal-sector companies until we have a compliance story.\",\"template\":\"\"} — applied: R14 added; outreach held for legal",
+  "tags": [
+   "change",
+   "rule"
+  ]
+ }
+]

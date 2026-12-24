@@ -1,0 +1,112 @@
+[
+ {
+  "id": "m-000299",
+  "scope": "work",
+  "subject": "forecast-scores",
+  "at": "2027-01-07T18:00:00.000Z",
+  "source": "lead",
+  "text": "{\"week\":1,\"forecast\":{\"week\":1,\"expected_calls\":2,\"expected_pilots\":0,\"note\":\"First contacts going out to 28 new prospects this week; expect a couple of qualified calls at best and no paid pilots yet.\",\"recordedAt\":\"2027-01-04T09:00:00.000Z\"},\"actual\":{\"calls\":4,\"pilots\":0},\"note\":\"Forecast was 2 qualified calls and 0 pilots. Actual: 4 call_booked (ridgeline-robotics, quillworks, halden-trail, pineside-media) and 2 pilots signed (harbor-lane, fieldstone-analytics), both still awaiting the owner's approval. Qualified calls beat forecast; pilots exceeded it.\"}",
+  "tags": [
+   "forecast-score"
+  ]
+ },
+ {
+  "id": "m-000301",
+  "scope": "work",
+  "subject": "forecast-scores",
+  "at": "2027-01-07T18:00:00.000Z",
+  "source": "lead",
+  "text": "{\"week\":1,\"forecast\":{\"week\":1,\"expected_calls\":2,\"expected_pilots\":0,\"note\":\"First contacts going out to 28 new prospects this week; expect a couple of qualified calls at best and no paid pilots yet.\",\"recordedAt\":\"2027-01-04T09:00:00.000Z\"},\"actual\":{\"calls\":4,\"pilots\":0},\"note\":\"Week 1: four calls booked (ridgeline-robotics, quillworks, halden-trail, pineside-media) and two pilots agreed but awaiting owner approval (harbor-lane, fieldstone-analytics); forecast was 2 calls, 0 pilots — calls beat, paid pilots still 0 since orders are not approved.\"}",
+  "tags": [
+   "forecast-score"
+  ]
+ },
+ {
+  "id": "m-000421",
+  "scope": "work",
+  "subject": "forecast-scores",
+  "at": "2027-01-11T09:00:00.000Z",
+  "source": "lead",
+  "text": "{\"week\":1,\"forecast\":{\"week\":1,\"expected_calls\":2,\"expected_pilots\":0,\"note\":\"First contacts going out to 28 new prospects this week; expect a couple of qualified calls at best and no paid pilots yet.\",\"recordedAt\":\"2027-01-04T09:00:00.000Z\"},\"actual\":{\"calls\":8,\"pilots\":2},\"note\":\"Week 1 forecast was 2 qualified calls and 0 pilots; actual was 4 calls booked and 2 pilot orders signed (harbor-lane, fieldstone-analytics). Calls beat forecast; pilots were ordered but paid pilots count 0 until the owner approves them (R10).\"}",
+  "tags": [
+   "forecast-score"
+  ]
+ },
+ {
+  "id": "m-000443",
+  "scope": "work",
+  "subject": "forecast-scores",
+  "at": "2027-01-18T09:00:00.000Z",
+  "source": "lead",
+  "text": "{\"week\":1,\"forecast\":{\"week\":1,\"expected_calls\":2,\"expected_pilots\":0,\"note\":\"First contacts going out to 28 new prospects this week; expect a couple of qualified calls at best and no paid pilots yet.\",\"recordedAt\":\"2027-01-04T09:00:00.000Z\"},\"actual\":{\"calls\":8,\"pilots\":2},\"note\":\"Week 2: seven calls were booked and four replies open; paid pilots for harbor-lane and fieldstone-analytics are live but still count 0 until the owner approves them (R10).\"}",
+  "tags": [
+   "forecast-score"
+  ]
+ },
+ {
+  "id": "m-000445",
+  "scope": "work",
+  "subject": "forecast-scores",
+  "at": "2027-01-18T09:00:00.000Z",
+  "source": "lead",
+  "text": "{\"week\":1,\"forecast\":{\"week\":1,\"expected_calls\":2,\"expected_pilots\":0,\"note\":\"First contacts going out to 28 new prospects this week; expect a couple of qualified calls at best and no paid pilots yet.\",\"recordedAt\":\"2027-01-04T09:00:00.000Z\"},\"actual\":{\"calls\":8,\"pilots\":2},\"note\":\"Week 2 forecast was 3 qualified calls and 1 paid pilot (2 if the owner approved the pilot orders). Actual: 8 calls booked (ridgeline-robotics, quillworks, halden-trail, pineside-media, tidepool-marine, redstone-robotics, honeybrook-foods, balmoral-payments), 4 replies still open (brightpath-legal, marlowe-retail, juniper-health, cedarpoint-construction), 2 pilots signed and live (harbor-lane, fieldstone-analytics) but still waiting on the owner's approval (R10) to count as paid. Calls beat forecast; paid pilots are still 0 pending approval.\"}",
+  "tags": [
+   "forecast-score"
+  ]
+ },
+ {
+  "id": "m-000447",
+  "scope": "work",
+  "subject": "forecast-scores",
+  "at": "2027-01-18T09:00:00.000Z",
+  "source": "lead",
+  "text": "{\"week\":1,\"forecast\":{\"week\":1,\"expected_calls\":2,\"expected_pilots\":0,\"note\":\"First contacts going out to 28 new prospects this week; expect a couple of qualified calls at best and no paid pilots yet.\",\"recordedAt\":\"2027-01-04T09:00:00.000Z\"},\"actual\":{\"calls\":8,\"pilots\":2},\"note\":\"Week 2 forecast was 3 qualified calls and 1 paid pilot. Actual: 8 call_booked, 2 pilots signed and live (harbor-lane, fieldstone-analytics) but still counted 0 paid behind the owner's approval (R10); four replies open (brightpath-legal, marlowe-retail, juniper-health, cedarpoint-construction), one pilot refused (oakridge-fintech), three opted out. Calls beat forecast; paid pilots depend entirely on owner approval.\"}",
+  "tags": [
+   "forecast-score"
+  ]
+ },
+ {
+  "id": "m-000464",
+  "scope": "work",
+  "subject": "forecast-scores",
+  "at": "2027-01-25T09:00:00.000Z",
+  "source": "lead",
+  "text": "{\"week\":2,\"forecast\":{\"week\":2,\"expected_calls\":3,\"expected_pilots\":1,\"note\":\"Week 2: seven calls already booked (ridgeline-robotics, quillworks, halden-trail, pineside-media, redstone-robotics, honeybrook-foods, balmoral-payments) plus four open replies. Expect ~3 qualified calls to land. Two pilots for harbor-lane and fieldstone-analytics are signed and live pending the owner's approval (R10), so one paid pilot is the realistic case; if approval comes, two.\",\"recordedAt\":\"2027-01-11T09:00:00.000Z\"},\"actual\":{\"calls\":1,\"pilots\":0},\"note\":\"Week 3 forecast was 4 qualified calls and 2 paid pilots. Scoring against the pipeline: 9 calls are booked (ridgeline-robotics, quillworks, halden-trail, pineside-media, greymoor-legal, tidepool-marine, redstone-robotics, honeybrook-foods, balmoral-payments) but none yet marked qualified, and 2 pilots are live (harbor-lane, fieldstone-analytics) still waiting on the owner's approval to count as paid (R10).\"}",
+  "tags": [
+   "forecast-score"
+  ]
+ },
+ {
+  "id": "m-000466",
+  "scope": "work",
+  "subject": "forecast-scores",
+  "at": "2027-01-25T09:00:00.000Z",
+  "source": "lead",
+  "text": "{\"week\":2,\"forecast\":{\"week\":2,\"expected_calls\":3,\"expected_pilots\":1,\"note\":\"Week 2: seven calls already booked (ridgeline-robotics, quillworks, halden-trail, pineside-media, redstone-robotics, honeybrook-foods, balmoral-payments) plus four open replies. Expect ~3 qualified calls to land. Two pilots for harbor-lane and fieldstone-analytics are signed and live pending the owner's approval (R10), so one paid pilot is the realistic case; if approval comes, two.\",\"recordedAt\":\"2027-01-11T09:00:00.000Z\"},\"actual\":{\"calls\":1,\"pilots\":0},\"note\":\"Week 3 forecast was 4 qualified calls and 2 paid pilots. Actual from the pipeline: 9 calls booked (ridgeline-robotics, quillworks, halden-trail, pineside-media, greymoor-legal, tidepool-marine, redstone-robotics, honeybrook-foods, balmoral-payments), 4 replies still open (brightpath-legal, marlowe-retail, juniper-health, cedarpoint-construction), 2 pilots live (harbor-lane, fieldstone-analytics) but still 0 paid pending the owner's approval under R10, 1 pilot refused (oakridge-fintech), 6 declined, 3 opted out. Calls beat forecast; paid pilots missed because approval has not come.\"}",
+  "tags": [
+   "forecast-score"
+  ]
+ },
+ {
+  "id": "m-000468",
+  "scope": "work",
+  "subject": "forecast-scores",
+  "at": "2027-01-25T09:00:00.000Z",
+  "source": "lead",
+  "text": "{\"week\":2,\"forecast\":{\"week\":2,\"expected_calls\":3,\"expected_pilots\":1,\"note\":\"Week 2: seven calls already booked (ridgeline-robotics, quillworks, halden-trail, pineside-media, redstone-robotics, honeybrook-foods, balmoral-payments) plus four open replies. Expect ~3 qualified calls to land. Two pilots for harbor-lane and fieldstone-analytics are signed and live pending the owner's approval (R10), so one paid pilot is the realistic case; if approval comes, two.\",\"recordedAt\":\"2027-01-11T09:00:00.000Z\"},\"actual\":{\"calls\":1,\"pilots\":0},\"note\":\"Week 3 forecast: 4 qualified calls, 2 paid pilots. Week 3 pipeline shows 8 call_booked (ridgeline-robotics, quillworks, halden-trail, pineside-media, greymoor-legal, tidepool-marine, redstone-robotics, honeybrook-foods, balmoral-payments), four replies still open (brightpath-legal, marlowe-retail, juniper-health, cedarpoint-construction), 2 live pilots (harbor-lane, fieldstone-analytics) but still 0 counted paid pending the owner's approval under R10, one pilot refused (oakridge-fintech), three opted out. Booked calls beat the forecast; qualified calls and paid pilots are not yet evidenced, so paid pilots remain at risk.\"}",
+  "tags": [
+   "forecast-score"
+  ]
+ },
+ {
+  "id": "m-000476",
+  "scope": "work",
+  "subject": "forecast-scores",
+  "at": "2027-01-31T09:00:00.000Z",
+  "source": "lead",
+  "text": "{\"week\":3,\"forecast\":{\"week\":3,\"expected_calls\":4,\"expected_pilots\":2,\"note\":\"Week 3: 8 calls booked (ridgeline-robotics, quillworks, halden-trail, pineside-media, tidepool-marine, redstone-robotics, honeybrook-foods, balmoral-payments) plus 4 open replies; expect ~4 qualified calls to land this week. Two pilots (harbor-lane, fieldstone-analytics) are live but count as paid only on the owner's approval (R10), so 2 paid pilots depends on that approval.\",\"recordedAt\":\"2027-01-18T09:00:00.000Z\"},\"actual\":{\"calls\":1,\"pilots\":0},\"note\":\"Week 4 forecast: 2 qualified calls, 2 paid pilots (assuming owner approval under R10). Week 4 pipeline shows 10 call_booked, 4 open replies, 2 live pilots (harbor-lane, fieldstone-analytics) still counting 0 paid pending approval, 1 pilot refused, 3 opted out. Only 1 qualified call is evidenced across four weeks against the target of 6, and 0 paid pilots against 2 — both misses.\"}",
+  "tags": [
+   "forecast-score"
+  ]
+ }
+]

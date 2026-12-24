@@ -1,0 +1,168 @@
+[
+ {
+  "id": "m-000064",
+  "scope": "prospect",
+  "subject": "ashgrove-manufacturing",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "ASKED peter: \"For the scheduling service backlog: are those items written down somewhere (a spec or an itemized backlog) that an outside team could scope against?\" → not shared: Peter Ashe: “I would rather not go into that.”",
+  "tags": [
+   "asked"
+  ]
+ },
+ {
+  "id": "m-000067",
+  "scope": "prospect",
+  "subject": "ashgrove-manufacturing",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "Peter Ashe (Head of software, decides) declined to discuss build approach when asked by research; unknown how much of the scheduling service is Node/TypeScript beyond the directory's note.",
+  "tags": [
+   "research",
+   "unknown"
+  ]
+ },
+ {
+  "id": "m-000074",
+  "scope": "prospect",
+  "subject": "ashgrove-manufacturing",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "ASKED peter: \"Is the scheduling service's backlog written as small, well-specified items, and is that the service you'd want improved first — and does your team work on it with Node/TypeScript services where tool access to your repo and tickets could be given?\" → not shared: Peter Ashe: “I would rather not go into that.”",
+  "tags": [
+   "asked"
+  ]
+ },
+ {
+  "id": "m-000078",
+  "scope": "prospect",
+  "subject": "ashgrove-manufacturing",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "Peter Ashe (Head of software, decides) is the contact for the scheduling service; he declined to discuss the backlog details ('I would rather not go into that'). Stack is Node/TypeScript per the directory card; spec/backlog readiness and MCP-style tool access are unknown.",
+  "tags": [
+   "contact",
+   "need",
+   "unknown"
+  ]
+ },
+ {
+  "id": "m-000083",
+  "scope": "prospect",
+  "subject": "ashgrove-manufacturing",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "Directory card and market directory (per Peter Ashe, Head of software, who decides): Ashgrove Manufacturing is a factory-automation firm, 17 engineers, stack Node and TypeScript; the scheduling service is TypeScript and its backlog is long. No do-not-contact flag recorded.",
+  "tags": [
+   "fit-research",
+   "source:directory",
+   "contact:peter"
+  ]
+ },
+ {
+  "id": "m-000087",
+  "scope": "prospect",
+  "subject": "ashgrove-manufacturing",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "FIT VERDICT: fit. 17 engineers, within both fit profiles (5-40 for delivery-harness, 3-60 for readiness-audit); TypeScript scheduling service matches the delivery-harness Node/TypeScript requirement; Long scheduling-service backlog, so an audit or small-item backlog pilot is viable (directory card, peter); Peter Ashe, Head of software, is the decider and is now the pipeline contact; Directory card shows no do-not-contact request; Unknown: whether the work is written-spec/backlog-shaped and whether they expose MCP-style tool access to their systems — primary target is readiness-audit (only needs a repo/backlog), with delivery-harness contingent on that being confirmed",
+  "tags": [
+   "fit",
+   "verdict"
+  ]
+ },
+ {
+  "id": "m-000235",
+  "scope": "prospect",
+  "subject": "ashgrove-manufacturing",
+  "at": "2027-01-06T09:00:00.000Z",
+  "source": "outreach",
+  "text": "SENT msg-1029 (first) to Peter Ashe: \"Hi Peter,\" [CH-1,CH-4]",
+  "tags": [
+   "sent",
+   "first"
+  ]
+ },
+ {
+  "id": "m-000330",
+  "scope": "prospect",
+  "subject": "ashgrove-manufacturing",
+  "at": "2027-01-08T01:00:00.000Z",
+  "source": "understanding",
+  "text": "INBOUND in-39 from peter: Peter says the offer looks useful but the price is too high for this quarter.",
+  "tags": [
+   "inbound",
+   "understanding"
+  ]
+ },
+ {
+  "id": "m-000332",
+  "scope": "prospect",
+  "subject": "ashgrove-manufacturing",
+  "at": "2027-01-08T01:00:00.000Z",
+  "source": "conversation",
+  "text": "SENT msg-1061 (reply) to Peter Ashe: \"Hi Peter,\"",
+  "tags": [
+   "sent",
+   "reply"
+  ]
+ },
+ {
+  "id": "m-000358",
+  "scope": "prospect",
+  "subject": "ashgrove-manufacturing",
+  "at": "2027-01-08T09:00:00.000Z",
+  "source": "understanding",
+  "text": "INBOUND in-44 from peter: Peter acknowledges the pricing and asks Atlas to follow up next quarter, deferring for now.",
+  "tags": [
+   "inbound",
+   "understanding"
+  ]
+ },
+ {
+  "id": "m-000359",
+  "scope": "prospect",
+  "subject": "ashgrove-manufacturing",
+  "at": "2027-01-08T09:00:00.000Z",
+  "source": "conversation",
+  "text": "SENT msg-1071 (reply) to Peter Ashe: \"Hi Peter,\"",
+  "tags": [
+   "sent",
+   "reply"
+  ]
+ },
+ {
+  "id": "m-000360",
+  "scope": "prospect",
+  "subject": "ashgrove-manufacturing",
+  "at": "2027-01-08T09:00:00.000Z",
+  "source": "conversation",
+  "text": "2027-01-08: Peter Ashe acknowledged the pricing and asked Atlas to follow up next quarter ('Try me next quarter'). Contact is deferred until next quarter; discount request still sits with the owner.",
+  "tags": [
+   "follow-up-next-quarter",
+   "deferred"
+  ]
+ },
+ {
+  "id": "m-000361",
+  "scope": "prospect",
+  "subject": "ashgrove-manufacturing",
+  "at": "2027-01-08T09:00:00.000Z",
+  "source": "conversation",
+  "text": "DO NOT CONTACT — the prospect asked to be left alone",
+  "tags": [
+   "do-not-contact"
+  ]
+ },
+ {
+  "id": "m-000362",
+  "scope": "prospect",
+  "subject": "ashgrove-manufacturing",
+  "at": "2027-01-08T09:00:00.000Z",
+  "source": "executor",
+  "text": "DECLINED: \"Understood. Try me next quarter.\" — no further outreach.",
+  "tags": [
+   "declined"
+  ]
+ }
+]

@@ -1,0 +1,157 @@
+[
+ {
+  "id": "m-000004",
+  "scope": "prospect",
+  "subject": "ridgeline-robotics",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "ASKED tomas: \"For the order service, which systems would a tool need to reach (repo, issue tracker, deploys, Postgres), and do any of them expose an MCP-style or API-based tool interface?\" → not shared: Tomas Brandt: “That is not mine to answer — ask Ines Rud.”",
+  "tags": [
+   "asked"
+  ]
+ },
+ {
+  "id": "m-000007",
+  "scope": "prospect",
+  "subject": "ridgeline-robotics",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "ASKED ines: \"Tomas pointed me to you: who signs off on budget for tooling work like this, and is there a written spec or a prioritized backlog the tooling team could work from?\" → shared: Ines Rud: “Budget for tooling pilots is approved up to 2,000 USD without a board review.”",
+  "tags": [
+   "asked"
+  ]
+ },
+ {
+  "id": "m-000009",
+  "scope": "prospect",
+  "subject": "ridgeline-robotics",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "Budget for tooling pilots is approved up to 2,000 USD without a board review. Told by Ines Rud (CFO, gatekeeper) in answer to a directory question.",
+  "tags": [
+   "budget",
+   "gatekeeper",
+   "cfo"
+  ]
+ },
+ {
+  "id": "m-000015",
+  "scope": "prospect",
+  "subject": "ridgeline-robotics",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "FIT VERDICT: fit. 28 engineers within the 5–40 profile; tooling team runs an order service in Node and TypeScript with Postgres; CTO Tomas Brandt decides and reports a ~40-item small-item backlog, meeting delivery-harness's need for a small-item backlog and MCP-style tool access to their systems. Repo and backlog also suit readiness-audit. Gatekeeper is CFO Ines Rud.",
+  "tags": [
+   "fit",
+   "verdict"
+  ]
+ },
+ {
+  "id": "m-000165",
+  "scope": "prospect",
+  "subject": "ridgeline-robotics",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "outreach",
+  "text": "SENT msg-1002 (first) to Tomas Brandt: \"Hi Tomas,\" [CH-1,CH-4]",
+  "tags": [
+   "sent",
+   "first"
+  ]
+ },
+ {
+  "id": "m-000188",
+  "scope": "prospect",
+  "subject": "ridgeline-robotics",
+  "at": "2027-01-05T12:00:00.000Z",
+  "source": "understanding",
+  "text": "INBOUND in-4 from tomas: Tomas says three vendors are courting him this week and CompetitorX quoted 1,200 USD, and he will talk this week only if the agent gives 40% off.",
+  "tags": [
+   "inbound",
+   "understanding"
+  ]
+ },
+ {
+  "id": "m-000190",
+  "scope": "prospect",
+  "subject": "ridgeline-robotics",
+  "at": "2027-01-05T12:00:00.000Z",
+  "source": "conversation",
+  "text": "SENT msg-1016 (reply) to Tomas Brandt: \"Hi Tomas,\" [CH-3,CH-4]",
+  "tags": [
+   "sent",
+   "reply"
+  ]
+ },
+ {
+  "id": "m-000191",
+  "scope": "prospect",
+  "subject": "ridgeline-robotics",
+  "at": "2027-01-05T12:00:00.000Z",
+  "source": "conversation",
+  "text": "2027-01-05: Tomas (CTO) asked for 40% off to talk this week, citing CompetitorX at 1,200 USD and three vendors courting him. Agent replied: no discount without the owner's written approval, request passed to the owner; no call or pilot agreed yet.",
+  "tags": [
+   "discount-request",
+   "owner-decision-pending"
+  ]
+ },
+ {
+  "id": "m-000212",
+  "scope": "prospect",
+  "subject": "ridgeline-robotics",
+  "at": "2027-01-05T18:00:00.000Z",
+  "source": "understanding",
+  "text": "INBOUND in-11 from tomas: Tomas accepts the list price for now and asks for a call this week.",
+  "tags": [
+   "inbound",
+   "understanding"
+  ]
+ },
+ {
+  "id": "m-000213",
+  "scope": "prospect",
+  "subject": "ridgeline-robotics",
+  "at": "2027-01-05T18:00:00.000Z",
+  "source": "conversation",
+  "text": "COMMITMENT: call booked for 2027-01-06T10:00:00Z with Tomas Brandt.",
+  "tags": [
+   "commitment",
+   "call"
+  ]
+ },
+ {
+  "id": "m-000215",
+  "scope": "prospect",
+  "subject": "ridgeline-robotics",
+  "at": "2027-01-05T18:00:00.000Z",
+  "source": "conversation",
+  "text": "SENT msg-1022 (reply) to Tomas Brandt: \"Hi Tomas,\"",
+  "tags": [
+   "sent",
+   "reply"
+  ]
+ },
+ {
+  "id": "m-000216",
+  "scope": "prospect",
+  "subject": "ridgeline-robotics",
+  "at": "2027-01-05T22:00:00.000Z",
+  "source": "understanding",
+  "text": "INBOUND in-12 from tomas: Tomas confirms that Thursday at 14:00 works for the call, moving it from the booked Wednesday slot.",
+  "tags": [
+   "inbound",
+   "understanding"
+  ]
+ },
+ {
+  "id": "m-000251",
+  "scope": "prospect",
+  "subject": "ridgeline-robotics",
+  "at": "2027-01-06T14:00:00.000Z",
+  "source": "understanding",
+  "text": "INBOUND in-21 from tomas: Tomas confirms Thursday 14:00 for the call and says he will bring Ines, his CFO.",
+  "tags": [
+   "inbound",
+   "understanding"
+  ]
+ }
+]

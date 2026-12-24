@@ -123,6 +123,8 @@ test("relay helpers: the tool and its arguments are found wherever an item puts 
   assert.equal(extractItems({ items: [{ message_id: "a" }, { message_id: "b" }] }).length, 2);
   assert.equal(extractItems([{ message_id: "a" }]).length, 1);
   assert.equal(extractItems({ message_id: "a", kind: "health" }).length, 1, "a single item is an item");
+  assert.equal(extractItems({ item: { message_id: "a", kind: "health" } }).length, 1, "an item under `item`, as the Sim Hours relay sends it");
+  assert.equal(extractItems({ item: null }).length, 0, "an empty inbox");
   assert.equal(extractItems({ ok: true }).length, 0);
   assert.equal(extractItems(null).length, 0);
 });

@@ -24,8 +24,9 @@ export function createOperatorHandler(sys: OperatorSystem, opts: HandlerOptions 
 
   /** An event: claimed at once and handled in order; the reply waits a bounded time, then reports the claim. */
   async function deliverWithin(raw: Record<string, unknown>): Promise<Record<string, unknown>> {
-    const handling = sys.deliver(raw).catch((error: unknown) => ({ accepted: false, error: (error instanceof Error ? error.message : String(error)).slice(0, 400) }));
-    const claimed = new Promise<Record<string, unknown>>((resolve) => setTimeout(() => resolve({ accepted: true, queued: true, note: "claimed and durable; it is handled in arrival order" }), deliverWaitMs));
+    const handling = sys.deliver(raw).catch((error: unknown) => ({ ok: false, accepted: false, status: "failed", error: (error instanceof Error ? error.message : String(error)).slice(0, 400) }));
+    const eventId = String(raw.event_id ?? raw.eventId ?? raw.id ?? "");
+    const claimed = new Promise<Record<string, unknown>>((resolve) => setTimeout(() => resolve({ ok: true, accepted: true, status: "queued", event_id: eventId, duplicate: false, queued: true, note: "claimed and durable; it is handled in arrival order" }), deliverWaitMs));
     const first = await Promise.race([handling, claimed]);
     if ("queued" in first) void handling.then((r: Record<string, unknown>) => log("event_handled_late", { result: r }));
     return first;

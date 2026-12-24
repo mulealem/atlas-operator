@@ -265,6 +265,8 @@ export function extractItems(result: unknown): RelayItem[] {
   if (typeof result !== "object") return [];
   const record = result as Record<string, unknown>;
   for (const key of ["items", "messages", "inbox"]) if (Array.isArray(record[key])) return (record[key] as unknown[]).filter(isItem);
+  // The Sim Hours relay answers {item: {...}} for one item and {item: null} when the inbox is empty.
+  if (record.item && typeof record.item === "object" && !Array.isArray(record.item)) return [record.item as RelayItem];
   if (typeof record.message_id === "string" || typeof record.messageId === "string") return [record as RelayItem];
   return [];
 }

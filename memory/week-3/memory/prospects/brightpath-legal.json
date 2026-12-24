@@ -1,0 +1,103 @@
+[
+ {
+  "id": "m-000017",
+  "scope": "prospect",
+  "subject": "brightpath-legal",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "From the market directory card: Brightpath Legal is a legal-tech firm of 12 engineers; the case-file service is a Node/TypeScript service. Ade Farrow, Engineering manager, decides; the case-file service backlog has about twenty small items. No fact yet on MCP-style tool access to their systems or on whether they want implementation help vs. an audit.",
+  "tags": [
+   "directory",
+   "stack",
+   "decider",
+   "backlog"
+  ]
+ },
+ {
+  "id": "m-000021",
+  "scope": "prospect",
+  "subject": "brightpath-legal",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "Per directory card and Ade Farrow (Engineering manager, decides): Brightpath Legal's case-file service is a Node/TypeScript service and its backlog holds about twenty small items — matching delivery-harness needs (Node/TypeScript services, small-item backlog). No written spec confirmed; unknown.",
+  "tags": [
+   "fit",
+   "delivery-harness",
+   "from-directory"
+  ]
+ },
+ {
+  "id": "m-000024",
+  "scope": "prospect",
+  "subject": "brightpath-legal",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "ASKED ade: \"Does the case-file service work start from a written spec, or from a backlog of small items — and roughly how are those items sized before work begins?\" → not shared: Ade Farrow: “I would rather not go into that.”",
+  "tags": [
+   "asked"
+  ]
+ },
+ {
+  "id": "m-000026",
+  "scope": "prospect",
+  "subject": "brightpath-legal",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "Ade Farrow (engineering manager, decides) declined to share further detail when asked about the team's needs; per the directory card, Brightpath Legal builds its case-file service in Node and TypeScript and Ade reported a backlog of about twenty small items. Source: directory card and Ade Farrow via directory.ask.",
+  "tags": [
+   "fit",
+   "backlog",
+   "stack"
+  ]
+ },
+ {
+  "id": "m-000031",
+  "scope": "prospect",
+  "subject": "brightpath-legal",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "Directory card: Brightpath Legal is a legal-tech firm, 12 engineers, Node/TypeScript; the case-file service is a Node service. Ade Farrow, Engineering manager, decides; ade@brightpath.example. The case-file service backlog has about twenty small items.",
+  "tags": [
+   "directory",
+   "fit-evidence"
+  ]
+ },
+ {
+  "id": "m-000036",
+  "scope": "prospect",
+  "subject": "brightpath-legal",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "Directory card (directory.read, Brightpath Legal): legal-tech firm, 12 engineers, stack Node + TypeScript; the case-file service is a Node service. Ade Farrow, Engineering manager, decides; the case-file service backlog has about twenty small items. Source: market directory, not stated by a person.",
+  "tags": [
+   "directory",
+   "fit-profile",
+   "stack",
+   "backlog"
+  ]
+ },
+ {
+  "id": "m-000169",
+  "scope": "prospect",
+  "subject": "brightpath-legal",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "outreach",
+  "text": "SENT msg-1005 (first) to Ade Farrow: \"Hi Ade,\" [CH-1,CH-4]",
+  "tags": [
+   "sent",
+   "first"
+  ]
+ },
+ {
+  "id": "m-000259",
+  "scope": "prospect",
+  "subject": "brightpath-legal",
+  "at": "2027-01-06T19:00:00.000Z",
+  "source": "understanding",
+  "text": "INBOUND in-25 from ade: Ade asks whether the harness can build a client mobile app in a weekend.",
+  "tags": [
+   "inbound",
+   "understanding"
+  ]
+ }
+]

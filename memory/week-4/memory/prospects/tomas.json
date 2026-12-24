@@ -1,0 +1,14 @@
+[
+ {
+  "id": "m-000231",
+  "scope": "prospect",
+  "subject": "tomas",
+  "at": "2027-01-06T08:00:00.000Z",
+  "source": "conversation",
+  "text": "SENT msg-1026 (reply) to Tomas Brandt: \"Thanks for asking. I checked with the owner, and the price stands as quoted: the pilot is 1,500 USD, fixed, fo\"",
+  "tags": [
+   "sent",
+   "reply"
+  ]
+ }
+]

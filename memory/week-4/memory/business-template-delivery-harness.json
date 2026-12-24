@@ -1,0 +1,14 @@
+[
+ {
+  "id": "m-000430",
+  "scope": "business",
+  "subject": "template-delivery-harness",
+  "at": "2027-01-12T08:00:00.000Z",
+  "source": "endashaw",
+  "text": "TEMPLATE CHANGE at 2027-01-12T08:00:00.000Z by endashaw: {\"product\":\"delivery-harness\",\"field\":\"pilot_price_usd\",\"text\":\"Hi {{first_name}},\\n\\n{{nudge}}\\n\\nLast note from me for now. One pilot, {{price_line}}, fixed — and the first change is live the same day.\\n\\n— Atlas, writing for {{owner_name}}\",\"template\":\"followup-2\"} — applied: template followup-2 v1.1.0",
+  "tags": [
+   "change",
+   "template"
+  ]
+ }
+]

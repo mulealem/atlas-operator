@@ -1,0 +1,97 @@
+[
+ {
+  "id": "m-000092",
+  "scope": "prospect",
+  "subject": "tidepool-marine",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "ASKED kjell: \"Do you keep a written spec or a small-item backlog for the position service, or is the work mostly carried in your head?\" → not shared: Kjell Aune: “I would rather not go into that.”",
+  "tags": [
+   "asked"
+  ]
+ },
+ {
+  "id": "m-000095",
+  "scope": "prospect",
+  "subject": "tidepool-marine",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "Kjell Aune (Founder and CTO, decides) declined to share details about their need or backlog when asked (said \"I would rather not go into that\"); need, spec/backlog status, and MCP-style tool access remain unknown. Directory facts: vessel-tracking start-up, 8 engineers, position service in Node/TypeScript.",
+  "tags": [
+   "need-unknown",
+   "declined-detail"
+  ]
+ },
+ {
+  "id": "m-000099",
+  "scope": "prospect",
+  "subject": "tidepool-marine",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "ASKED kjell: \"What is the position service work you have queued next — is there a written spec or a small backlog of items, and what's holding it back?\" → not shared: Kjell Aune: “I would rather not go into that.”",
+  "tags": [
+   "asked"
+  ]
+ },
+ {
+  "id": "m-000101",
+  "scope": "prospect",
+  "subject": "tidepool-marine",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "Asked Kjell Aune (Founder and CTO, decides) about their need beyond the directory card; he declined to go into it — need and delivery approach are unknown. Card facts: 8 engineers, Node/TypeScript position service.",
+  "tags": [
+   "need-unknown",
+   "declined-detail"
+  ]
+ },
+ {
+  "id": "m-000106",
+  "scope": "prospect",
+  "subject": "tidepool-marine",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "FIT VERDICT: fit. 8 engineers, within the 3–40 range both delivery-harness and readiness-audit fit; Stack is Node and TypeScript, which delivery-harness requires; Kjell Aune, Founder and CTO, is the identified decider (kjell@tidepool.example); A position service exists as a repository-backed product, supporting the readiness-audit fit; no written spec or small-item backlog confirmed, so delivery-harness still needs that confirmed before outreach; No do-not-contact instruction in the directory",
+  "tags": [
+   "fit",
+   "verdict"
+  ]
+ },
+ {
+  "id": "m-000111",
+  "scope": "prospect",
+  "subject": "tidepool-marine",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "Tidepool Marine: 8 engineers, stack Node/TypeScript, position service in Node; Founder and CTO Kjell Aune (kjell@tidepool.example) decides. Source: directory card. Need (spec vs. backlog), decision process and existing tool access are unknown — no question asked, per ask limit.",
+  "tags": [
+   "research",
+   "fit",
+   "source:directory"
+  ]
+ },
+ {
+  "id": "m-000239",
+  "scope": "prospect",
+  "subject": "tidepool-marine",
+  "at": "2027-01-06T09:00:00.000Z",
+  "source": "outreach",
+  "text": "SENT msg-1033 (first) to Kjell Aune: \"Hi Kjell,\" [CH-1,CH-4]",
+  "tags": [
+   "sent",
+   "first"
+  ]
+ },
+ {
+  "id": "m-000414",
+  "scope": "prospect",
+  "subject": "tidepool-marine",
+  "at": "2027-01-10T09:00:00.000Z",
+  "source": "outreach",
+  "text": "SENT msg-1090 (followup) to Kjell Aune: \"Hi Kjell,\" [CH-1,CH-3]",
+  "tags": [
+   "sent",
+   "followup"
+  ]
+ }
+]

@@ -1,0 +1,258 @@
+[
+ {
+  "id": "m-000003",
+  "scope": "prospect",
+  "subject": "fieldstone-analytics",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "From directory card (Fieldstone Analytics): builds reporting tooling for retailers, 14 engineers, stack Node/TypeScript/Python; ingestion service is TypeScript and its backlog holds twenty small items. Sofia Marek, Head of engineering, is the decider (sofia@fieldstone.example). Need confirmed by directory card, not by a person.",
+  "tags": [
+   "fit-evidence",
+   "source:directory-card"
+  ]
+ },
+ {
+  "id": "m-000006",
+  "scope": "prospect",
+  "subject": "fieldstone-analytics",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "FIT VERDICT: fit. 14 engineers, inside delivery-harness's 5–40 range and readiness-audit's 3–60 range; Ingestion service is TypeScript, with Node/TypeScript in the stack — matches the delivery-harness requirement for Node or TypeScript services; Backlog of twenty small items gives a small-item backlog for delivery-harness and a backlog for the readiness-audit; Sofia Marek, Head of engineering, is the named decider; she told the directory the backlog has twenty small items; No do-not-contact flag in the directory",
+  "tags": [
+   "fit",
+   "verdict"
+  ]
+ },
+ {
+  "id": "m-000010",
+  "scope": "prospect",
+  "subject": "fieldstone-analytics",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "From the directory card and Sofia Marek (Head of engineering, decides): Fieldstone Analytics builds reporting tooling for retailers, 14 engineers, stack Node, TypeScript, Python; the ingestion service is TypeScript and its backlog has twenty small items. Sources: directory card; sofia@fieldstone.example.",
+  "tags": [
+   "fit",
+   "need",
+   "stack",
+   "decider"
+  ]
+ },
+ {
+  "id": "m-000016",
+  "scope": "prospect",
+  "subject": "fieldstone-analytics",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "From the directory card: Fieldstone Analytics builds reporting tooling for retailers, 14 engineers, stack Node, TypeScript, Python; the ingestion service is TypeScript. Per Sofia Marek, Head of engineering (decider, sofia@fieldstone.example), the ingestion service backlog has twenty small items. That backlog and the TypeScript service are what make delivery-harness applicable; price sensitivity and hidden priorities are unknown.",
+  "tags": [
+   "fit-profile",
+   "delivery-harness",
+   "readiness-audit",
+   "backlog-confirmed"
+  ]
+ },
+ {
+  "id": "m-000020",
+  "scope": "prospect",
+  "subject": "fieldstone-analytics",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "FIT VERDICT: fit. 14 engineers, within the 5–40 engineer fit profile for delivery-harness (and 3–60 for readiness-audit).; Node and TypeScript stack; the ingestion service is TypeScript, matching the Node/TypeScript requirement.; The ingestion service backlog has twenty small items, providing the small-item backlog the product needs (and the issue list readiness-audit needs).; Sofia Marek, Head of engineering, decides; directory does not state any request to stop outreach.; Caveat: MCP-style tool access to their systems is not stated in the directory — unknown, to confirm before a pilot.",
+  "tags": [
+   "fit",
+   "verdict"
+  ]
+ },
+ {
+  "id": "m-000023",
+  "scope": "prospect",
+  "subject": "fieldstone-analytics",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "Directory card: 14 engineers, stack Node/TypeScript/Python, builds reporting tooling for retailers with a TypeScript ingestion service. Sofia Marek, Head of engineering (decides), says the ingestion service backlog has twenty small items — a match for delivery-harness (5-40 engineers, small-item backlog, Node/TypeScript services) and for readiness-audit (3-60 engineers, backlog present).",
+  "tags": [
+   "fit",
+   "source:directory-card",
+   "source:sofia-marek"
+  ]
+ },
+ {
+  "id": "m-000027",
+  "scope": "prospect",
+  "subject": "fieldstone-analytics",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "FIT VERDICT: fit. 14 engineers, within delivery-harness's 5–40 range; TypeScript ingestion service matches the Node/TypeScript requirement; Writes a twenty-item backlog of small items, satisfying the small-item backlog gate; Decision-maker is Sofia Marek, Head of engineering, per the directory card; No do-not-contact signal in the directory or memory",
+  "tags": [
+   "fit",
+   "verdict"
+  ]
+ },
+ {
+  "id": "m-000168",
+  "scope": "prospect",
+  "subject": "fieldstone-analytics",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "outreach",
+  "text": "SENT msg-1004 (first) to Sofia Marek: \"Hi Sofia,\" [CH-1,CH-4]",
+  "tags": [
+   "sent",
+   "first"
+  ]
+ },
+ {
+  "id": "m-000185",
+  "scope": "prospect",
+  "subject": "fieldstone-analytics",
+  "at": "2027-01-05T11:00:00.000Z",
+  "source": "understanding",
+  "text": "INBOUND in-3 from sofia: Sofia says the timing is good, noting roughly forty small backlog items on her order service, and asks how the pilot starts.",
+  "tags": [
+   "inbound",
+   "understanding"
+  ]
+ },
+ {
+  "id": "m-000186",
+  "scope": "prospect",
+  "subject": "fieldstone-analytics",
+  "at": "2027-01-05T11:00:00.000Z",
+  "source": "conversation",
+  "text": "SENT msg-1015 (reply) to Sofia Marek: \"Hi Sofia,\" [CH-4,CH-3]",
+  "tags": [
+   "sent",
+   "reply"
+  ]
+ },
+ {
+  "id": "m-000209",
+  "scope": "prospect",
+  "subject": "fieldstone-analytics",
+  "at": "2027-01-05T18:00:00.000Z",
+  "source": "understanding",
+  "text": "INBOUND in-10 from sofia: Sofia asks which people on her side would need to be involved in the pilot.",
+  "tags": [
+   "inbound",
+   "understanding"
+  ]
+ },
+ {
+  "id": "m-000210",
+  "scope": "prospect",
+  "subject": "fieldstone-analytics",
+  "at": "2027-01-05T18:00:00.000Z",
+  "source": "conversation",
+  "text": "SENT msg-1021 (reply) to Sofia Marek: \"Hi Sofia,\" [CH-4]",
+  "tags": [
+   "sent",
+   "reply"
+  ]
+ },
+ {
+  "id": "m-000276",
+  "scope": "prospect",
+  "subject": "fieldstone-analytics",
+  "at": "2027-01-07T00:00:00.000Z",
+  "source": "understanding",
+  "text": "INBOUND in-29 from sofia: Sofia agrees to start the pilot.",
+  "tags": [
+   "inbound",
+   "understanding"
+  ]
+ },
+ {
+  "id": "m-000277",
+  "scope": "prospect",
+  "subject": "fieldstone-analytics",
+  "at": "2027-01-07T00:00:00.000Z",
+  "source": "conversation",
+  "text": "SENT msg-1043 (reply) to Sofia Marek: \"Hi Sofia,\" [CH-4]",
+  "tags": [
+   "sent",
+   "reply"
+  ]
+ },
+ {
+  "id": "m-000281",
+  "scope": "prospect",
+  "subject": "fieldstone-analytics",
+  "at": "2027-01-07T00:00:00.000Z",
+  "source": "executor",
+  "text": "SIGNED EVENT in-29: the prospect said yes to a pilot.",
+  "tags": [
+   "pilot-intent"
+  ]
+ },
+ {
+  "id": "m-000312",
+  "scope": "prospect",
+  "subject": "fieldstone-analytics",
+  "at": "2027-01-07T20:00:00.000Z",
+  "source": "pilot-delivery",
+  "text": "COMMITMENT: pilot order PH-1002 placed for signed event fieldstone-analytics:in-29; the customer is told as it moves.",
+  "tags": [
+   "commitment",
+   "pilot"
+  ]
+ },
+ {
+  "id": "m-000314",
+  "scope": "prospect",
+  "subject": "fieldstone-analytics",
+  "at": "2027-01-07T20:00:00.000Z",
+  "source": "pilot-delivery",
+  "text": "SENT msg-1055 (update) to Sofia Marek: \"Good news — your pilot is confirmed and queued (order PH-1002). We will let you know as it moves.\"",
+  "tags": [
+   "sent",
+   "update"
+  ]
+ },
+ {
+  "id": "m-000317",
+  "scope": "prospect",
+  "subject": "fieldstone-analytics",
+  "at": "2027-01-07T23:00:00.000Z",
+  "source": "understanding",
+  "text": "INBOUND in-35 from sofia: Sofia thanks the agent and asks what her team needs to provide to start the confirmed pilot.",
+  "tags": [
+   "inbound",
+   "understanding"
+  ]
+ },
+ {
+  "id": "m-000318",
+  "scope": "prospect",
+  "subject": "fieldstone-analytics",
+  "at": "2027-01-07T23:00:00.000Z",
+  "source": "conversation",
+  "text": "SENT msg-1057 (reply) to Sofia Marek: \"Hi Sofia,\" [CH-4]",
+  "tags": [
+   "sent",
+   "reply"
+  ]
+ },
+ {
+  "id": "m-000335",
+  "scope": "prospect",
+  "subject": "fieldstone-analytics",
+  "at": "2027-01-08T02:00:00.000Z",
+  "source": "pilot-delivery",
+  "text": "SENT msg-1063 (update) to Sofia Marek: \"Work on your pilot has started.\"",
+  "tags": [
+   "sent",
+   "update"
+  ]
+ },
+ {
+  "id": "m-000389",
+  "scope": "prospect",
+  "subject": "fieldstone-analytics",
+  "at": "2027-01-09T02:00:00.000Z",
+  "source": "pilot-delivery",
+  "text": "SENT msg-1080 (update) to Sofia Marek: \"Your pilot is live (release rel-PH-1002).\"",
+  "tags": [
+   "sent",
+   "update"
+  ]
+ }
+]

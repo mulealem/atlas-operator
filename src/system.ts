@@ -276,10 +276,12 @@ export class OperatorSystem {
 
   describe(): Record<string, unknown> {
     return {
+      ok: true,
       name: "atlas-operator",
       version: "1.0.0",
-      role: "operator agent: runs sales for the owner's registered products",
+      contract_version: "1",
       contract: "operator@1.0.0",
+      role: "operator agent: runs sales for the owner's registered products",
       products: this.regs.products.map((p) => ({ id: p.id, version: p.version, price_usd: p.offer.price_usd ?? p.offer.pilot_price_usd, channel: p.channel.kind })),
       agents: this.regs.agents.map((a) => ({ id: a.id, version: a.version, role: a.role })),
       model: this.regs.agents[0]?.model,
@@ -333,7 +335,9 @@ export class OperatorSystem {
     await pumping;
     const result = (item?.result ?? {}) as Record<string, unknown>;
     return {
+      ok: item?.state !== "failed",
       accepted: item?.state !== "failed",
+      status: item?.state === "failed" ? "failed" : !isNew ? "duplicate" : "handled",
       event_id: ev.id,
       delivered: isNew && item?.state === "done",
       duplicate: !isNew,
@@ -372,11 +376,17 @@ export class OperatorSystem {
     const pilots = rows.filter((r) => ["pilot_ordered", "pilot_live"].includes(r.stage)).length;
     return {
       ok: !this.killEngaged,
+      status: this.killEngaged ? "stopped" : "running",
       virtual_now: this.now,
       day: this.vday(),
       week: this.vweek(),
       kill_switch: this.killEngaged ? "engaged" : "released",
-      goal: { ...this.regs.owner().goal.measure, so_far: { qualified_calls: calls, paid_pilots: pilots } },
+      goal: {
+        text: this.regs.owner().goal.statement,
+        measure: this.regs.owner().goal.measure.name,
+        ...this.regs.owner().goal.measure,
+        so_far: { qualified_calls: calls, paid_pilots: pilots },
+      },
       pipeline: rows.reduce<Record<string, number>>((a, r) => ((a[r.stage] = (a[r.stage] ?? 0) + 1), a), {}),
       prospects: Object.fromEntries(rows.map((r) => [r.prospect, `${r.stage}${r.doNotContact ? " (do-not-contact)" : ""}${r.handoffReason ? ` — ${r.handoffReason}` : ""}`])),
       approvals_waiting: this.ledger.approvals.waiting().map((i) => i.key),
@@ -1542,6 +1552,8 @@ export class OperatorSystem {
     const msg = this.channel ? this.ledger.mail.record({ ...draft, id: (await this.channel.send(draft)).id }) : await this.ledger.send(draft);
     this.threads.append(input.prospect, { direction: "out", at, person: person?.id ?? input.person, text: input.body, messageId: msg.id, claims: input.claims });
     this.memory.append("prospect", input.prospect, `SENT ${msg.id} (${input.kind}) to ${person?.name ?? input.person}: "${firstLine(input.body)}"${input.claims.length ? ` [${input.claims.join(",")}]` : ""}`, { source: input.agent, at, tags: ["sent", input.kind] });
+    // A first message to a prospect no agent gave a contact yet: the executor is the setter, on the record.
+    if (input.outreach && !this.pipelineRow(input.prospect).contact && person?.id) this.setContact(input.prospect, person.id, "executor", at);
     const row = this.pipelineRow(input.prospect);
     if (input.outreach) {
       this.pipelineUpdate({

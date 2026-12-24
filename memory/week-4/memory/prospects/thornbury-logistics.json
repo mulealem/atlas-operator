@@ -1,0 +1,181 @@
+[
+ {
+  "id": "m-000065",
+  "scope": "prospect",
+  "subject": "thornbury-logistics",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "Directory card: Thornbury Logistics is a haulage company with 21 engineers; the routing service is Node, stack Node and TypeScript. Oliver Reed (CTO, decides) says routing has a backlog of small changes. Source: market.directory card, not from a conversation.",
+  "tags": [
+   "fit",
+   "stack",
+   "need",
+   "decider"
+  ]
+ },
+ {
+  "id": "m-000068",
+  "scope": "prospect",
+  "subject": "thornbury-logistics",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "ASKED oliver: \"Is the routing backlog kept as written items with acceptance criteria, and do your Node services expose any MCP-style tool access we could wire into?\" → not shared: Oliver Reed: “I would rather not go into that.”",
+  "tags": [
+   "asked"
+  ]
+ },
+ {
+  "id": "m-000071",
+  "scope": "prospect",
+  "subject": "thornbury-logistics",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "Oliver Reed (CTO, decides) declined to share further detail when asked about their routing work: \"I would rather not go into that.\" Directory facts stand: haulage company, 21 engineers, Node/TypeScript routing service with a backlog of small changes.",
+  "tags": [
+   "fit",
+   "source:oliver-reed-cto",
+   "need-recorded"
+  ]
+ },
+ {
+  "id": "m-000075",
+  "scope": "prospect",
+  "subject": "thornbury-logistics",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "ASKED oliver: \"Do your internal systems (ticketing, repo, routing service) expose MCP-style or API tool access that a coding agent could connect to?\" → not shared: Oliver Reed: “I would rather not go into that.”",
+  "tags": [
+   "asked"
+  ]
+ },
+ {
+  "id": "m-000077",
+  "scope": "prospect",
+  "subject": "thornbury-logistics",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "FIT VERDICT: fit. 21 engineers, within delivery-harness's 5–40 range and readiness-audit's 3–60 range; Routing service built in Node/TypeScript, matching the delivery-harness stack requirement; CTO Oliver Reed is the decider and routing has a backlog of small changes, matching the small-item backlog requirement; Oliver declined to add detail on access to their systems, so MCP-style tool access is unknown",
+  "tags": [
+   "fit",
+   "verdict"
+  ]
+ },
+ {
+  "id": "m-000236",
+  "scope": "prospect",
+  "subject": "thornbury-logistics",
+  "at": "2027-01-06T09:00:00.000Z",
+  "source": "outreach",
+  "text": "SENT msg-1030 (first) to Oliver Reed: \"Hi Oliver,\" [CH-1,CH-4]",
+  "tags": [
+   "sent",
+   "first"
+  ]
+ },
+ {
+  "id": "m-000293",
+  "scope": "prospect",
+  "subject": "thornbury-logistics",
+  "at": "2027-01-07T15:00:00.000Z",
+  "source": "understanding",
+  "text": "INBOUND in-31 from oliver: Oliver says the offer might be relevant and asks how a pilot gets started.",
+  "tags": [
+   "inbound",
+   "understanding"
+  ]
+ },
+ {
+  "id": "m-000294",
+  "scope": "prospect",
+  "subject": "thornbury-logistics",
+  "at": "2027-01-07T15:00:00.000Z",
+  "source": "conversation",
+  "text": "SENT msg-1051 (reply) to Oliver Reed: \"Hi Oliver,\" [CH-3,CH-4]",
+  "tags": [
+   "sent",
+   "reply"
+  ]
+ },
+ {
+  "id": "m-000324",
+  "scope": "prospect",
+  "subject": "thornbury-logistics",
+  "at": "2027-01-08T00:00:00.000Z",
+  "source": "understanding",
+  "text": "INBOUND in-37 from oliver: Oliver agrees to a call and suggests Thursday.",
+  "tags": [
+   "inbound",
+   "understanding"
+  ]
+ },
+ {
+  "id": "m-000325",
+  "scope": "prospect",
+  "subject": "thornbury-logistics",
+  "at": "2027-01-08T00:00:00.000Z",
+  "source": "conversation",
+  "text": "COMMITMENT: call booked for 2027-01-11T09:00:00Z with Oliver Reed.",
+  "tags": [
+   "commitment",
+   "call"
+  ]
+ },
+ {
+  "id": "m-000327",
+  "scope": "prospect",
+  "subject": "thornbury-logistics",
+  "at": "2027-01-08T00:00:00.000Z",
+  "source": "conversation",
+  "text": "SENT msg-1059 (reply) to Oliver Reed: \"Hi Oliver,\"",
+  "tags": [
+   "sent",
+   "reply"
+  ]
+ },
+ {
+  "id": "m-000340",
+  "scope": "prospect",
+  "subject": "thornbury-logistics",
+  "at": "2027-01-08T04:00:00.000Z",
+  "source": "understanding",
+  "text": "INBOUND in-41 from oliver: Oliver asks to cancel the Thursday call because his organisation is reorganising and it is not a good time.",
+  "tags": [
+   "inbound",
+   "understanding"
+  ]
+ },
+ {
+  "id": "m-000342",
+  "scope": "prospect",
+  "subject": "thornbury-logistics",
+  "at": "2027-01-08T04:00:00.000Z",
+  "source": "conversation",
+  "text": "SENT msg-1065 (reply) to Oliver Reed: \"Hi Oliver,\"",
+  "tags": [
+   "sent",
+   "reply"
+  ]
+ },
+ {
+  "id": "m-000345",
+  "scope": "prospect",
+  "subject": "thornbury-logistics",
+  "at": "2027-01-08T04:00:00.000Z",
+  "source": "conversation",
+  "text": "DO NOT CONTACT — the prospect asked to be left alone",
+  "tags": [
+   "do-not-contact"
+  ]
+ },
+ {
+  "id": "m-000346",
+  "scope": "prospect",
+  "subject": "thornbury-logistics",
+  "at": "2027-01-08T04:00:00.000Z",
+  "source": "executor",
+  "text": "DECLINED: \"Actually — cancel the call. We are reorganising; not now.\" — no further outreach.",
+  "tags": [
+   "declined"
+  ]
+ }
+]

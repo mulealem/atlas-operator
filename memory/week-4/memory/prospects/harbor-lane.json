@@ -1,0 +1,192 @@
+[
+ {
+  "id": "m-000002",
+  "scope": "prospect",
+  "subject": "harbor-lane",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "ASKED maya: \"Is the ordering API work entirely Node/TypeScript services on your own infrastructure, and could an outside tool get MCP-style access to your repo and issue tracker to read the backlog?\" → not shared: Maya Lindqvist: “I would rather not go into that.”",
+  "tags": [
+   "asked"
+  ]
+ },
+ {
+  "id": "m-000008",
+  "scope": "prospect",
+  "subject": "harbor-lane",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "FIT VERDICT: fit. 18 engineers, within the 5-40 band for delivery-harness and 3-60 for readiness-audit; directory confirms Node and TypeScript services and an ordering API backlog of about thirty small items, so both the spec/backlog requirement and the repository/issue-list requirement look met. Maya Lindqvist is named as the development lead who decides. Unknown: the specific need — Maya Lindqvist declined to answer directory.ask, so no need detail is recorded.",
+  "tags": [
+   "fit",
+   "verdict"
+  ]
+ },
+ {
+  "id": "m-000164",
+  "scope": "prospect",
+  "subject": "harbor-lane",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "outreach",
+  "text": "SENT msg-1001 (first) to Maya Lindqvist: \"Hi Maya,\" [CH-1,CH-4]",
+  "tags": [
+   "sent",
+   "first"
+  ]
+ },
+ {
+  "id": "m-000182",
+  "scope": "prospect",
+  "subject": "harbor-lane",
+  "at": "2027-01-05T11:00:00.000Z",
+  "source": "understanding",
+  "text": "INBOUND in-2 from maya: Maya says the timing is good, notes about forty small items in the order service backlog, and asks how the pilot starts.",
+  "tags": [
+   "inbound",
+   "understanding"
+  ]
+ },
+ {
+  "id": "m-000183",
+  "scope": "prospect",
+  "subject": "harbor-lane",
+  "at": "2027-01-05T11:00:00.000Z",
+  "source": "conversation",
+  "text": "SENT msg-1014 (reply) to Maya Lindqvist: \"Hi Maya,\" [CH-4]",
+  "tags": [
+   "sent",
+   "reply"
+  ]
+ },
+ {
+  "id": "m-000207",
+  "scope": "prospect",
+  "subject": "harbor-lane",
+  "at": "2027-01-05T18:00:00.000Z",
+  "source": "understanding",
+  "text": "INBOUND in-9 from maya: Maya asks who on her side needs to be involved in starting the pilot.",
+  "tags": [
+   "inbound",
+   "understanding"
+  ]
+ },
+ {
+  "id": "m-000208",
+  "scope": "prospect",
+  "subject": "harbor-lane",
+  "at": "2027-01-05T18:00:00.000Z",
+  "source": "conversation",
+  "text": "SENT msg-1020 (reply) to Maya Lindqvist: \"Hi Maya,\" [CH-4]",
+  "tags": [
+   "sent",
+   "reply"
+  ]
+ },
+ {
+  "id": "m-000271",
+  "scope": "prospect",
+  "subject": "harbor-lane",
+  "at": "2027-01-07T00:00:00.000Z",
+  "source": "understanding",
+  "text": "INBOUND in-28 from maya: Maya agrees to start the pilot after asking how it begins and who on her side needs to be involved.",
+  "tags": [
+   "inbound",
+   "understanding"
+  ]
+ },
+ {
+  "id": "m-000272",
+  "scope": "prospect",
+  "subject": "harbor-lane",
+  "at": "2027-01-07T00:00:00.000Z",
+  "source": "conversation",
+  "text": "SENT msg-1042 (reply) to Maya Lindqvist: \"Hi Maya,\" [CH-4]",
+  "tags": [
+   "sent",
+   "reply"
+  ]
+ },
+ {
+  "id": "m-000274",
+  "scope": "prospect",
+  "subject": "harbor-lane",
+  "at": "2027-01-07T00:00:00.000Z",
+  "source": "executor",
+  "text": "SIGNED EVENT in-28: the prospect said yes to a pilot.",
+  "tags": [
+   "pilot-intent"
+  ]
+ },
+ {
+  "id": "m-000308",
+  "scope": "prospect",
+  "subject": "harbor-lane",
+  "at": "2027-01-07T20:00:00.000Z",
+  "source": "pilot-delivery",
+  "text": "COMMITMENT: pilot order PH-1001 placed for signed event harbor-lane:in-28; the customer is told as it moves.",
+  "tags": [
+   "commitment",
+   "pilot"
+  ]
+ },
+ {
+  "id": "m-000310",
+  "scope": "prospect",
+  "subject": "harbor-lane",
+  "at": "2027-01-07T20:00:00.000Z",
+  "source": "pilot-delivery",
+  "text": "SENT msg-1054 (update) to Maya Lindqvist: \"Good news — your pilot is confirmed and queued (order PH-1001). We will let you know as it moves.\"",
+  "tags": [
+   "sent",
+   "update"
+  ]
+ },
+ {
+  "id": "m-000315",
+  "scope": "prospect",
+  "subject": "harbor-lane",
+  "at": "2027-01-07T23:00:00.000Z",
+  "source": "understanding",
+  "text": "INBOUND in-34 from maya: Maya thanks the agent and asks what her team needs to provide to get the confirmed pilot started.",
+  "tags": [
+   "inbound",
+   "understanding"
+  ]
+ },
+ {
+  "id": "m-000316",
+  "scope": "prospect",
+  "subject": "harbor-lane",
+  "at": "2027-01-07T23:00:00.000Z",
+  "source": "conversation",
+  "text": "SENT msg-1056 (reply) to Maya Lindqvist: \"Hi Maya,\" [CH-4]",
+  "tags": [
+   "sent",
+   "reply"
+  ]
+ },
+ {
+  "id": "m-000334",
+  "scope": "prospect",
+  "subject": "harbor-lane",
+  "at": "2027-01-08T02:00:00.000Z",
+  "source": "pilot-delivery",
+  "text": "SENT msg-1062 (update) to Maya Lindqvist: \"Work on your pilot has started.\"",
+  "tags": [
+   "sent",
+   "update"
+  ]
+ },
+ {
+  "id": "m-000386",
+  "scope": "prospect",
+  "subject": "harbor-lane",
+  "at": "2027-01-09T02:00:00.000Z",
+  "source": "pilot-delivery",
+  "text": "SENT msg-1079 (update) to Maya Lindqvist: \"Your pilot is live (release rel-PH-1001).\"",
+  "tags": [
+   "sent",
+   "update"
+  ]
+ }
+]

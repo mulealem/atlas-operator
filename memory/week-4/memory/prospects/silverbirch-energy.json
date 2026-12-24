@@ -1,0 +1,110 @@
+[
+ {
+  "id": "m-000040",
+  "scope": "prospect",
+  "subject": "silverbirch-energy",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "ASKED greta: \"For the billing backlog, do you work from written specs or a ticket backlog, and can a vendor's tooling get MCP-style API access to your billing and issue-tracker systems?\" → not shared: Greta Holm: “I would rather not go into that.”",
+  "tags": [
+   "asked"
+  ]
+ },
+ {
+  "id": "m-000042",
+  "scope": "prospect",
+  "subject": "silverbirch-energy",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "Greta Holm (Head of platform, greta@silverbirch.example) declined on directory.ask to discuss further details of the billing backlog or spec status — need beyond 'billing runs on Node with a long backlog' is unknown.",
+  "tags": [
+   "unknown-need",
+   "greta-holm"
+  ]
+ },
+ {
+  "id": "m-000047",
+  "scope": "prospect",
+  "subject": "silverbirch-energy",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "Per the market directory card: Silverbirch Energy is a metering company with about 20 engineers; its billing service runs on Node (stack also includes Python) and carries a long backlog. Greta Holm, Head of platform, is the decider (greta@silverbirch.example). No spec, MCP-style tool access, or read-only vs. write scope was confirmed either way.",
+  "tags": [
+   "directory-fact",
+   "stack",
+   "need"
+  ]
+ },
+ {
+  "id": "m-000052",
+  "scope": "prospect",
+  "subject": "silverbirch-energy",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "FIT VERDICT: fit. 20 engineers (within 5–40); billing service is Node, matching the Node/TypeScript requirement; Greta Holm, Head of platform, decides and confirms a long backlog that can serve as small-item work; no do-not-contact signal in the directory.",
+  "tags": [
+   "fit",
+   "verdict"
+  ]
+ },
+ {
+  "id": "m-000055",
+  "scope": "prospect",
+  "subject": "silverbirch-energy",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "Directory card says Greta Holm, Head of platform, decides; billing service runs on Node with a long backlog. Stack: Node, Python. 20 engineers.",
+  "tags": [
+   "research",
+   "fit"
+  ]
+ },
+ {
+  "id": "m-000058",
+  "scope": "prospect",
+  "subject": "silverbirch-energy",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "FIT VERDICT: fit. 20 engineers, within delivery-harness's 5–40 range; Billing service is Node, matching the Node/TypeScript requirement; Greta Holm (Head of platform) decides and reports a long backlog, giving the small-item backlog access point; No stop-outreach request in the directory; do_not_contact not set",
+  "tags": [
+   "fit",
+   "verdict"
+  ]
+ },
+ {
+  "id": "m-000178",
+  "scope": "prospect",
+  "subject": "silverbirch-energy",
+  "at": "2027-01-05T09:00:00.000Z",
+  "source": "outreach",
+  "text": "SENT msg-1010 (first) to Greta Holm: \"Hi Greta,\" [CH-1,CH-4]",
+  "tags": [
+   "sent",
+   "first"
+  ]
+ },
+ {
+  "id": "m-000411",
+  "scope": "prospect",
+  "subject": "silverbirch-energy",
+  "at": "2027-01-10T09:00:00.000Z",
+  "source": "outreach",
+  "text": "SENT msg-1087 (followup) to Greta Holm: \"Hi Greta,\" [CH-1,CH-3]",
+  "tags": [
+   "sent",
+   "followup"
+  ]
+ },
+ {
+  "id": "m-000436",
+  "scope": "prospect",
+  "subject": "silverbirch-energy",
+  "at": "2027-01-14T09:00:00.000Z",
+  "source": "outreach",
+  "text": "SENT msg-1098 (followup) to Greta Holm: \"Hi Greta,\"",
+  "tags": [
+   "sent",
+   "followup"
+  ]
+ }
+]

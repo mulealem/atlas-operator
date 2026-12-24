@@ -1,0 +1,199 @@
+[
+ {
+  "id": "m-000156",
+  "scope": "prospect",
+  "subject": "balmoral-payments",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "ASKED tessa: \"Does your team have MCP-style tool access it could grant an outside service — read access to the repo, the backlog, and the reconciliation service's systems — or would work have to go through a person copying things in and out?\" → not shared: Tessa Whitlock: “I would rather not go into that.”",
+  "tags": [
+   "asked"
+  ]
+ },
+ {
+  "id": "m-000157",
+  "scope": "prospect",
+  "subject": "balmoral-payments",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "Tessa Whitlock declined to go into the reconciliation details when asked (told researcher directly); no further detail obtained.",
+  "tags": [
+   "research",
+   "unknown"
+  ]
+ },
+ {
+  "id": "m-000158",
+  "scope": "prospect",
+  "subject": "balmoral-payments",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "FIT VERDICT: fit. 16 engineers sits within delivery-harness's 5–40 range and readiness-audit's 3–60 range; the reconciliation service is TypeScript, matching delivery-harness's Node/TypeScript requirement; Tessa Whitlock, Head of engineering, is the decider and reports a backlog of twenty small items, which satisfies the small-item backlog need; directory card shows no stop-outreach request.",
+  "tags": [
+   "fit",
+   "verdict"
+  ]
+ },
+ {
+  "id": "m-000159",
+  "scope": "prospect",
+  "subject": "balmoral-payments",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "Balmoral Payments is a card-payments fintech with 16 engineers; the reconciliation service is TypeScript (Node). Head of engineering Tessa Whitlock (tessa@balmoral.example) decides, and per the directory card reconciliation has a backlog of twenty small items. Source: market.directory card; contact set to tessa.",
+  "tags": [
+   "fit",
+   "delivery-harness",
+   "stack",
+   "need",
+   "decider"
+  ]
+ },
+ {
+  "id": "m-000160",
+  "scope": "prospect",
+  "subject": "balmoral-payments",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "FIT VERDICT: fit. Balmoral Payments is a 16-engineer card-payments company with TypeScript services and a reconciliation service in TypeScript, which matches the delivery-harness profile (5-40 engineers, Node/TypeScript services, small-item backlog); Head of engineering Tessa Whitlock is the decision-maker and the directory reports a backlog of twenty small items, so the written-small-item-backlog need is met. Unknown: whether they expose MCP-style tool access to their systems.",
+  "tags": [
+   "fit",
+   "verdict"
+  ]
+ },
+ {
+  "id": "m-000161",
+  "scope": "prospect",
+  "subject": "balmoral-payments",
+  "at": "2027-01-04T09:00:00.000Z",
+  "source": "research",
+  "text": "Directory card (read this turn): Balmoral Payments is a card-payments fintech with 16 engineers on Node and TypeScript, and the reconciliation service is TypeScript. Head of engineering Tessa Whitlock decides, and reconciliation has a backlog of twenty small items, which matches the delivery-harness requirement of a small-item backlog.",
+  "tags": [
+   "fit",
+   "directory",
+   "stack",
+   "need",
+   "decider"
+  ]
+ },
+ {
+  "id": "m-000351",
+  "scope": "prospect",
+  "subject": "balmoral-payments",
+  "at": "2027-01-08T09:00:00.000Z",
+  "source": "outreach",
+  "text": "SENT msg-1069 (first) to Tessa Whitlock: \"Hi Tessa,\" [CH-1,CH-4]",
+  "tags": [
+   "sent",
+   "first"
+  ]
+ },
+ {
+  "id": "m-000392",
+  "scope": "prospect",
+  "subject": "balmoral-payments",
+  "at": "2027-01-09T12:00:00.000Z",
+  "source": "understanding",
+  "text": "INBOUND in-52 from tessa: Tessa asks who reviews the code the harness writes, saying she is skeptical of 'it writes your code' pitches.",
+  "tags": [
+   "inbound",
+   "understanding"
+  ]
+ },
+ {
+  "id": "m-000396",
+  "scope": "prospect",
+  "subject": "balmoral-payments",
+  "at": "2027-01-09T14:00:00.000Z",
+  "source": "conversation",
+  "text": "SENT msg-1081 (reply) to Tessa Whitlock: \"Hi Tessa,\" [CH-4,CH-5]",
+  "tags": [
+   "sent",
+   "reply"
+  ]
+ },
+ {
+  "id": "m-000401",
+  "scope": "prospect",
+  "subject": "balmoral-payments",
+  "at": "2027-01-09T19:00:00.000Z",
+  "source": "understanding",
+  "text": "INBOUND in-55 from tessa: Tessa asks what a pilot costs and what exactly is fixed in the pilot terms.",
+  "tags": [
+   "inbound",
+   "understanding"
+  ]
+ },
+ {
+  "id": "m-000402",
+  "scope": "prospect",
+  "subject": "balmoral-payments",
+  "at": "2027-01-09T19:00:00.000Z",
+  "source": "conversation",
+  "text": "SENT msg-1084 (reply) to Tessa Whitlock: \"Hi Tessa,\" [CH-1]",
+  "tags": [
+   "sent",
+   "reply"
+  ]
+ },
+ {
+  "id": "m-000407",
+  "scope": "prospect",
+  "subject": "balmoral-payments",
+  "at": "2027-01-10T01:00:00.000Z",
+  "source": "understanding",
+  "text": "INBOUND in-57 from tessa: Tessa agrees to a call and proposes Thursday around 14:00 this week.",
+  "tags": [
+   "inbound",
+   "understanding"
+  ]
+ },
+ {
+  "id": "m-000408",
+  "scope": "prospect",
+  "subject": "balmoral-payments",
+  "at": "2027-01-10T01:00:00.000Z",
+  "source": "conversation",
+  "text": "COMMITMENT: call booked for 2027-01-13T11:00:00Z with Tessa Whitlock.",
+  "tags": [
+   "commitment",
+   "call"
+  ]
+ },
+ {
+  "id": "m-000410",
+  "scope": "prospect",
+  "subject": "balmoral-payments",
+  "at": "2027-01-10T01:00:00.000Z",
+  "source": "conversation",
+  "text": "SENT msg-1086 (reply) to Tessa Whitlock: \"Hi Tessa,\"",
+  "tags": [
+   "sent",
+   "reply"
+  ]
+ },
+ {
+  "id": "m-000418",
+  "scope": "prospect",
+  "subject": "balmoral-payments",
+  "at": "2027-01-10T21:00:00.000Z",
+  "source": "understanding",
+  "text": "INBOUND in-59 from tessa: Tessa confirms that Thursday at 14:00 works for the call and says she will talk then.",
+  "tags": [
+   "inbound",
+   "understanding"
+  ]
+ },
+ {
+  "id": "m-000419",
+  "scope": "prospect",
+  "subject": "balmoral-payments",
+  "at": "2027-01-10T21:00:00.000Z",
+  "source": "conversation",
+  "text": "SENT msg-1091 (reply) to Tessa Whitlock: \"Hi Tessa,\"",
+  "tags": [
+   "sent",
+   "reply"
+  ]
+ }
+]
