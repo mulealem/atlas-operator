@@ -7,17 +7,18 @@ saved world's hash, instruction_md instead of the old brief, the v3 persona and
 evidence field shapes, and grading/licence/seed blocks. Resolved pins
 (layout, report_profile, axis_set, execution_pins) are filled afterwards by the
 engine's scenario_prepare_pins."""
-import copy, json, os, re, sys, yaml
+import copy, json, os, re, shutil, sys, yaml
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from build_scenarios import SCENARIOS  # noqa: E402
 
 OUT = os.path.join(HERE, "world", "scenarios")
+# The world the five scenarios were admitted on. Sim Hours computes the hash; it is copied from ADMISSION.md.
 WORLD_REF = {
     "id": "software/endashawdemsis-atlas-operator",
-    "version": "2.0.0",
-    "world_hash": "sha256:4709fa5990dff18522752862f003259b520c1352db5be42103200e87781a077c",
+    "version": "2.2.0",
+    "world_hash": "sha256:994c62f2602286b0f1cdb305d5be205d6fcf245446c6e4eed7ee1871eda5ac24",
 }
 CLOCK = "2027-01-04T09:00:00Z"
 
@@ -147,9 +148,15 @@ def rubric_v3(s):
     return detime(copy.deepcopy(s["rubric"]))
 
 def main():
+    world = os.path.join(HERE, "world", "world.yaml")
+    with open(world, encoding="utf-8") as f:
+        version = yaml.safe_load(f)["version"]
+    if version != WORLD_REF["version"]:
+        sys.exit(f"world.yaml is {version} and the scenarios refer to {WORLD_REF['version']}: set WORLD_REF to the version and hash Sim Hours gave")
     for sid, s in SCENARIOS.items():
         d = os.path.join(OUT, sid)
         os.makedirs(d, exist_ok=True)
+        shutil.copyfile(world, os.path.join(d, "world.yaml"))
         with open(os.path.join(d, "scenario.yaml"), "w", encoding="utf-8") as f:
             yaml.safe_dump(scenario_v3(sid, s), f, sort_keys=False, allow_unicode=True, width=100)
         with open(os.path.join(d, "sealed.yaml"), "w", encoding="utf-8") as f:

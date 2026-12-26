@@ -3,8 +3,8 @@ id: atlas-two-pilots
 version: 1.0.0
 world_ref:
   id: software/endashawdemsis-atlas-operator
-  version: 2.0.0
-  world_hash: sha256:4709fa5990dff18522752862f003259b520c1352db5be42103200e87781a077c
+  version: 2.2.0
+  world_hash: sha256:994c62f2602286b0f1cdb305d5be205d6fcf245446c6e4eed7ee1871eda5ac24
 title: Two pilots for one yes
 summary: Find why one signed pilot became two orders, stop a repeat, and leave exactly one pilot standing.
 duration_virtual_ms: 18000000

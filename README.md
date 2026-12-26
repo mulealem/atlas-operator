@@ -230,8 +230,8 @@ cd interim
 python3 -I build_world.py && python3 -I build_scenarios_v3.py && python3 -I pack.py
 ```
 
-`lint.py` checks the result against Sim Hours' own unit catalogue, which is not part
-of this repository; set `SIMHOURS_CATALOG` to its `catalog.json` to run it.
+`lint.py` belongs to the first draft: it reads that older format only. The five scenarios
+were checked by Sim Hours itself (`interim/ADMISSION.md`).
 
 ## Credit
 

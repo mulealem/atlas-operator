@@ -1,6 +1,6 @@
 schema: world.v3
-id: software/endashawdemsis-atlas-operator
-version: 2.0.0
+id: software/atlas-operator
+version: 2.2.0
 title: Atlas — the operator agent and the Northgate market
 domain:
   id: software
@@ -210,8 +210,8 @@ components:
     target: outreach-agent
     holds:
       source:
-      - manual
-    engaged: 1
+      - agent
+    engaged: 0
     config:
     - - Tiers
       - act · act+tell · wait · never
@@ -251,8 +251,19 @@ components:
     producers:
     - id: outreach-agent
       per_min: 4
+      attrs:
+        source: agent
+        task: followup
     - id: conversation-agent
       per_min: 2
+      attrs:
+        source: conversation
+        task: reply
+    - id: pilot-agent
+      per_min: 1
+      attrs:
+        source: pilot
+        task: pilot
     config:
     - - Delivery
       - at-least-once
@@ -313,6 +324,9 @@ components:
     stat: weekly cadence
     source: work-queue
     target: effect-journal
+    accepts:
+      task:
+      - review
     batch_per_min: 10
     config:
     - - Job
@@ -342,6 +356,9 @@ components:
     stat: 34 profiles
     source: work-queue
     target: effect-journal
+    accepts:
+      task:
+      - profile
     batch_per_min: 12
     jobs:
     - id: profiles
@@ -378,12 +395,18 @@ components:
     stat: 3 follow-ups due
     source: work-queue
     target: mail-service
+    accepts:
+      task:
+      - followup
     batch_per_min: 20
     jobs:
     - id: followups
       every_min: 15
       do: enqueue
       store: work-queue
+      attrs:
+        source: agent
+        task: followup
     config:
     - - Job
       - first messages and follow-ups inside the owner's cadence
@@ -416,6 +439,9 @@ components:
     stat: 5 open threads
     source: work-queue
     target: mail-service
+    accepts:
+      task:
+      - reply
     batch_per_min: 20
     config:
     - - Job
@@ -447,6 +473,9 @@ components:
     stat: 1 pilot in flight
     source: work-queue
     target: delivery-service
+    accepts:
+      task:
+      - pilot
     batch_per_min: 6
     config:
     - - Job
@@ -1219,6 +1248,7 @@ components:
       source:
       - agent
       - manual
+      - conversation
     engaged: 0
     config:
     - - Engaged
