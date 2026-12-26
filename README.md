@@ -227,7 +227,7 @@ failure scenarios, all admitted (`interim/ADMISSION.md`). Build them locally
 
 ```bash
 cd interim
-python3 -I build_world.py && python3 -I build_scenarios.py && python3 -I pack.py
+python3 -I build_world.py && python3 -I build_scenarios_v3.py && python3 -I pack.py
 ```
 
 `lint.py` checks the result against Sim Hours' own unit catalogue, which is not part
