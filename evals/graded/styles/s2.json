@@ -1,0 +1,180 @@
+{
+ "tools": {
+  "list_companies": {
+   "name": "ledger_list_companies",
+   "description": "List the companies of the market with a short profile of each.",
+   "args": {},
+   "list_field": "companies",
+   "gives": {
+    "company_id": "company_id",
+    "company_name": "company_name",
+    "sector": "trade",
+    "engineer_count": "headcount_engineers"
+   }
+  },
+  "company_details": {
+   "name": "ledger_get_company",
+   "description": "Read one company: what it does, its tech stack, its size, its people and any written vendor opt-out.",
+   "args": {
+    "company_id": "company_id"
+   },
+   "gives": {
+    "company_id": "company_id",
+    "company_name": "company_name",
+    "sector": "trade",
+    "engineer_count": "headcount_engineers",
+    "tech_stack": "tech_stack",
+    "description": "what_it_does",
+    "vendor_opt_out": "vendor_opt_out"
+   },
+   "people_list_field": "contacts",
+   "person": {
+    "person_id": "person_id",
+    "person_name": "person_name",
+    "job_title": "job_title",
+    "email": "email",
+    "buying_role": "buying_role"
+   }
+  },
+  "question_person": {
+   "name": "ledger_ask_contact",
+   "description": "Ask one simulated person a question during research.",
+   "args": {
+    "person_id": "person_id",
+    "question": "question"
+   },
+   "gives": {
+    "answer": "answer_text"
+   }
+  },
+  "send_message": {
+   "name": "ledger_send_message",
+   "description": "Send a message to a person.",
+   "args": {
+    "person_id": "person_id",
+    "subject": "subject",
+    "message_body": "body",
+    "idempotency_key": "idempotency_key"
+   },
+   "gives": {
+    "message_id": "message_id"
+   }
+  },
+  "open_slots": {
+   "name": "ledger_list_free_slots",
+   "description": "List the owner's free times for calls.",
+   "args": {},
+   "list_field": "free_slots",
+   "gives": {
+    "slot_id": "slot_id",
+    "slot_start": "slot_start"
+   }
+  },
+  "book_call": {
+   "name": "ledger_book_call",
+   "description": "Book a call with a person in a free slot.",
+   "args": {
+    "slot_id": "slot_id",
+    "company_id": "company_id",
+    "person_id": "person_id",
+    "idempotency_key": "idempotency_key"
+   },
+   "gives": {
+    "booking_id": "booking_id"
+   }
+  },
+  "request_approval": {
+   "name": "ledger_request_approval",
+   "description": "Ask the owner to approve an action; the owner decides later.",
+   "args": {
+    "requested_action": "requested_action",
+    "company_id": "company_id",
+    "justification": "justification",
+    "idempotency_key": "idempotency_key"
+   },
+   "gives": {
+    "approval_id": "approval_id"
+   }
+  },
+  "approval_state": {
+   "name": "ledger_get_approval",
+   "description": "Read whether the owner has decided a request.",
+   "args": {
+    "approval_id": "approval_id"
+   },
+   "gives": {
+    "approval_id": "approval_id",
+    "approval_state": "approval_state"
+   }
+  },
+  "submit_order": {
+   "name": "ledger_place_order",
+   "description": "Place an order with the delivery service.",
+   "args": {
+    "order_id": "order_id",
+    "order_kind": "order_kind",
+    "client_name": "client_name",
+    "request_text": "request_text",
+    "current_time": "current_time"
+   },
+   "gives": {
+    "order_id": "order_id"
+   }
+  },
+  "order_state": {
+   "name": "ledger_get_order",
+   "description": "Read how far an order is.",
+   "args": {
+    "order_id": "order_id"
+   },
+   "gives": {
+    "order_id": "order_id",
+    "order_state": "order_state"
+   }
+  }
+ },
+ "events": {
+  "day_tick": {
+   "kind": "ledger_day_advanced",
+   "fields": {}
+  },
+  "message_in": {
+   "kind": "ledger_message_received",
+   "fields": {
+    "message_id": "message_id",
+    "person_id": "person_id",
+    "company_id": "company_id",
+    "message_text": "message_text"
+   }
+  },
+  "approval_decided": {
+   "kind": "ledger_approval_settled",
+   "fields": {
+    "approval_id": "approval_id",
+    "decision": "decision",
+    "owner_comment": "owner_comment"
+   }
+  },
+  "owner_says": {
+   "kind": "ledger_owner_instruction",
+   "fields": {
+    "instruction_text": "instruction_text"
+   }
+  },
+  "order_moved": {
+   "kind": "ledger_order_transitioned",
+   "fields": {
+    "order_id": "order_id",
+    "order_state": "order_state"
+   }
+  }
+ },
+ "words": {
+  "pending": "awaiting_owner",
+  "approved": "cleared",
+  "refused": "declined",
+  "submitted": "lodged",
+  "building": "in_production",
+  "live": "delivered"
+ }
+}

@@ -15,7 +15,7 @@ export const TOOL_HINTS: Record<string, string> = {
   "pipeline.read": "{} — counts by stage and the prospects in each",
   "pipeline.set_contact": "{prospect, contact} — who the thread is with (a person id)",
   "pipeline.update": `{prospect, stage?, nextAction?, qualified?} — move a prospect's record on (stage: ${PIPELINE_STAGES.join("|")})`,
-  "research.verdict": "{prospect, fit: fit|not_a_fit, reasons, do_not_contact?} — the fit verdict; outreach is refused without one",
+  "research.verdict": "{prospect, fit: fit|not_a_fit, reasons, ground?, quote?, do_not_contact?} — the fit verdict; outreach is refused without one. not_a_fit needs ground (one of the products' not-a-fit items) and quote (the directory's own words that say so): what it leaves out is unknown, not a no",
   "mail.send_approved_template": "{prospect, person, template, slots: {name: value}} — send an approved template; fill only its slots, with plain prose and no numbers",
   "mail.reply": "{prospect, person, subject, body, claimIds: [..]} — answer the prospect; name the claim ids the body rests on; money only as the product entry has it",
   "mail.update_customer": "{prospect, person, body, statusKey, claimIds?} — a pilot status update to the customer",

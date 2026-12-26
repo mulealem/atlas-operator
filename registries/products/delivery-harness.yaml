@@ -24,23 +24,23 @@ offer:
 claims:
   - id: CH-1
     text: Goes live the same day — 78 minutes from order to live release in the recorded run.
-    evidence: /root/trp_generic/RESULTS.md
+    evidence: products/delivery-harness/evidence/RESULTS.md
     measured: 2026-12-20
   - id: CH-2
     text: Answers every customer message — 311 of 311 handled in the recorded shift, median 1.13 seconds.
-    evidence: /root/trp_generic/deliveries/01a29154-b423-7083-b52d-71686e99e7b2.jsonl
+    evidence: products/delivery-harness/evidence/01a29154-b423-7083-b52d-71686e99e7b2.jsonl
     measured: 2026-12-20
   - id: CH-3
     text: Change requests go live in minutes — 6 minutes 51 seconds in the recorded run, with a 597 ms traffic switch.
-    evidence: /root/trp_generic/RESULTS.md
+    evidence: products/delivery-harness/evidence/RESULTS.md
     measured: 2026-12-20
   - id: CH-4
     text: The checks never trust the builder — the harness runs the tests and a fresh verifier judges every rule (3 rounds, 12 rules).
-    evidence: /root/trp_generic/CLAIMS.md
+    evidence: products/delivery-harness/evidence/CLAIMS.md
     measured: 2026-12-20
   - id: CH-5
     text: Runs on one inexpensive model — about one US dollar of model cost per run, all calls logged.
-    evidence: /root/trp_generic/RESULTS.md
+    evidence: products/delivery-harness/evidence/RESULTS.md
     measured: 2026-12-20
 limits:
   - "Not a hosted service: runs on the client's own host (Node 22, Docker)."
@@ -67,4 +67,4 @@ objections:
   - id: OBJ-3
     objection: Why one cheap model?
     answer: Every call is logged and the whole recorded run cost about one dollar (CH-5). The verifier is the same model with a fresh context — we disclose that openly (see limits).
-evidence_note: All evidence paths live in the Week 2 repository (/root/trp_generic); CLAIMS.md row numbers back each claim.
+evidence_note: The evidence files are unchanged copies from the Week 2 repository (github.com/mulealem/my-harness, commit 77a2e5d); CLAIMS.md row numbers back each claim.

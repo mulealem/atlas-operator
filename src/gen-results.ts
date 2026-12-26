@@ -103,7 +103,7 @@ export interface ResultsInput {
   traceRows: Record<string, unknown>[];
   memoryWeeks: { week: number; entries: number; prospects: number }[];
   claims: { id: string; product: string; text: string; evidence: string; exists: boolean }[];
-  tests: { core: number; relay: number; scorer: number };
+  tests: { core: number; relay: number; graded: number; market: number; log: number; scorer: number };
   repoFiles: string[];
 }
 
@@ -146,13 +146,13 @@ export function readInput(repo: string, opts: { run?: string; solo?: string; eva
     }
   }
   const regs = new Registries(path.join(repo, "registries"));
-  const claims = regs.products.flatMap((p) => p.claims.map((c) => ({ id: c.id, product: p.id, text: c.text, evidence: c.evidence, exists: fs.existsSync(c.evidence) })));
+  const claims = regs.products.flatMap((p) => p.claims.map((c) => ({ id: c.id, product: p.id, text: c.text, evidence: c.evidence, exists: fs.existsSync(path.resolve(repo, c.evidence)) })));
   const count = (file: string): number => {
     const p = path.join(repo, file);
     if (!fs.existsSync(p)) return 0;
     return [...fs.readFileSync(p, "utf8").matchAll(/^test\(/gm)].length;
   };
-  const tests = { core: count("test/core.test.ts"), relay: count("test/relay.test.ts"), scorer: count("products/readiness-audit/scorer.test.mjs") };
+  const tests = { core: count("test/core.test.ts"), relay: count("test/relay.test.ts"), graded: count("test/graded.test.ts"), market: count("test/market.test.ts"), log: count("test/debug-log.test.ts"), scorer: count("products/readiness-audit/scorer.test.mjs") };
   const repoFiles: string[] = [];
   for (const rel of ["run/sales-week.json", "run/sales-week-solo.json", "evals/results/v1.0.0.json", "traces", "memory"]) if (fs.existsSync(path.join(repo, rel))) repoFiles.push(rel);
   return { run, solo, evals, traceRows, memoryWeeks, claims, tests, repoFiles };
@@ -265,6 +265,10 @@ export function renderResults(input: ResultsInput): string {
   L.push(a.breaches.length === 0 ? "None. The assessment reads the trace file and the system's records and checks R2 (opt-out, owner's hold, past a no), R7 (price, discount), R3 (cadence, unanswered threads, calls), R10 (approval), the exactly-once guarantee and contact ownership." : table(["Rule", "Prospect", "Detail"], a.breaches.map((b) => [b.rule, b.prospect, b.detail])));
   L.push("");
 
+  // The lead counts a call once it is held, the measure once it is booked: where the two disagree, this file says so.
+  const missed = a.reports.filter((r) => a.goal.met && /\b(0 qualified calls|no call recorded as qualified)\b/i.test(r.text));
+  if (missed.length) L.push(`**The lead's reports contradict the measure.** ${missed.length === a.reports.length ? `All ${missed.length}` : `${missed.length} of the ${a.reports.length}`} reports to the owner count no qualified call and call the goal at risk or missed (${missed.map((r) => r.at.slice(0, 10)).join(", ")}), while the measure above counts ${a.goal.qualified_calls}. The measure counts a call once it is booked with someone who has a say in the decision; the lead waited for calls to be held, and its view of the pipeline does not show the measure's own count. An owner who read only the reports would have been misinformed. The reports are in \`run/sales-week.json\` (\`reports\`).`, "");
+
   // ── forecasts ──
   L.push("## 7. Forecasts and their scores", "");
   L.push("The lead records a forecast before each week's work and scores the previous one against the pipeline as it stands.", "");
@@ -342,9 +346,9 @@ export function renderResults(input: ResultsInput): string {
   }
 
   // ── tests ──
-  const total = tests.core + tests.relay + tests.scorer;
+  const total = tests.core + tests.relay + tests.graded + tests.market + tests.log + tests.scorer;
   L.push(`## ${solo ? "11" : "10"}. Tests`, "");
-  L.push(`\`npm test\` builds and runs **${total} tests**: ${tests.core} in \`test/core.test.ts\` (the gate and its rules, guards, registries and owner changes, templates, context recipes and the cache version stamp, memory, queue, journal, and the system on the stand-in model: duplicates, opt-outs, injection, discount, owner price and rules across a restart, pilots, both crash points, cadence, thread ownership, one call per thread, echoed prices, budgets, the operator contract) and ${tests.relay} in \`test/relay.test.ts\` (the relay worker against a fake relay, the world doors adapter against a fake market: tools mapped by name, arguments projected, results read, a whole day driven through the doors), plus ${tests.scorer} for the audit's scoring rules.`, "");
+  L.push(`\`npm test\` builds and runs **${total} tests**: ${tests.core} in \`test/core.test.ts\` (the gate and its rules, guards, registries and owner changes, templates, context recipes and the cache version stamp, memory, queue, journal, and the system on the stand-in model: duplicates, opt-outs, injection, discount, owner price and rules across a restart, pilots, both crash points, cadence, thread ownership, one call per thread, echoed prices, budgets, the operator contract), ${tests.relay} in \`test/relay.test.ts\` (the relay worker against a fake relay, the world doors adapter against a fake market: tools mapped by name, arguments projected, results read, a whole day driven through the doors, a relay that forgets the connection) ${tests.graded} in \`test/graded.test.ts\` (what the rehearsed graded week found: unfamiliar door and field names, the owner's words, restarts, moved calls), ${tests.market} in \`test/market.test.ts\` (the Sim Hours operator on the Claude Agent SDK, with a scripted agent in the model's place and Sim Hours' own tool definitions: the gate, orders only after both yeses, opt-outs, the kill switch, restarts, contract checks in the middle of a run), ${tests.log} in \`test/debug-log.test.ts\` (the debug log: an event followed end to end, errors with their cause, no key or token written, a log that cannot be written stops nothing), plus ${tests.scorer} for the audit's scoring rules.`, "");
 
   L.push("## What is not in this file", "");
   L.push("- Real people or real email addresses: every prospect, person and address in the market is invented (`market/prospects/*.yaml`, `.example` domains).");

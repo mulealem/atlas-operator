@@ -41,7 +41,7 @@ export function main(): number {
   if (process.argv[2] === "--check") {
     const existing = fs.existsSync(target) ? fs.readFileSync(target, "utf8") : "";
     if (existing !== rendered) {
-      console.error("OFFER.md drifts from the product entries; regenerate with `npm run offer -- --write`.");
+      console.error("OFFER.md drifts from the product entries; regenerate with `node dist/src/gen-offer.js --write`.");
       return 1;
     }
     console.log("OFFER.md matches the product entries.");

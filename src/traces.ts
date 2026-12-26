@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import type { ContextManifestEntry } from "./context.js";
+import { debug, problem } from "./debug-log.js";
 import type { PolicyDecision } from "./policy.js";
 
 /**
@@ -50,6 +51,9 @@ export class TraceLog {
   append(row: TraceRow): void {
     this.rows.push(row);
     fs.appendFileSync(this.file, JSON.stringify(row) + "\n");
+    const step = { step: row.step, trigger: row.trigger, outcome: row.outcome, thought: row.thought, action: row.action, rule: row.policy?.rule, reason: row.reason, result: row.result, market_time: row.virtualNow };
+    if (row.outcome === "error") problem("agent_step", row.result, step);
+    else debug("agent_step", step);
   }
 
   /** The highest turn sequence number on record, so turn ids never repeat — not even across a restart. */

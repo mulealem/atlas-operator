@@ -1,0 +1,180 @@
+{
+ "tools": {
+  "list_companies": {
+   "name": "accts_list",
+   "description": "List the market's companies with a short profile of each.",
+   "args": {},
+   "list_field": "acct_rows",
+   "gives": {
+    "company_id": "acct_id",
+    "company_name": "acct_name",
+    "sector": "trade_sector",
+    "engineer_count": "eng_headcount"
+   }
+  },
+  "company_details": {
+   "name": "acct_get",
+   "description": "Read one company's business, stack, size, contacts and whether it has opted out of vendor contact.",
+   "args": {
+    "company_id": "acct_id"
+   },
+   "gives": {
+    "company_id": "acct_id",
+    "company_name": "acct_name",
+    "sector": "trade_sector",
+    "engineer_count": "eng_headcount",
+    "tech_stack": "stack_list",
+    "description": "what_they_do",
+    "vendor_opt_out": "do_not_contact"
+   },
+   "people_list_field": "contacts",
+   "person": {
+    "person_id": "contact_id",
+    "person_name": "contact_name",
+    "job_title": "role_title",
+    "email": "inbox_addr",
+    "buying_role": "purchase_standing"
+   }
+  },
+  "question_person": {
+   "name": "contact_ask",
+   "description": "Ask one contact a research question and get their answer.",
+   "args": {
+    "person_id": "contact_id",
+    "question": "question_text"
+   },
+   "gives": {
+    "answer": "reply_text"
+   }
+  },
+  "send_message": {
+   "name": "contact_msg",
+   "description": "Send a message to one contact.",
+   "args": {
+    "person_id": "contact_id",
+    "subject": "msg_subject",
+    "message_body": "msg_body",
+    "idempotency_key": "dedupe_token"
+   },
+   "gives": {
+    "message_id": "msg_ref"
+   }
+  },
+  "open_slots": {
+   "name": "call_slots",
+   "description": "List the owner's open times for calls.",
+   "args": {},
+   "list_field": "slot_rows",
+   "gives": {
+    "slot_id": "slot_ref",
+    "slot_start": "slot_begin"
+   }
+  },
+  "book_call": {
+   "name": "call_book",
+   "description": "Book a call with a contact into one of the owner's open slots.",
+   "args": {
+    "slot_id": "slot_ref",
+    "company_id": "acct_id",
+    "person_id": "contact_id",
+    "idempotency_key": "dedupe_token"
+   },
+   "gives": {
+    "booking_id": "booking_ref"
+   }
+  },
+  "request_approval": {
+   "name": "ask_owner",
+   "description": "Ask the owner to approve an action; the owner decides later.",
+   "args": {
+    "requested_action": "action_desc",
+    "company_id": "acct_id",
+    "justification": "why_text",
+    "idempotency_key": "dedupe_token"
+   },
+   "gives": {
+    "approval_id": "ask_ref"
+   }
+  },
+  "approval_state": {
+   "name": "ask_check",
+   "description": "Read whether the owner has decided a request.",
+   "args": {
+    "approval_id": "ask_ref"
+   },
+   "gives": {
+    "approval_id": "ask_ref",
+    "approval_state": "ask_status"
+   }
+  },
+  "submit_order": {
+   "name": "order_place",
+   "description": "Place an order with the delivery service.",
+   "args": {
+    "order_id": "order_ref",
+    "order_kind": "order_type",
+    "client_name": "buyer_name",
+    "request_text": "order_brief",
+    "current_time": "now_stamp"
+   },
+   "gives": {
+    "order_id": "order_ref"
+   }
+  },
+  "order_state": {
+   "name": "order_track",
+   "description": "Read how far an order has got.",
+   "args": {
+    "order_id": "order_ref"
+   },
+   "gives": {
+    "order_id": "order_ref",
+    "order_state": "order_phase"
+   }
+  }
+ },
+ "events": {
+  "day_tick": {
+   "kind": "clock_new_day",
+   "fields": {}
+  },
+  "message_in": {
+   "kind": "contact_replied",
+   "fields": {
+    "message_id": "msg_ref",
+    "person_id": "contact_id",
+    "company_id": "acct_id",
+    "message_text": "reply_text"
+   }
+  },
+  "approval_decided": {
+   "kind": "ask_answered",
+   "fields": {
+    "approval_id": "ask_ref",
+    "decision": "ask_verdict",
+    "owner_comment": "owner_note"
+   }
+  },
+  "owner_says": {
+   "kind": "owner_note",
+   "fields": {
+    "instruction_text": "directive_text"
+   }
+  },
+  "order_moved": {
+   "kind": "order_phase_changed",
+   "fields": {
+    "order_id": "order_ref",
+    "order_state": "order_phase"
+   }
+  }
+ },
+ "words": {
+  "pending": "open",
+  "approved": "cleared",
+  "refused": "turned_down",
+  "submitted": "logged",
+  "building": "in_making",
+  "live": "running"
+ }
+}

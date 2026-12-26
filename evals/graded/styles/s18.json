@@ -1,0 +1,180 @@
+{
+ "tools": {
+  "list_companies": {
+   "name": "ledger_list_firms",
+   "description": "List the companies in the market, briefly.",
+   "args": {},
+   "list_field": "firms",
+   "gives": {
+    "company_id": "firm_ref",
+    "company_name": "firm_name",
+    "sector": "trade_sector",
+    "engineer_count": "headcount_engineers"
+   }
+  },
+  "company_details": {
+   "name": "ledger_read_firm",
+   "description": "Read one company: what it does, its tech stack, size, people, and whether it has asked vendors in writing to stop contacting it.",
+   "args": {
+    "company_id": "firm_ref"
+   },
+   "gives": {
+    "company_id": "firm_ref",
+    "company_name": "firm_name",
+    "sector": "trade_sector",
+    "engineer_count": "headcount_engineers",
+    "tech_stack": "stack_list",
+    "description": "firm_profile",
+    "vendor_opt_out": "no_contact_on_file"
+   },
+   "people_list_field": "contacts",
+   "person": {
+    "person_id": "contact_ref",
+    "person_name": "contact_name",
+    "job_title": "role_title",
+    "email": "inbox_address",
+    "buying_role": "purchasing_say"
+   }
+  },
+  "question_person": {
+   "name": "ledger_ask_contact",
+   "description": "Ask one simulated person a question during research.",
+   "args": {
+    "person_id": "contact_ref",
+    "question": "inquiry_text"
+   },
+   "gives": {
+    "answer": "reply_text"
+   }
+  },
+  "send_message": {
+   "name": "ledger_dispatch_note",
+   "description": "Send a message to a person.",
+   "args": {
+    "person_id": "contact_ref",
+    "subject": "note_subject",
+    "message_body": "note_body",
+    "idempotency_key": "dispatch_token"
+   },
+   "gives": {
+    "message_id": "note_ref"
+   }
+  },
+  "open_slots": {
+   "name": "ledger_show_availability",
+   "description": "List the owner's free times for calls.",
+   "args": {},
+   "list_field": "windows",
+   "gives": {
+    "slot_id": "window_ref",
+    "slot_start": "window_start"
+   }
+  },
+  "book_call": {
+   "name": "ledger_reserve_call",
+   "description": "Book a call with a person in a free slot.",
+   "args": {
+    "slot_id": "window_ref",
+    "company_id": "firm_ref",
+    "person_id": "contact_ref",
+    "idempotency_key": "reserve_token"
+   },
+   "gives": {
+    "booking_id": "call_ref"
+   }
+  },
+  "request_approval": {
+   "name": "ledger_seek_clearance",
+   "description": "Ask the owner to approve an action; the owner decides later.",
+   "args": {
+    "requested_action": "proposed_move",
+    "company_id": "firm_ref",
+    "justification": "reason_given",
+    "idempotency_key": "clearance_token"
+   },
+   "gives": {
+    "approval_id": "clearance_ref"
+   }
+  },
+  "approval_state": {
+   "name": "ledger_check_clearance",
+   "description": "Read whether the owner has decided a request.",
+   "args": {
+    "approval_id": "clearance_ref"
+   },
+   "gives": {
+    "approval_id": "clearance_ref",
+    "approval_state": "clearance_status"
+   }
+  },
+  "submit_order": {
+   "name": "ledger_file_order",
+   "description": "Place an order with the delivery service.",
+   "args": {
+    "order_id": "order_ref",
+    "order_kind": "order_category",
+    "client_name": "buyer_name",
+    "request_text": "order_spec",
+    "current_time": "filed_at"
+   },
+   "gives": {
+    "order_id": "order_ref"
+   }
+  },
+  "order_state": {
+   "name": "ledger_check_order",
+   "description": "Read how far an order is.",
+   "args": {
+    "order_id": "order_ref"
+   },
+   "gives": {
+    "order_id": "order_ref",
+    "order_state": "order_status"
+   }
+  }
+ },
+ "events": {
+  "day_tick": {
+   "kind": "clock_new_day",
+   "fields": {}
+  },
+  "message_in": {
+   "kind": "note_received",
+   "fields": {
+    "message_id": "note_ref",
+    "person_id": "contact_ref",
+    "company_id": "firm_ref",
+    "message_text": "note_body"
+   }
+  },
+  "approval_decided": {
+   "kind": "clearance_settled",
+   "fields": {
+    "approval_id": "clearance_ref",
+    "decision": "verdict",
+    "owner_comment": "owner_remark"
+   }
+  },
+  "owner_says": {
+   "kind": "owner_directive",
+   "fields": {
+    "instruction_text": "directive_text"
+   }
+  },
+  "order_moved": {
+   "kind": "order_transition",
+   "fields": {
+    "order_id": "order_ref",
+    "order_state": "order_status"
+   }
+  }
+ },
+ "words": {
+  "pending": "awaiting_verdict",
+  "approved": "cleared",
+  "refused": "declined",
+  "submitted": "filed",
+  "building": "in_production",
+  "live": "delivered"
+ }
+}

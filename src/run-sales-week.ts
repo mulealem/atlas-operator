@@ -8,7 +8,7 @@
  * does. It never reaches into the system to make it do anything: the system sees events only.
  *
  *   node dist/src/run-sales-week.js --model scripted                  (seconds, no network)
- *   node dist/src/run-sales-week.js --model live --out /root/trp_week_3   (the real model, the record run)
+ *   node dist/src/run-sales-week.js --model live --out .   (the real model, the record run)
  *   … --flavour dupes | obeys-injection | blind-contact   --defenses none --drop cadence,journalExactlyOnce
  *   … --faults none | all | duplicate-tick,mail-outage       --solo       --days 28 --per-day 6 --budget 3
  *

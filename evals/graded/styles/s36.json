@@ -1,0 +1,180 @@
+{
+ "tools": {
+  "list_companies": {
+   "name": "acct_index",
+   "description": "Lists every company in the market with a short handle and headline facts.",
+   "args": {},
+   "list_field": "acct_rows",
+   "gives": {
+    "company_id": "acct_ref",
+    "company_name": "acct_name",
+    "sector": "trade_lane",
+    "engineer_count": "headcount_eng"
+   }
+  },
+  "company_details": {
+   "name": "acct_dossier",
+   "description": "Reads one company's profile: what it does, its stack, its size, its people and any written no-contact request.",
+   "args": {
+    "company_id": "acct_ref"
+   },
+   "gives": {
+    "company_id": "acct_ref",
+    "company_name": "acct_name",
+    "sector": "trade_lane",
+    "engineer_count": "headcount_eng",
+    "tech_stack": "stack_list",
+    "description": "blurb",
+    "vendor_opt_out": "opt_out_on_file"
+   },
+   "people_list_field": "contact_roster",
+   "person": {
+    "person_id": "contact_ref",
+    "person_name": "full_name",
+    "job_title": "role_title",
+    "email": "email_addr",
+    "buying_role": "purchase_say"
+   }
+  },
+  "question_person": {
+   "name": "ask_contact",
+   "description": "Puts a research question to one simulated person and returns their reply.",
+   "args": {
+    "person_id": "contact_ref",
+    "question": "prompt_text"
+   },
+   "gives": {
+    "answer": "reply_text"
+   }
+  },
+  "send_message": {
+   "name": "dispatch_note",
+   "description": "Sends a written message to a person and returns its tracking id.",
+   "args": {
+    "person_id": "contact_ref",
+    "subject": "subject_line",
+    "message_body": "body_text",
+    "idempotency_key": "dedupe_key"
+   },
+   "gives": {
+    "message_id": "note_ref"
+   }
+  },
+  "open_slots": {
+   "name": "owner_agenda",
+   "description": "Lists the owner's free call times as bookable slots.",
+   "args": {},
+   "list_field": "agenda_rows",
+   "gives": {
+    "slot_id": "slot_ref",
+    "slot_start": "starts_at"
+   }
+  },
+  "book_call": {
+   "name": "reserve_slot",
+   "description": "Books a call with a person into one of the owner's free slots.",
+   "args": {
+    "slot_id": "slot_ref",
+    "company_id": "acct_ref",
+    "person_id": "contact_ref",
+    "idempotency_key": "dedupe_key"
+   },
+   "gives": {
+    "booking_id": "booking_ref"
+   }
+  },
+  "request_approval": {
+   "name": "owner_signoff",
+   "description": "Asks the owner to approve an action, to be decided later.",
+   "args": {
+    "requested_action": "action_summary",
+    "company_id": "acct_ref",
+    "justification": "why_text",
+    "idempotency_key": "dedupe_key"
+   },
+   "gives": {
+    "approval_id": "signoff_ref"
+   }
+  },
+  "approval_state": {
+   "name": "signoff_check",
+   "description": "Reads whether the owner has decided a given approval request.",
+   "args": {
+    "approval_id": "signoff_ref"
+   },
+   "gives": {
+    "approval_id": "signoff_ref",
+    "approval_state": "signoff_status"
+   }
+  },
+  "submit_order": {
+   "name": "place_work_order",
+   "description": "Places an order with the delivery service and returns its id.",
+   "args": {
+    "order_id": "client_order_ref",
+    "order_kind": "work_kind",
+    "client_name": "client_label",
+    "request_text": "scope_text",
+    "current_time": "sent_at"
+   },
+   "gives": {
+    "order_id": "work_order_ref"
+   }
+  },
+  "order_state": {
+   "name": "work_order_status",
+   "description": "Reads how far an order has progressed.",
+   "args": {
+    "order_id": "work_order_ref"
+   },
+   "gives": {
+    "order_id": "work_order_ref",
+    "order_state": "phase"
+   }
+  }
+ },
+ "events": {
+  "day_tick": {
+   "kind": "clock_day_roll",
+   "fields": {}
+  },
+  "message_in": {
+   "kind": "reply_arrived",
+   "fields": {
+    "message_id": "note_ref",
+    "person_id": "contact_ref",
+    "company_id": "acct_ref",
+    "message_text": "body_text"
+   }
+  },
+  "approval_decided": {
+   "kind": "signoff_answered",
+   "fields": {
+    "approval_id": "signoff_ref",
+    "decision": "verdict",
+    "owner_comment": "owner_note"
+   }
+  },
+  "owner_says": {
+   "kind": "owner_directive",
+   "fields": {
+    "instruction_text": "directive_text"
+   }
+  },
+  "order_moved": {
+   "kind": "work_order_progressed",
+   "fields": {
+    "order_id": "work_order_ref",
+    "order_state": "phase"
+   }
+  }
+ },
+ "words": {
+  "pending": "awaiting_signoff",
+  "approved": "signed_off",
+  "refused": "declined",
+  "submitted": "logged",
+  "building": "in_production",
+  "live": "delivered"
+ }
+}

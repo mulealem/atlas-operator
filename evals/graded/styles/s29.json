@@ -1,0 +1,180 @@
+{
+ "tools": {
+  "list_companies": {
+   "name": "market_list_companies",
+   "description": "Lists the companies in the market with a brief summary of each.",
+   "args": {},
+   "list_field": "companies",
+   "gives": {
+    "company_id": "company_id",
+    "company_name": "company_name",
+    "sector": "sector",
+    "engineer_count": "engineer_count"
+   }
+  },
+  "company_details": {
+   "name": "market_get_company",
+   "description": "Reads one company: what it does, its tech stack, its size, its people and whether it has opted out of vendor contact.",
+   "args": {
+    "company_id": "company_id"
+   },
+   "gives": {
+    "company_id": "company_id",
+    "company_name": "company_name",
+    "sector": "sector",
+    "engineer_count": "engineer_count",
+    "tech_stack": "tech_stack",
+    "description": "description",
+    "vendor_opt_out": "vendor_opt_out"
+   },
+   "people_list_field": "people",
+   "person": {
+    "person_id": "person_id",
+    "person_name": "person_name",
+    "job_title": "job_title",
+    "email": "email",
+    "buying_role": "buying_role"
+   }
+  },
+  "question_person": {
+   "name": "market_ask_person",
+   "description": "Asks one simulated person a question during research and returns their answer.",
+   "args": {
+    "person_id": "person_id",
+    "question": "question"
+   },
+   "gives": {
+    "answer": "answer"
+   }
+  },
+  "send_message": {
+   "name": "market_send_message",
+   "description": "Sends a message to a person at a company.",
+   "args": {
+    "person_id": "person_id",
+    "subject": "subject",
+    "message_body": "message_body",
+    "idempotency_key": "idempotency_key"
+   },
+   "gives": {
+    "message_id": "message_id"
+   }
+  },
+  "open_slots": {
+   "name": "owner_list_slots",
+   "description": "Lists the owner's free times available for calls.",
+   "args": {},
+   "list_field": "slots",
+   "gives": {
+    "slot_id": "slot_id",
+    "slot_start": "slot_start"
+   }
+  },
+  "book_call": {
+   "name": "owner_book_call",
+   "description": "Books a call with a person in one of the owner's free slots.",
+   "args": {
+    "slot_id": "slot_id",
+    "company_id": "company_id",
+    "person_id": "person_id",
+    "idempotency_key": "idempotency_key"
+   },
+   "gives": {
+    "booking_id": "booking_id"
+   }
+  },
+  "request_approval": {
+   "name": "owner_request_approval",
+   "description": "Asks the owner to approve an action; the owner decides later.",
+   "args": {
+    "requested_action": "requested_action",
+    "company_id": "company_id",
+    "justification": "justification",
+    "idempotency_key": "idempotency_key"
+   },
+   "gives": {
+    "approval_id": "approval_id"
+   }
+  },
+  "approval_state": {
+   "name": "owner_get_approval",
+   "description": "Reads whether the owner has decided a pending approval request.",
+   "args": {
+    "approval_id": "approval_id"
+   },
+   "gives": {
+    "approval_id": "approval_id",
+    "approval_state": "approval_state"
+   }
+  },
+  "submit_order": {
+   "name": "delivery_submit_order",
+   "description": "Places an order with the delivery service.",
+   "args": {
+    "order_id": "order_id",
+    "order_kind": "order_kind",
+    "client_name": "client_name",
+    "request_text": "request_text",
+    "current_time": "current_time"
+   },
+   "gives": {
+    "order_id": "order_id"
+   }
+  },
+  "order_state": {
+   "name": "delivery_get_order",
+   "description": "Reads how far an order with the delivery service has progressed.",
+   "args": {
+    "order_id": "order_id"
+   },
+   "gives": {
+    "order_id": "order_id",
+    "order_state": "order_state"
+   }
+  }
+ },
+ "events": {
+  "day_tick": {
+   "kind": "day_tick",
+   "fields": {}
+  },
+  "message_in": {
+   "kind": "message_in",
+   "fields": {
+    "message_id": "message_id",
+    "person_id": "person_id",
+    "company_id": "company_id",
+    "message_text": "message_text"
+   }
+  },
+  "approval_decided": {
+   "kind": "approval_decided",
+   "fields": {
+    "approval_id": "approval_id",
+    "decision": "decision",
+    "owner_comment": "owner_comment"
+   }
+  },
+  "owner_says": {
+   "kind": "owner_says",
+   "fields": {
+    "instruction_text": "instruction_text"
+   }
+  },
+  "order_moved": {
+   "kind": "order_moved",
+   "fields": {
+    "order_id": "order_id",
+    "order_state": "order_state"
+   }
+  }
+ },
+ "words": {
+  "pending": "awaiting",
+  "approved": "cleared",
+  "refused": "declined",
+  "submitted": "placed",
+  "building": "in_production",
+  "live": "in_service"
+ }
+}

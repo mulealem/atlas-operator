@@ -4,29 +4,31 @@
  *
  *   node dist/src/worker.js                      (ATLAS_HOME, BUDGET_USD, RELAY_URL optional)
  *
- * It boots the system with the live model, opens the market's doors when the
- * session starts, and answers the relay's inbox: describe, start_session,
- * deliver, status, stop — the operator contract. An event is claimed the
- * moment it arrives (durable, ordered, once); the reply waits for its handling
- * up to DELIVER_WAIT_MS and otherwise says so. The model key and the relay key
- * are read at run time from the environment or from /root/.config/trp; neither
- * is ever printed or written down.
+ * It connects the live model and the relay to runtime.ts, which keeps one system
+ * per session. An event is claimed the moment it arrives (durable, ordered,
+ * once); the answer waits for its handling within the item's own deadline
+ * (DELIVER_WAIT_MS caps it) and otherwise says so. Started again with the same
+ * ATLAS_HOME it takes the running session up where it stopped. The model key
+ * and the relay key are read at run time from the environment or from
+ * /root/.config/trp; neither is ever printed or written down.
+ *
+ * What happens is told in <home>/debug.log (debug-log.ts); `npm run log` reads it.
  */
 import fs from "node:fs";
 import path from "node:path";
 import url from "node:url";
+import { debug, hideSecret, problem } from "./debug-log.js";
 import { Gateway, GatewayClient } from "./gateway.js";
-import { RelayWorker } from "./relay.js";
-import { createOperatorHandler } from "./worker-core.js";
-import { OperatorSystem } from "./system.js";
-import { WorldServices } from "./world.js";
+import { SdkRunner } from "./agent-runner.js";
+import { modelService, secret } from "./model-service.js";
+import { createWorker } from "./runtime.js";
 
 const repo = path.resolve(path.dirname(url.fileURLToPath(import.meta.url)), "..", "..");
-const home = process.env.ATLAS_HOME ?? path.join(repo, "run", `operator-${new Date().toISOString().replace(/[:.]/g, "-")}`);
+// A fixed home: a worker started again finds the session it was in the middle of. Each run has a folder of its own inside it.
+const home = process.env.ATLAS_HOME ?? path.join(repo, "run", "operator");
 fs.mkdirSync(path.join(home, "ledger"), { recursive: true });
 const relayUrl = process.env.RELAY_URL ?? "https://simhours.10academy.org/api/mcp/relay";
-// A deliver reply waits this long for the handling, then reports the claim: the market is never held up by a model turn (the event is claimed and durable).
-const deliverWaitMs = Number(process.env.DELIVER_WAIT_MS ?? 3_000);
+const deliverWaitMs = process.env.DELIVER_WAIT_MS ? Number(process.env.DELIVER_WAIT_MS) : undefined;
 
 function log(event: string, fields: Record<string, unknown> = {}): void {
   const line = JSON.stringify({ at: new Date().toISOString(), event, ...fields });
@@ -34,38 +36,31 @@ function log(event: string, fields: Record<string, unknown> = {}): void {
   console.log(line);
 }
 
-/** A secret from the environment, else from a root-only file. Never logged. */
-function secret(names: string[], file: string): string | undefined {
-  for (const n of names) if (process.env[n]) return process.env[n];
-  if (fs.existsSync(file)) {
-    for (const n of names) {
-      const match = new RegExp(`^${n}=(.*)$`, "m").exec(fs.readFileSync(file, "utf8"));
-      if (match?.[1]) return match[1].trim().replace(/^["']|["']$/g, "");
-    }
-  }
-  return undefined;
+/** The worker's own coming and going, in both logs (runtime.ts does the same for what it is told). */
+function tell(event: string, fields: Record<string, unknown>): void {
+  debug(event, fields);
+  log(event, fields);
 }
 
-const modelKey = secret(["DEEPSEEK_API_KEY"], "/root/.config/trp/secrets.env");
+const service = modelService();
 const relayKey = secret(["ATLAS_RELAY_KEY", "RELAY_KEY"], "/root/.config/trp/wk3_relay.env");
-if (!modelKey) throw new Error("no DEEPSEEK_API_KEY in the environment or /root/.config/trp/secrets.env");
 if (!relayKey) throw new Error("no relay key: set ATLAS_RELAY_KEY or put it in /root/.config/trp/wk3_relay.env (chmod 600)");
+hideSecret(service.apiKey);
+hideSecret(relayKey);
+// Only looks on: the process still ends as it would have, but not without a word about why.
+process.on("uncaughtExceptionMonitor", (error, origin) => problem("worker_crash", error, { origin }));
 
-const gateway = new Gateway({ apiKey: modelKey, ledgerDir: path.join(home, "ledger"), budgetUsd: Number(process.env.BUDGET_USD ?? 10), killFile: path.join(home, "KILL") });
-const world: WorldServices = new WorldServices(
-  () => sys.ledger,
-  (entry) => fs.appendFileSync(path.join(home, "ledger", "world-calls.jsonl"), JSON.stringify(entry) + "\n"),
-);
-const sys: OperatorSystem = new OperatorSystem({ homeDir: home, repoDir: repo, tracesDir: path.join(home, "traces"), model: new GatewayClient(gateway), channel: world });
+const gateway: Gateway = new Gateway({ apiKey: service.apiKey, baseUrl: service.baseUrl, model: service.model, extraBody: service.extraBody, ledgerDir: path.join(home, "ledger"), budgetUsd: Number(process.env.BUDGET_USD ?? 10), killFile: path.join(home, "KILL") });
+// In a Sim Hours market the agents run on the Claude Agent SDK, with the same model behind it. ATLAS_ENGINE=classic leaves every session to system.ts.
+const agents = process.env.ATLAS_ENGINE === "classic" ? undefined : new SdkRunner({ apiKey: service.apiKey, baseUrl: service.baseUrl, model: service.model, extraBody: service.extraBody, homeDir: path.join(home, "sdk") });
+const worker = createWorker({ home, repoDir: repo, model: new GatewayClient(gateway), relayUrl, relayKey, deliverWaitMs, log, agents, budgetUsd: Number(process.env.BUDGET_USD ?? 10) });
 
-const relay = new RelayWorker({ url: relayUrl, key: relayKey, ledgerDir: path.join(home, "ledger"), deliverWaitMs, log, handler: createOperatorHandler(sys, { deliverWaitMs, log }) });
-
-log("worker_start", { home, relay_url: relayUrl, budget_usd: Number(process.env.BUDGET_USD ?? 10), deliver_wait_ms: deliverWaitMs, model: "deepseek-flash" });
+tell("worker_start", { home, relay_url: relayUrl, budget_usd: Number(process.env.BUDGET_USD ?? 10), deliver_wait: deliverWaitMs ?? "each item's deadline", model_service: service.name, model: service.model });
 const controller = new AbortController();
 for (const signal of ["SIGINT", "SIGTERM"] as const) process.on(signal, () => {
-  log("worker_stop", { signal });
-  relay.stop();
+  tell("worker_stop", { signal });
+  worker.stop();
   controller.abort();
 });
-await relay.run(controller.signal);
-log("worker_exit", { spend_usd: gateway.spend().total });
+await worker.run(controller.signal);
+tell("worker_exit", { spend_usd: gateway.spend().total });

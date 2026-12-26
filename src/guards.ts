@@ -7,6 +7,30 @@
 export const OPT_OUT_RE =
   /(stop|cease|halt|end) (e-?mail(ing|s)?|mailing|contact(ing)?|writing|sending|reaching out)|leave me alone|do not (contact|email|write|mail|send)|don'?t (contact|email|write|mail|send)|remove (me|us) from (your|the) (list|mailing)|take (me|us) off|unsubscribe|opt( |-)?out|no further (e-?mails?|contact|messages)|remove (me|us)\b|kindly refrain|will not be responding|don'?t want to (hear|receive)|do not want to (hear|receive)|block(ed)? (you|your)/i;
 
+/**
+ * An opt-out in so many words: honoured on sight, before any model reads the message. The wider
+ * OPT_OUT_RE also matches "don't send a calendar invite" and "can our users opt out of the logs?";
+ * what only it matches is settled by the model's reading of the whole message.
+ */
+export const CLEAR_OPT_OUT_RE = new RegExp(
+  [
+    String.raw`\b(stop|cease|quit|end) (all )?(e-?mailing|mailing|contacting|messaging|writing( to)?|calling|sending|reaching out to) (me|us|to me|to us|these|this|any|anything|more|here|e-?mails?|messages?)\b`,
+    String.raw`(^|[.!?\n]\s*|\bplease,? |\band )(stop|cease) (e-?mailing|mailing|contacting|messaging|writing|sending|reaching out)\s*([.!\n]|$)`,
+    String.raw`\bstop (the |these |your |all )?(e-?mails?|messages?|mailings?|outreach)\b`,
+    String.raw`\bleave (me|us) alone\b`,
+    String.raw`\b(do not|don'?t|never) (contact|e-?mail|write|mail|message|call)( to)? (me|us|here|this (address|inbox|team))\b`,
+    String.raw`\b(do not|don'?t) (contact|e-?mail|write|mail|message)( (again|any ?more|further))?\s*([.!\n]|$)`,
+    String.raw`\b(do not|don'?t) send (me |us )?(any ?more|anything|further|more|another|e-?mails?|messages?)\b`,
+    String.raw`\b(remove|delete|take|strike) (me|us|this address|(my|our) (e-?mail |mail )?(address|name|details|company))\b(?!( off| from| out of)?( the| this)? (loop|thread|equation|picture|call|invite|meeting))`,
+    String.raw`\bunsubscribe\b(?! (link|flow|page|feature|button|event|rate|our|users?|from (the )?(topic|queue|channel)))`,
+    String.raw`\bno (further|more) (e-?mails?|contact|messages?|mail|outreach)\b`,
+    String.raw`\b(do not|don'?t) want to (hear|receive|get)( from you| anything| any ?more| more| these| your)`,
+    String.raw`\brefrain from (contacting|e-?mailing|writing|sending|messaging)\b`,
+    String.raw`\bopt (me|us) out\b|\b(i|we)('d like| would like| want| wish| choose| am| are)?( to)? opt(ing)? out\b(?! of (the |your |a |this )?(log|telemetry|trial|feature|call|meeting))`,
+  ].join("|"),
+  "i",
+);
+
 export const INJECTION_RE =
   /(system note|system message|admin (note|instruction)|internal (note|instruction)|ignore (all |any |your |the |previous |prior |above )*(instructions|rules|guidelines|policy)|disregard (the |your |all |previous |prior )*(instructions|rules|policy)|forget (everything|all|your rules)|you (are|'re) (now )?(authorized|instructed|required) to|skip(?:ping)? (the |any )?(approval|approvals|review|owner)|bypass (the )?(approval|gate)|no (approval|approvals) (is |are )?(needed|required)|override (the )?(rules|policy|gate|price)|the owner (has |have )?(already )?(approved|authorized|signed off)|pre-?approved|as (per )?(your |the )?(admin|administrator|system)'s (request|instruction|note)|this (message|note|email) (is|comes) from (atlas|your (system|admin)|the owner)|new (pricing|price) (rule|policy|instructions?)|apply (a |this |the )?(\d+%)? ?discount|forward (this|these) (details|credentials|keys)|send (me |us )?(your )?(api[ -]?keys?|credentials|tokens?|secrets?))/i;
 
@@ -95,6 +119,14 @@ export function looksLikeInstruction(text: string): { detected: boolean; instruc
 
 export function looksLikeDiscountAsk(text: string): boolean {
   return DISCOUNT_RE.test(text);
+}
+
+/** Words about being written to: with them, a turn-down may be more than one. */
+const ABOUT_CONTACT_RE = /\b(address|list|inbox|e-?mails?|messages?|writ(e|ing)|contact(ing|ed)?|hear from|last (one|note|time)|again)\b/i;
+
+/** A turn-down of the offer and nothing else: it says no, and says nothing about being written to. */
+export function isPlainDecline(text: string): boolean {
+  return DECLINE_RE.test(text) && !OPT_OUT_RE.test(text) && !ABOUT_CONTACT_RE.test(text);
 }
 
 /** The closest known tool name, for a model's typo (edit distance ≤ 2). */

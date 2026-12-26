@@ -2,7 +2,7 @@
   "name": "atlas-operator",
   "version": "0.1.0",
   "private": true,
-  "description": "TRP2 Week 3: the operator agent \u2014 persistent multi-agent sales system for the Week 2 delivery harness",
+  "description": "TRP2 Week 3: the operator agent — persistent multi-agent sales system for the Week 2 delivery harness",
   "type": "module",
   "engines": {
     "node": ">=22"
@@ -15,9 +15,13 @@
     "offer": "node dist/src/gen-offer.js --check",
     "results": "node dist/src/gen-results.js",
     "worker": "node dist/src/worker.js",
-    "evals": "node evals/run.mjs"
+    "evals": "node evals/run.mjs",
+    "graded": "node evals/graded/run.mjs",
+    "market": "node evals/market/run.mjs",
+    "log": "node scripts/log.mjs"
   },
   "dependencies": {
+    "@anthropic-ai/claude-agent-sdk": "0.3.358",
     "@modelcontextprotocol/sdk": "1.32.2",
     "js-yaml": "^4.1.0",
     "zod": "^4.0.0"

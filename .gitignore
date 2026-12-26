@@ -5,6 +5,12 @@ dist/
 .zcode-site.json
 run/*
 !run/sales-week.json
+!run/sales-week-solo.json
+
+.env
+.env.*
+*.env
+session.json
 
 __pycache__/
 *.pyc

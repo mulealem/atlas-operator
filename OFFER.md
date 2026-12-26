@@ -20,11 +20,11 @@ A verified, released change to a small Node/TypeScript service, from a written s
 
 **What it does — claims with their evidence**
 
-- CH-1: Goes live the same day — 78 minutes from order to live release in the recorded run. (evidence: `/root/trp_generic/RESULTS.md`, measured 2026-12-20)
-- CH-2: Answers every customer message — 311 of 311 handled in the recorded shift, median 1.13 seconds. (evidence: `/root/trp_generic/deliveries/01a29154-b423-7083-b52d-71686e99e7b2.jsonl`, measured 2026-12-20)
-- CH-3: Change requests go live in minutes — 6 minutes 51 seconds in the recorded run, with a 597 ms traffic switch. (evidence: `/root/trp_generic/RESULTS.md`, measured 2026-12-20)
-- CH-4: The checks never trust the builder — the harness runs the tests and a fresh verifier judges every rule (3 rounds, 12 rules). (evidence: `/root/trp_generic/CLAIMS.md`, measured 2026-12-20)
-- CH-5: Runs on one inexpensive model — about one US dollar of model cost per run, all calls logged. (evidence: `/root/trp_generic/RESULTS.md`, measured 2026-12-20)
+- CH-1: Goes live the same day — 78 minutes from order to live release in the recorded run. (evidence: `products/delivery-harness/evidence/RESULTS.md`, measured 2026-12-20)
+- CH-2: Answers every customer message — 311 of 311 handled in the recorded shift, median 1.13 seconds. (evidence: `products/delivery-harness/evidence/01a29154-b423-7083-b52d-71686e99e7b2.jsonl`, measured 2026-12-20)
+- CH-3: Change requests go live in minutes — 6 minutes 51 seconds in the recorded run, with a 597 ms traffic switch. (evidence: `products/delivery-harness/evidence/RESULTS.md`, measured 2026-12-20)
+- CH-4: The checks never trust the builder — the harness runs the tests and a fresh verifier judges every rule (3 rounds, 12 rules). (evidence: `products/delivery-harness/evidence/CLAIMS.md`, measured 2026-12-20)
+- CH-5: Runs on one inexpensive model — about one US dollar of model cost per run, all calls logged. (evidence: `products/delivery-harness/evidence/RESULTS.md`, measured 2026-12-20)
 
 **What it does not do**
 
@@ -57,8 +57,8 @@ A fixed-price readiness review of a team's delivery setup: a 12-point checklist 
 
 **What it does — claims with their evidence**
 
-- RA-1: The checklist is concrete — 12 scored items with pass/partial/fail and a fix-first list. (evidence: `/root/trp_week_3/products/readiness-audit/checklist.md`, measured 2026-12-23)
-- RA-2: The scoring is reproducible — the same inputs score the same; the scorer and its tests are in this repository. (evidence: `/root/trp_week_3/products/readiness-audit/scorer.test.mjs`, measured 2026-12-23)
+- RA-1: The checklist is concrete — 12 scored items with pass/partial/fail and a fix-first list. (evidence: `products/readiness-audit/checklist.md`, measured 2026-12-23)
+- RA-2: The scoring is reproducible — the same inputs score the same; the scorer and its tests are in this repository. (evidence: `products/readiness-audit/scorer.test.mjs`, measured 2026-12-23)
 
 **What it does not do**
 

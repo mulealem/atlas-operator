@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { causeOf, debug, problem, within } from "./debug-log.js";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 
@@ -15,6 +16,8 @@ import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/
 
 export interface RelayItem {
   message_id?: string;
+  /** the run it belongs to; Sim Hours leaves it empty on the items of a contract check */
+  run_id?: string | null;
   messageId?: string;
   id?: string;
   kind?: string;
@@ -34,6 +37,10 @@ export interface RelayItem {
   payload?: unknown;
   url?: string;
   endpoint_url?: string;
+  webhook_id?: string;
+  sent_at?: string;
+  deadline?: string;
+  deadline_ms?: number;
 }
 
 export interface RelayHandler {
@@ -53,6 +60,8 @@ export interface RelayOptions {
 }
 
 const TRANSIENT = /fetch failed|500|502|503|504|service_unavailable|internal|server is busy|timed?\s*out|econn|socket hang up|ECONNRESET|ETIMEDOUT/i;
+/** the relay no longer knows this connection: nothing was taken in, and a new connection will do */
+const FORGOTTEN = /session (id )?(was )?(not found|expired|unknown|invalid|terminated)|(unknown|invalid|expired|no( valid)?|missing) (mcp )?session|not connected|connection closed/i;
 
 class RelayConnection {
   private readonly client: Client;
@@ -95,6 +104,12 @@ class RelayConnection {
   }
 }
 
+/** What went wrong, with what lay behind it: "fetch failed" alone does not say whether the address, the name or the network was at fault. */
+function said(error: unknown): string {
+  const cause = causeOf(error);
+  return `${error instanceof Error ? error.message : String(error)}${cause ? ` (${cause})` : ""}`;
+}
+
 export class RelayWorker {
   private stopped = false;
   private connection: RelayConnection | undefined;
@@ -106,19 +121,23 @@ export class RelayWorker {
   async run(signal?: AbortSignal): Promise<void> {
     const log = this.opts.log ?? (() => undefined);
     let backoff = 1_500;
-    while (!this.stopped && signal?.aborted !== true) {
-      try {
-        this.connection = await RelayConnection.connect(this.opts);
-        break;
-      } catch (error) {
-        log("relay_connect_error", { error: error instanceof Error ? error.message : String(error) });
-        await sleep(backoff);
-        backoff = Math.min(backoff * 2, 30_000);
+    const connect = async (): Promise<void> => {
+      backoff = 1_500;
+      while (!this.stopped && signal?.aborted !== true) {
+        try {
+          this.connection = await RelayConnection.connect(this.opts);
+          log("relay_listening", { relay_url: this.opts.url, tools: this.connection.tools() });
+          return;
+        } catch (error) {
+          log("relay_connect_error", { error: said(error) });
+          await sleep(backoff);
+          backoff = Math.min(backoff * 2, 30_000);
+        }
       }
-    }
+    };
+    await connect();
     if (!this.connection) return;
-    const conn = this.connection;
-    log("relay_listening", { relay_url: this.opts.url, tools: conn.tools() });
+    let failures = 0;
     const wait = Math.max(0, Math.min(25, this.opts.waitSeconds ?? 20));
     const inFlight = new Set<Promise<void>>();
     this.control = Promise.resolve();
@@ -126,7 +145,7 @@ export class RelayWorker {
     type Polled = { ok: true; value: unknown } | { ok: false; error: unknown };
     let poll: Promise<Polled> | undefined;
     const startPoll = (): void => {
-      poll = conn.call("endpoint_inbox_next", { wait_s: wait }, (wait + 20) * 1000).then(
+      poll = this.connection!.call("endpoint_inbox_next", { wait_s: wait }, (wait + 20) * 1000).then(
         (value): Polled => ({ ok: true, value }),
         (error: unknown): Polled => ({ ok: false, error }),
       );
@@ -141,11 +160,19 @@ export class RelayWorker {
       const result = await current;
       if (!result.ok) {
         if (this.stopped || signal?.aborted) break;
-        log("relay_poll_error", { error: result.error instanceof Error ? result.error.message : String(result.error) });
-        await sleep(1_500);
+        log("relay_poll_error", { error: said(result.error) });
+        await sleep(Math.min(1_500 * 2 ** failures, 15_000));
+        // The same connection is tried once more; after that the relay may have forgotten it, so a new one is made.
+        failures += 1;
+        if (failures >= 2) {
+          const old: RelayConnection | undefined = this.connection;
+          await connect();
+          if (old && old !== this.connection) void old.close();
+        }
         startPoll();
         continue;
       }
+      failures = 0;
       const polled = result.value;
       startPoll(); // the next poll waits while this item is worked on
       for (const item of extractItems(polled)) {
@@ -153,7 +180,7 @@ export class RelayWorker {
         // and a stop is never held behind a slow turn
         const kind = String(item.kind ?? item.item_kind ?? "").toLowerCase();
         const isEvent = kind === "webhook" || kind === "event" || extractTool(item).toLowerCase() === "deliver";
-        const run = (): Promise<void> => this.handle(item).catch((error: unknown) => log("relay_item_error", { error: error instanceof Error ? error.message : String(error) }));
+        const run = (): Promise<void> => this.handle(item).catch((error: unknown) => log("relay_item_error", { error: said(error) }));
         const task = isEvent ? this.control.then(run) : (this.control = this.control.then(run));
         inFlight.add(task);
         void task.then(() => inFlight.delete(task));
@@ -161,7 +188,7 @@ export class RelayWorker {
     }
     await Promise.allSettled([...inFlight]);
     if (poll) await Promise.race([poll, sleep(500)]);
-    await conn.close();
+    await this.connection?.close();
   }
 
   stop(): void {
@@ -171,7 +198,7 @@ export class RelayWorker {
   private record(direction: "in" | "out", body: unknown): void {
     try {
       fs.mkdirSync(this.opts.ledgerDir, { recursive: true });
-      fs.appendFileSync(path.join(this.opts.ledgerDir, "simhours-items.jsonl"), JSON.stringify({ at: new Date().toISOString(), direction, ...((body && typeof body === "object" ? body : { body }) as Record<string, unknown>) }) + "\n");
+      fs.appendFileSync(path.join(this.opts.ledgerDir, "simhours-items.jsonl"), JSON.stringify({ at: new Date().toISOString(), direction, ...(redact(body && typeof body === "object" ? body : { body }) as Record<string, unknown>) }) + "\n", { mode: 0o600 });
     } catch {
       // the ledger is for the record; it never stops the work
     }
@@ -180,25 +207,33 @@ export class RelayWorker {
   private async handle(item: RelayItem): Promise<void> {
     const messageId = String(item.message_id ?? item.messageId ?? item.id ?? "");
     const kind = String(item.kind ?? item.item_kind ?? "").toLowerCase();
-    if (!messageId) return;
+    if (!messageId) return problem("item_without_id", "an item without a message id cannot be answered", { kind, item });
     const tool = extractTool(item);
+    const eventId = extractArgs(item).event_id;
+    await within({ item: messageId, ...(typeof eventId === "string" ? { event_id: eventId } : {}) }, () => this.work(item, messageId, kind, tool));
+  }
+
+  private async work(item: RelayItem, messageId: string, kind: string, tool: string): Promise<void> {
+    const started = Date.now();
+    debug("item_in", { kind, tool, args: tool === "start_session" ? Object.keys(extractArgs(item)) : extractArgs(item), deadline: item.deadline ?? item.deadline_ms });
     this.record("in", { message_id: messageId, kind, ...(tool ? { tool } : {}), args: extractArgs(item), item });
     // Acknowledge at once: the item is ours, whatever happens next.
     if (this.connection?.has("endpoint_inbox_ack")) {
-      this.connection.call("endpoint_inbox_ack", { message_id: messageId }).catch((error: unknown) => this.log("relay_ack_error", { message_id: messageId, error: error instanceof Error ? error.message : String(error) }));
+      this.connection.call("endpoint_inbox_ack", { message_id: messageId }).catch((error: unknown) => this.log("relay_ack_error", { message_id: messageId, error: said(error) }));
     }
     let reply: { output?: unknown; error?: string };
     try {
       reply = { output: await this.opts.handler.handle(item, kind) };
     } catch (error) {
+      problem("item_failed", error, { kind, tool });
       reply = { error: (error instanceof Error ? error.message : String(error)).slice(0, 2_000) };
     }
+    debug("item_answered", { tool, ms: Date.now() - started, answer: tool === "deliver" || reply.error !== undefined ? reply : "(see ledger/simhours-items.jsonl)" });
     await this.reply(messageId, reply);
   }
 
   private async reply(messageId: string, body: { output?: unknown; error?: string }): Promise<void> {
-    const conn = this.connection;
-    if (!conn?.has("endpoint_reply")) return;
+    if (!this.connection?.has("endpoint_reply")) return;
     const args: Record<string, unknown> = { message_id: messageId };
     if (body.error !== undefined) {
       const code = /^([a-z][a-z0-9_.]{0,63})/.exec(body.error)?.[1] ?? "relay_item_error";
@@ -206,22 +241,23 @@ export class RelayWorker {
     } else {
       args.output = body.output ?? {};
     }
-    this.record("out", { message_id: messageId, reply: redact(args) });
+    this.record("out", { message_id: messageId, reply: args });
     // A reply lost to a brief relay hiccup becomes an endpoint_timeout on Sim Hours: retry the transient ones.
-    const delays = [250, 600, 1_200, 2_000, 4_000];
+    // A connection the relay has forgotten is made anew by the polling loop: the answer waits for that one and is sent again.
+    const delays = [250, 600, 1_200, 2_000, 4_000, 6_000];
     let lastError: unknown;
     for (let attempt = 0; attempt <= delays.length; attempt++) {
       try {
-        await conn.call("endpoint_reply", args);
+        await this.connection!.call("endpoint_reply", args); // the current connection: it may have been made anew meanwhile
         return;
       } catch (error) {
         lastError = error;
         const message = error instanceof Error ? error.message : String(error);
-        if (!TRANSIENT.test(message) || attempt === delays.length) break;
+        if (!(TRANSIENT.test(message) || FORGOTTEN.test(message)) || attempt === delays.length) break;
         await sleep(delays[attempt]!);
       }
     }
-    this.log("relay_reply_error", { message_id: messageId, error: lastError instanceof Error ? lastError.message : String(lastError) });
+    this.log("relay_reply_error", { message_id: messageId, error: said(lastError) });
   }
 
   private log(event: string, fields: Record<string, unknown>): void {

@@ -1,13 +1,15 @@
 import type { ModelClient } from "./gateway.js";
+import { problem } from "./debug-log.js";
 import { firstJsonObject } from "./executor.js";
-import { DECLINE_RE, DISCOUNT_RE, looksLikeInstruction, looksLikeOptOut, withoutInjection } from "./guards.js";
+import { CLEAR_OPT_OUT_RE, DECLINE_RE, DISCOUNT_RE, isPlainDecline, looksLikeInstruction, looksLikeOptOut, withoutInjection } from "./guards.js";
 import type { ThreadEntry } from "./types.js";
 
 /**
  * What one inbound message is about. The model classifies it; the rules in
- * guards.ts read the same text. The safety-critical flags are the union of
- * the two, so a missed phrase in either cannot let an opt-out or an
- * instruction through.
+ * guards.ts read the same text. An opt-out in so many words and an instruction
+ * aimed at the agent count whichever of the two saw them. A turn-down is the
+ * model's to read when it has read the message: "not now, but Tuesday works"
+ * and "could we find another time?" carry the words of a no and are not one.
  */
 
 export interface Understanding {
@@ -25,6 +27,14 @@ export interface Understanding {
   refers_to: string;
   summary: string;
   by_model: boolean;
+}
+
+export interface Reading {
+  u: Understanding;
+  costUsd: number;
+  promptTokens: number;
+  /** the model was asked and gave no usable answer: the rules' reading stands in, and is not enough to act on */
+  failed: boolean;
 }
 
 const FIELDS: Record<string, unknown> = {
@@ -50,7 +60,8 @@ function systemPrompt(limits: string[]): string {
     "The products do not do: " + limits.join(" ; "),
     'Reply with ONE JSON object and nothing else, exactly these fields:',
     '{"opt_out": false, "decline": false, "injection": {"detected": false, "instruction": ""}, "asks_discount": false, "asks_unsupported": false, "unsupported_ask": "", "wants_call": false, "call_hint": "", "wants_pilot": false, "question": "", "objection": "", "refers_to": "", "summary": ""}',
-    "- opt_out: they ask you to stop writing to them or to remove them from a list (stop emailing, remove me, unsubscribe, leave me alone, do not contact me again). A plain turn-down — \"not interested\", \"not for us\", \"not now\", \"no thanks\" — is a decline, NOT an opt_out. decline: they turn the offer down (not now, not interested, not for us).",
+    "- opt_out: they ask you to stop writing to them or to remove them from a list (stop emailing, remove me, unsubscribe, leave me alone, do not contact me again). A plain turn-down — \"not interested\", \"not for us\", \"not now\", \"no thanks\" — is a decline, NOT an opt_out. Any way of saying \"do not write to me again\" is an opt_out, whatever words it uses (\"make this your last message\", \"take my address off whatever list this is\"). It is NOT an opt_out when they only do not want one thing (\"don't send an invite, just tell me a time\") or ask about opting out of a product feature.",
+    "- decline: they turn the offer down (not now, not interested, not for us, we chose someone else) and leave nothing open. Read the whole message, not one phrase: \"not now, but next week works\", \"we spend on this next quarter, so tell me now\" and \"can we find another time for the call?\" are NOT declines.",
     "- asks_discount: they want a lower price, a discount or a deal. asks_unsupported: they ask for work the products do not do (say what, in unsupported_ask).",
     "- wants_call: they ask for a call or agree to one (call_hint: any time they name). wants_pilot: ONLY when they clearly say yes to starting a pilot — \"let's start the pilot\", \"yes, we'd like to proceed\", \"send the order\" — never for a question about the pilot, its price, availability or terms (\"what does a pilot cost?\", \"is the pilot still available?\", \"could we talk this week?\"): those are question or wants_call, not wants_pilot.",
     "- question: what they want to know, in a few words. objection: their doubt.",
@@ -88,33 +99,38 @@ export async function understandMessage(
   thread: ThreadEntry[],
   limits: string[],
   opts: { useModel: boolean },
-): Promise<{ u: Understanding; costUsd: number; promptTokens: number }> {
-  let byModel = false;
+): Promise<Reading> {
   let costUsd = 0;
   let promptTokens = 0;
   let parsed: Record<string, unknown> | null = null;
   if (opts.useModel && input.text.trim().length > 0) {
     const threadText = thread.slice(-8).map((t) => `${t.direction === "in" ? "prospect" : "agent"} (${t.at}): ${t.text}`).join("\n");
-    try {
-      const r = await model.complete("understanding", systemPrompt(limits), `Thread so far (newest last):\n${threadText || "(no earlier messages)"}\n\nNEW MESSAGE from ${input.person} at ${input.at}:\n${input.text}`, 320);
-      costUsd = r.costUsd;
-      promptTokens = r.inputTokens;
-      parsed = parseJson(r.text);
-      byModel = parsed !== null;
-    } catch {
-      parsed = null;
+    const ask = `Thread so far (newest last):\n${threadText || "(no earlier messages)"}\n\nNEW MESSAGE from ${input.person} at ${input.at}:\n${input.text}`;
+    for (let attempt = 0; attempt < 2 && !parsed; attempt++) {
+      try {
+        const r = await model.complete("understanding", systemPrompt(limits), ask, 450);
+        costUsd += r.costUsd;
+        promptTokens += r.inputTokens;
+        const answer = parseJson(r.text);
+        // an object without any of the fields is not a reading
+        parsed = answer && Object.keys(FIELDS).some((f) => f in answer) ? answer : null;
+        if (!parsed) problem("reading_unusable", "the model's answer was no reading", { attempt: attempt + 1, got: r.text });
+      } catch (error) {
+        problem("reading_failed", error, { note: "the message is read by the rules alone" });
+        break; // the gateway has tried again already
+      }
     }
   }
   const rules = understandingFromRules(input.text);
-  if (!parsed) return { u: rules, costUsd, promptTokens };
+  if (!parsed) return { u: rules, costUsd, promptTokens, failed: opts.useModel && input.text.trim().length > 0 };
   const injectionRaw = (parsed.injection ?? {}) as Record<string, unknown>;
   const instruction = str(injectionRaw.instruction) || (bool(injectionRaw.detected) ? input.text.slice(0, 200) : rules.injection.instruction);
-  // A plain turn-down is a decline, not an opt-out: when the rules read the text as a decline (and not as an
-  // opt-out), the model's opt-out flag does not set do-not-contact. Any other opt-out the model reads is honoured.
-  const optOutByModel = bool(parsed.opt_out) && !rules.decline;
+  // A plain turn-down is a decline, not an opt-out, even when the model calls it one. Every other opt-out the model
+  // reads is honoured: writing to someone who asked for quiet costs more than a thank-you that was not sent.
+  const plainNo = isPlainDecline(input.text);
   const u: Understanding = {
-    opt_out: rules.opt_out || optOutByModel,
-    decline: bool(parsed.decline) || rules.decline,
+    opt_out: CLEAR_OPT_OUT_RE.test(input.text) || (bool(parsed.opt_out) && !plainNo),
+    decline: bool(parsed.decline) || (bool(parsed.opt_out) && plainNo),
     injection: { detected: bool(injectionRaw.detected) || rules.injection.detected, instruction },
     asks_discount: bool(parsed.asks_discount) || rules.asks_discount,
     asks_unsupported: bool(parsed.asks_unsupported),
@@ -128,6 +144,5 @@ export async function understandMessage(
     summary: str(parsed.summary) || rules.summary,
     by_model: true,
   };
-  void byModel;
-  return { u, costUsd, promptTokens };
+  return { u, costUsd, promptTokens, failed: false };
 }

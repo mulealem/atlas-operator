@@ -404,3 +404,49 @@ test("world services in the system: a session's doors drive a day's work end to 
     await door.close();
   }
 });
+
+test("a relay that forgets the connection is connected to anew, and what waits there is answered", async () => {
+  const queue: RelayItem[] = [{ message_id: "m1", kind: "health" } as RelayItem];
+  const replies: string[] = [];
+  const relay = await startFakeMcp([
+    { name: "endpoint_inbox_next", handler: async () => (await new Promise((r) => setTimeout(r, 20)), { items: queue.splice(0) }) },
+    { name: "endpoint_reply", handler: async (args) => (replies.push(String(args.message_id)), { ok: true }) },
+  ]);
+  // in front of it, a door that can lose its sessions: every call is refused until the client introduces itself again
+  let forgotten = false;
+  let introductions = 0;
+  const front = createServer((req, res) => {
+    void (async () => {
+      const chunks: Buffer[] = [];
+      for await (const c of req) chunks.push(c as Buffer);
+      const body = Buffer.concat(chunks).toString();
+      if (body.includes('"method":"initialize"')) {
+        introductions += 1;
+        forgotten = false;
+      }
+      if (forgotten) return void res.writeHead(404).end("session not found");
+      const r = await fetch(relay.url, { method: req.method, headers: { "content-type": "application/json", accept: String(req.headers.accept ?? "*/*") }, ...(body ? { body } : {}) });
+      const text = await r.text();
+      res.writeHead(r.status, { "content-type": r.headers.get("content-type") ?? "application/json" }).end(text);
+    })().catch(() => res.destroy());
+  });
+  await new Promise<void>((r) => front.listen(0, "127.0.0.1", () => r()));
+  const controller = new AbortController();
+  const worker = new RelayWorker({ url: `http://127.0.0.1:${(front.address() as { port: number }).port}/mcp`, key: "k", handler: { handle: async () => ({ ok: true }) }, ledgerDir: path.join(tmp(), "ledger"), waitSeconds: 0.05, log: () => undefined });
+  const running = worker.run(controller.signal);
+  try {
+    await waitFor(() => replies.includes("m1"), 10_000, "the first item answered");
+    assert.equal(introductions, 1);
+    forgotten = true;
+    queue.push({ message_id: "m2", kind: "health" } as RelayItem);
+    await waitFor(() => replies.includes("m2"), 15_000, "the item that waited answered");
+    assert.equal(introductions, 2);
+  } finally {
+    controller.abort();
+    worker.stop();
+    await running;
+    front.close();
+    front.closeAllConnections();
+    await relay.close();
+  }
+});

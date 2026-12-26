@@ -132,7 +132,7 @@ export function assemble(agent: AgentRecord, world: ContextWorld, opts: Assemble
         const entries = memory.read("prospect", opts.prospect);
         if (src.subject === "this-thread-last-6") text = entries.slice(-6).map((e) => `[${e.at}] (${e.source}) ${e.text}`).join("\n");
         else if (src.subject === "commitments-this-prospect") text = entries.filter((e) => e.tags.includes("commitment")).map((e) => `[${e.at}] ${e.text}`).join("\n");
-        else text = entries.filter((e) => !e.tags.includes("sent")).map((e) => `[${e.at}] (${e.source}) ${e.text}`).join("\n");
+        else text = entries.filter((e) => !e.tags.includes("sent") && !e.tags.includes("commitment")).map((e) => `[${e.at}] (${e.source}) ${e.text}`).join("\n");
         version = `mem:${entries.at(-1)?.id ?? ""}`;
         break;
       }
@@ -184,7 +184,9 @@ export function assemble(agent: AgentRecord, world: ContextWorld, opts: Assemble
     const open = (world.approvals?.() ?? []).filter((i) => i.state === "waiting" && i.key.endsWith(`:${opts.prospect}`));
     for (const i of open) pinned.push(`WAITING FOR THE OWNER: ${i.key} — ${i.reason}. Nothing on it runs until the owner decides.`);
   }
-  for (const c of opts.pinnedCommitments ?? []) pinned.push(`COMMITMENT: ${c}`);
+  // Every live commitment on the prospect's record is pinned (its profile section leaves them out, so none is there twice).
+  const kept = opts.prospect ? memory.read("prospect", opts.prospect).filter((e) => e.tags.includes("commitment")).map((e) => `${e.text.replace(/^COMMITMENT:\s*/, "")} [recorded ${e.at}]`) : [];
+  for (const c of [...kept, ...(opts.pinnedCommitments ?? [])]) pinned.push(`COMMITMENT: ${c}`);
 
   // The thread: the mail record's last turns, or the caller's; compaction replaces long text with the summary.
   const fromStore = opts.prospect && world.threads ? world.threads.last(opts.prospect, 8) : [];

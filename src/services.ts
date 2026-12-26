@@ -15,7 +15,7 @@ export interface Services {
   /** the capabilities this market offers (a world may lack a directory) */
   offers(): string[];
   /** Re-reads the directory: a world is asked for it, the local market lists its companies. */
-  refresh(): Promise<Company[]>;
+  refresh(opts?: { onlyNew?: boolean }): Promise<Company[]>;
   // the directory and its people, as last read
   listCompanies(): Company[];
   companyCard(companyId: string): string;
@@ -38,6 +38,10 @@ export interface Services {
   approvalsRequest(key: string, agent: string, action: string, args: Record<string, unknown>, reason: string, at: string): Promise<{ item: ApprovalItem; created: boolean }>;
   /** Records the owner's decision on the market's queue too, when the market has one. */
   approvalsDecide(key: string, approve: boolean, by: string, at: string, note?: string): Promise<ApprovalItem | undefined>;
+  /** Puts a request before the market's owner; returns the market's own name for it, when it gives one. */
+  askOwner?(key: string, agent: string, action: string, args: Record<string, unknown>, reason: string, at: string): Promise<string | undefined>;
+  /** What the market says the owner decided about a request; undefined while it is open. */
+  ownerAnswer?(worldId: string): Promise<{ approved?: boolean; note?: string; words: Record<string, unknown> } | undefined>;
   approvalsGet(key: string): ApprovalItem | undefined;
   approvalsWaiting(): ApprovalItem[];
   // the delivery service

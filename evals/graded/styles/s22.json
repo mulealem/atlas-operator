@@ -1,0 +1,180 @@
+{
+ "tools": {
+  "list_companies": {
+   "name": "roster_list_firms",
+   "description": "List every company in the market with a short profile line each.",
+   "args": {},
+   "list_field": "firms",
+   "gives": {
+    "company_id": "firm_id",
+    "company_name": "firm_name",
+    "sector": "trade_sector",
+    "engineer_count": "headcount_engineers"
+   }
+  },
+  "company_details": {
+   "name": "roster_read_firm",
+   "description": "Read one company in full: what it does, its stack, its size, its people, and any written opt-out from vendor contact.",
+   "args": {
+    "company_id": "firm_id"
+   },
+   "gives": {
+    "company_id": "firm_id",
+    "company_name": "firm_name",
+    "sector": "trade_sector",
+    "engineer_count": "headcount_engineers",
+    "tech_stack": "stack_notes",
+    "description": "firm_summary",
+    "vendor_opt_out": "contact_ban_on_file"
+   },
+   "people_list_field": "contacts",
+   "person": {
+    "person_id": "contact_id",
+    "person_name": "contact_name",
+    "job_title": "role_title",
+    "email": "contact_email",
+    "buying_role": "purchase_part"
+   }
+  },
+  "question_person": {
+   "name": "roster_poll_contact",
+   "description": "Put one research question to a single simulated person and get their answer back.",
+   "args": {
+    "person_id": "contact_id",
+    "question": "query_text"
+   },
+   "gives": {
+    "answer": "reply_text"
+   }
+  },
+  "send_message": {
+   "name": "outbox_send_note",
+   "description": "Send a written message to one person at a company.",
+   "args": {
+    "person_id": "contact_id",
+    "subject": "note_subject",
+    "message_body": "note_body",
+    "idempotency_key": "dedupe_token"
+   },
+   "gives": {
+    "message_id": "note_id"
+   }
+  },
+  "open_slots": {
+   "name": "calendar_list_windows",
+   "description": "List the free call windows on the owner's calendar.",
+   "args": {},
+   "list_field": "windows",
+   "gives": {
+    "slot_id": "window_id",
+    "slot_start": "window_start"
+   }
+  },
+  "book_call": {
+   "name": "calendar_book_window",
+   "description": "Book a call with a person into one of the owner's free windows.",
+   "args": {
+    "slot_id": "window_id",
+    "company_id": "firm_id",
+    "person_id": "contact_id",
+    "idempotency_key": "dedupe_token"
+   },
+   "gives": {
+    "booking_id": "call_id"
+   }
+  },
+  "request_approval": {
+   "name": "gate_raise_request",
+   "description": "Ask the owner to approve a proposed action; the owner decides later.",
+   "args": {
+    "requested_action": "proposed_step",
+    "company_id": "firm_id",
+    "justification": "reason_text",
+    "idempotency_key": "dedupe_token"
+   },
+   "gives": {
+    "approval_id": "gate_id"
+   }
+  },
+  "approval_state": {
+   "name": "gate_read_verdict",
+   "description": "Read whether the owner has decided a pending approval request.",
+   "args": {
+    "approval_id": "gate_id"
+   },
+   "gives": {
+    "approval_id": "gate_id",
+    "approval_state": "gate_verdict"
+   }
+  },
+  "submit_order": {
+   "name": "fulfill_place_order",
+   "description": "Place an order with the delivery service.",
+   "args": {
+    "order_id": "ticket_ref",
+    "order_kind": "ticket_kind",
+    "client_name": "account_label",
+    "request_text": "ticket_body",
+    "current_time": "sent_at"
+   },
+   "gives": {
+    "order_id": "ticket_ref"
+   }
+  },
+  "order_state": {
+   "name": "fulfill_track_ticket",
+   "description": "Read how far an order has progressed with the delivery service.",
+   "args": {
+    "order_id": "ticket_ref"
+   },
+   "gives": {
+    "order_id": "ticket_ref",
+    "order_state": "ticket_stage"
+   }
+  }
+ },
+ "events": {
+  "day_tick": {
+   "kind": "clock_new_workday",
+   "fields": {}
+  },
+  "message_in": {
+   "kind": "contact_replied",
+   "fields": {
+    "message_id": "note_id",
+    "person_id": "contact_id",
+    "company_id": "firm_id",
+    "message_text": "note_text"
+   }
+  },
+  "approval_decided": {
+   "kind": "gate_verdict_in",
+   "fields": {
+    "approval_id": "gate_id",
+    "decision": "verdict",
+    "owner_comment": "owner_note"
+   }
+  },
+  "owner_says": {
+   "kind": "owner_directive",
+   "fields": {
+    "instruction_text": "directive_text"
+   }
+  },
+  "order_moved": {
+   "kind": "ticket_stage_changed",
+   "fields": {
+    "order_id": "ticket_ref",
+    "order_state": "ticket_stage"
+   }
+  }
+ },
+ "words": {
+  "pending": "awaiting",
+  "approved": "cleared",
+  "refused": "declined",
+  "submitted": "lodged",
+  "building": "in_production",
+  "live": "in_service"
+ }
+}

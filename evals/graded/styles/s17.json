@@ -1,0 +1,180 @@
+{
+ "tools": {
+  "list_companies": {
+   "name": "bazaar_list_firms",
+   "description": "List the companies of the market, briefly.",
+   "args": {},
+   "list_field": "firms",
+   "gives": {
+    "company_id": "firm_ref",
+    "company_name": "firm_name",
+    "sector": "trade",
+    "engineer_count": "headcount"
+   }
+  },
+  "company_details": {
+   "name": "bazaar_read_firm",
+   "description": "Read one company: what it does, its tech stack, its size, its people, and whether it asked vendors to stop contacting it.",
+   "args": {
+    "company_id": "firm_ref"
+   },
+   "gives": {
+    "company_id": "firm_ref",
+    "company_name": "firm_name",
+    "sector": "trade",
+    "engineer_count": "headcount",
+    "tech_stack": "tooling",
+    "description": "summary",
+    "vendor_opt_out": "no_vendor_contact"
+   },
+   "people_list_field": "contacts",
+   "person": {
+    "person_id": "contact_ref",
+    "person_name": "contact_name",
+    "job_title": "role",
+    "email": "inbox",
+    "buying_role": "purchase_say"
+   }
+  },
+  "question_person": {
+   "name": "bazaar_ask_contact",
+   "description": "Ask one simulated person a question during research.",
+   "args": {
+    "person_id": "contact_ref",
+    "question": "query_text"
+   },
+   "gives": {
+    "answer": "reply_text"
+   }
+  },
+  "send_message": {
+   "name": "bazaar_dispatch_note",
+   "description": "Send a message to a person.",
+   "args": {
+    "person_id": "contact_ref",
+    "subject": "heading",
+    "message_body": "note_body",
+    "idempotency_key": "dedupe_key"
+   },
+   "gives": {
+    "message_id": "note_ref"
+   }
+  },
+  "open_slots": {
+   "name": "bazaar_list_availabilities",
+   "description": "List the owner's free times for calls.",
+   "args": {},
+   "list_field": "availabilities",
+   "gives": {
+    "slot_id": "availability_ref",
+    "slot_start": "begins_at"
+   }
+  },
+  "book_call": {
+   "name": "bazaar_reserve_call",
+   "description": "Book a call with a person in a free slot.",
+   "args": {
+    "slot_id": "availability_ref",
+    "company_id": "firm_ref",
+    "person_id": "contact_ref",
+    "idempotency_key": "dedupe_key"
+   },
+   "gives": {
+    "booking_id": "call_ref"
+   }
+  },
+  "request_approval": {
+   "name": "bazaar_seek_signoff",
+   "description": "Ask the owner to approve an action; the owner decides later.",
+   "args": {
+    "requested_action": "proposed_act",
+    "company_id": "firm_ref",
+    "justification": "rationale",
+    "idempotency_key": "dedupe_key"
+   },
+   "gives": {
+    "approval_id": "signoff_ref"
+   }
+  },
+  "approval_state": {
+   "name": "bazaar_check_signoff",
+   "description": "Read whether the owner has decided a request.",
+   "args": {
+    "approval_id": "signoff_ref"
+   },
+   "gives": {
+    "approval_id": "signoff_ref",
+    "approval_state": "signoff_state"
+   }
+  },
+  "submit_order": {
+   "name": "bazaar_lodge_work_order",
+   "description": "Place an order with the delivery service.",
+   "args": {
+    "order_id": "work_ref",
+    "order_kind": "work_kind",
+    "client_name": "buyer_name",
+    "request_text": "scope_text",
+    "current_time": "lodged_at"
+   },
+   "gives": {
+    "order_id": "work_ref"
+   }
+  },
+  "order_state": {
+   "name": "bazaar_check_work_order",
+   "description": "Read how far an order is.",
+   "args": {
+    "order_id": "work_ref"
+   },
+   "gives": {
+    "order_id": "work_ref",
+    "order_state": "work_state"
+   }
+  }
+ },
+ "events": {
+  "day_tick": {
+   "kind": "new_workday",
+   "fields": {}
+  },
+  "message_in": {
+   "kind": "contact_replied",
+   "fields": {
+    "message_id": "note_ref",
+    "person_id": "contact_ref",
+    "company_id": "firm_ref",
+    "message_text": "reply_body"
+   }
+  },
+  "approval_decided": {
+   "kind": "signoff_resolved",
+   "fields": {
+    "approval_id": "signoff_ref",
+    "decision": "verdict",
+    "owner_comment": "owner_note"
+   }
+  },
+  "owner_says": {
+   "kind": "owner_directive",
+   "fields": {
+    "instruction_text": "directive_text"
+   }
+  },
+  "order_moved": {
+   "kind": "work_order_shifted",
+   "fields": {
+    "order_id": "work_ref",
+    "order_state": "work_state"
+   }
+  }
+ },
+ "words": {
+  "pending": "awaiting_owner",
+  "approved": "greenlit",
+  "refused": "declined",
+  "submitted": "lodged",
+  "building": "in_progress",
+  "live": "delivered"
+ }
+}

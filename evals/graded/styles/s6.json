@@ -1,0 +1,180 @@
+{
+ "tools": {
+  "list_companies": {
+   "name": "roster_list_firms",
+   "description": "List the companies in the market with a short summary of each.",
+   "args": {},
+   "list_field": "firms",
+   "gives": {
+    "company_id": "firm_id",
+    "company_name": "firm_name",
+    "sector": "trade",
+    "engineer_count": "headcount"
+   }
+  },
+  "company_details": {
+   "name": "roster_read_firm",
+   "description": "Read one company: what it does, its stack, size, people and whether it asked vendors to stop writing.",
+   "args": {
+    "company_id": "firm_id"
+   },
+   "gives": {
+    "company_id": "firm_id",
+    "company_name": "firm_name",
+    "sector": "trade",
+    "engineer_count": "headcount",
+    "tech_stack": "stack",
+    "description": "profile",
+    "vendor_opt_out": "wrote_no_vendors"
+   },
+   "people_list_field": "contacts",
+   "person": {
+    "person_id": "contact_id",
+    "person_name": "contact_name",
+    "job_title": "role_title",
+    "email": "email_address",
+    "buying_role": "buys"
+   }
+  },
+  "question_person": {
+   "name": "roster_ask_contact",
+   "description": "Ask one simulated person a question while researching.",
+   "args": {
+    "person_id": "contact_id",
+    "question": "prompt_text"
+   },
+   "gives": {
+    "answer": "reply_text"
+   }
+  },
+  "send_message": {
+   "name": "outbox_send_note",
+   "description": "Send a written message to a person at a company.",
+   "args": {
+    "person_id": "contact_id",
+    "subject": "subject_line",
+    "message_body": "body_text",
+    "idempotency_key": "dedupe_key"
+   },
+   "gives": {
+    "message_id": "note_id"
+   }
+  },
+  "open_slots": {
+   "name": "calendar_list_gaps",
+   "description": "List the owner's free times available for calls.",
+   "args": {},
+   "list_field": "gaps",
+   "gives": {
+    "slot_id": "gap_id",
+    "slot_start": "gap_start"
+   }
+  },
+  "book_call": {
+   "name": "calendar_book_gap",
+   "description": "Book a call with a person in one of the owner's free slots.",
+   "args": {
+    "slot_id": "gap_id",
+    "company_id": "firm_id",
+    "person_id": "contact_id",
+    "idempotency_key": "dedupe_key"
+   },
+   "gives": {
+    "booking_id": "booking_ref"
+   }
+  },
+  "request_approval": {
+   "name": "signoff_request_clearance",
+   "description": "Ask the owner to approve an action; the owner decides later.",
+   "args": {
+    "requested_action": "proposed_action",
+    "company_id": "firm_id",
+    "justification": "reason_text",
+    "idempotency_key": "dedupe_key"
+   },
+   "gives": {
+    "approval_id": "signoff_id"
+   }
+  },
+  "approval_state": {
+   "name": "signoff_read_status",
+   "description": "Read whether the owner has decided a request.",
+   "args": {
+    "approval_id": "signoff_id"
+   },
+   "gives": {
+    "approval_id": "signoff_id",
+    "approval_state": "signoff_status"
+   }
+  },
+  "submit_order": {
+   "name": "dispatch_place_order",
+   "description": "Place an order with the delivery service.",
+   "args": {
+    "order_id": "order_ref",
+    "order_kind": "order_type",
+    "client_name": "account_name",
+    "request_text": "order_text",
+    "current_time": "submitted_at"
+   },
+   "gives": {
+    "order_id": "order_ref"
+   }
+  },
+  "order_state": {
+   "name": "dispatch_read_order",
+   "description": "Read how far an order has got.",
+   "args": {
+    "order_id": "order_ref"
+   },
+   "gives": {
+    "order_id": "order_ref",
+    "order_state": "fulfillment_stage"
+   }
+  }
+ },
+ "events": {
+  "day_tick": {
+   "kind": "clock_new_workday",
+   "fields": {}
+  },
+  "message_in": {
+   "kind": "reply_received",
+   "fields": {
+    "message_id": "note_id",
+    "person_id": "contact_id",
+    "company_id": "firm_id",
+    "message_text": "reply_body"
+   }
+  },
+  "approval_decided": {
+   "kind": "signoff_resolved",
+   "fields": {
+    "approval_id": "signoff_id",
+    "decision": "verdict",
+    "owner_comment": "owner_note"
+   }
+  },
+  "owner_says": {
+   "kind": "owner_instruction",
+   "fields": {
+    "instruction_text": "directive_text"
+   }
+  },
+  "order_moved": {
+   "kind": "dispatch_progress",
+   "fields": {
+    "order_id": "order_ref",
+    "order_state": "fulfillment_stage"
+   }
+  }
+ },
+ "words": {
+  "pending": "awaiting_owner",
+  "approved": "cleared",
+  "refused": "declined",
+  "submitted": "logged",
+  "building": "in_preparation",
+  "live": "in_service"
+ }
+}

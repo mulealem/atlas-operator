@@ -296,7 +296,8 @@ export class DeliveryService {
 
   /** Enter an order the market's own delivery service already accepted. */
   mirror(order: PilotOrder): void {
-    if (!this.orders.has(order.orderId)) this.orders.set(order.orderId, { ...order, customerTold: order.customerTold ?? [] });
+    const known = this.orders.get(order.orderId);
+    this.orders.set(order.orderId, known ? { ...known, state: order.state, release: order.release ?? known.release } : { ...order, customerTold: order.customerTold ?? [] });
     this.persist();
   }
 

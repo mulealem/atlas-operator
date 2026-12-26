@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { debug, problem } from "./debug-log.js";
 
 /**
  * Persistence and exactly-once:
@@ -106,16 +107,22 @@ export async function journalEffect(
   try {
     prior = journal.beginIfNew(spec.key, spec.intent, now);
   } catch (error) {
+    debug("effect", { effect: spec.key, done: false, why: "the same effect is already on its way" });
     return { key: spec.key, repeated: true, done: false, result: `in flight: ${error instanceof Error ? error.message : String(error)}` };
   }
-  if (prior.done) return { key: spec.key, repeated: true, done: true, result: prior.result };
+  if (prior.done) {
+    debug("effect", { effect: spec.key, done: true, repeated: true, why: "already done before; not done again" });
+    return { key: spec.key, repeated: true, done: true, result: prior.result };
+  }
   spec.hooks?.afterIntent?.(spec.key);
   try {
     const out = await effect();
     spec.hooks?.afterEffect?.(spec.key);
     journal.complete(spec.key, out.summary, spec.at());
+    debug("effect", { effect: spec.key, done: true, result: out.summary });
     return { key: spec.key, repeated: false, done: true, result: out.summary };
   } catch (error) {
+    problem("effect_failed", error, { effect: spec.key, intent: spec.intent });
     // A dead instance (executor.ts FatalError) releases nothing: the row stays open for the next one to find and verify.
     if (error instanceof Error && error.name === "FatalError") throw error;
     journal.release(spec.key);
@@ -214,22 +221,44 @@ export class EventQueue {
     });
   }
 
-  private wake(id: string): void {
-    const list = this.waiters.get(id);
-    this.waiters.delete(id);
-    for (const w of list ?? []) w();
+  /** Resolves when the event's own handling is over, before the sweep that follows it. */
+  async waitHandled(id: string): Promise<QueuedEvent | undefined> {
+    const item = this.get(id);
+    if (!item || item.state !== "queued" || item.dispatched) return item;
+    return new Promise((resolve) => {
+      const list = this.waiters.get(`handled:${id}`) ?? [];
+      list.push(() => resolve(this.get(id)));
+      this.waiters.set(`handled:${id}`, list);
+    });
   }
 
-  markDispatched(id: string): void {
+  private wake(id: string): void {
+    for (const key of [`handled:${id}`, id]) {
+      const list = this.waiters.get(key);
+      this.waiters.delete(key);
+      for (const w of list ?? []) w();
+    }
+  }
+
+  markDispatched(id: string, result?: unknown): void {
     const item = this.get(id);
     if (!item) return;
     item.dispatched = true;
+    if (result !== undefined) item.result = result;
     this.persist();
+    const list = this.waiters.get(`handled:${id}`);
+    this.waiters.delete(`handled:${id}`);
+    for (const w of list ?? []) w();
+  }
+
+  /** The events that wait behind the one being worked on. */
+  waiting(exceptId?: string): QueuedEvent[] {
+    return this.items.filter((i) => i.state === "queued" && i.id !== exceptId && !i.dispatched);
   }
 
   /** Releases every waiter (the instance is stopping; the events stay queued for the next one). */
   wakeAll(): void {
-    for (const id of [...this.waiters.keys()]) this.wake(id);
+    for (const id of [...this.waiters.keys()]) this.wake(id.replace(/^handled:/, ""));
   }
 
   depth(): number {

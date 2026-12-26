@@ -1,0 +1,180 @@
+{
+ "tools": {
+  "list_companies": {
+   "name": "houses",
+   "description": "List the companies in the market, briefly.",
+   "args": {},
+   "list_field": "houses",
+   "gives": {
+    "company_id": "house_id",
+    "company_name": "house_name",
+    "sector": "trade",
+    "engineer_count": "headcount"
+   }
+  },
+  "company_details": {
+   "name": "house_file",
+   "description": "Read one company: what it does, its tech stack, its size, its people, and whether it has asked vendors in writing to stop contacting it.",
+   "args": {
+    "company_id": "house_id"
+   },
+   "gives": {
+    "company_id": "house_id",
+    "company_name": "house_name",
+    "sector": "trade",
+    "engineer_count": "headcount",
+    "tech_stack": "stack",
+    "description": "blurb",
+    "vendor_opt_out": "do_not_contact"
+   },
+   "people_list_field": "contacts",
+   "person": {
+    "person_id": "contact_id",
+    "person_name": "contact_name",
+    "job_title": "role",
+    "email": "email",
+    "buying_role": "buying_say"
+   }
+  },
+  "question_person": {
+   "name": "ask_contact",
+   "description": "Ask one simulated person a question during research.",
+   "args": {
+    "person_id": "contact_id",
+    "question": "question"
+   },
+   "gives": {
+    "answer": "answer"
+   }
+  },
+  "send_message": {
+   "name": "write_contact",
+   "description": "Send a message to a person.",
+   "args": {
+    "person_id": "contact_id",
+    "subject": "subject",
+    "message_body": "body",
+    "idempotency_key": "dedupe_key"
+   },
+   "gives": {
+    "message_id": "message_id"
+   }
+  },
+  "open_slots": {
+   "name": "free_hours",
+   "description": "List the owner's free times for calls.",
+   "args": {},
+   "list_field": "slots",
+   "gives": {
+    "slot_id": "slot_id",
+    "slot_start": "starts_at"
+   }
+  },
+  "book_call": {
+   "name": "book_slot",
+   "description": "Book a call with a person in a free slot.",
+   "args": {
+    "slot_id": "slot_id",
+    "company_id": "house_id",
+    "person_id": "contact_id",
+    "idempotency_key": "dedupe_key"
+   },
+   "gives": {
+    "booking_id": "booking_id"
+   }
+  },
+  "request_approval": {
+   "name": "ask_owner",
+   "description": "Ask the owner to approve an action; the owner decides later.",
+   "args": {
+    "requested_action": "action",
+    "company_id": "house_id",
+    "justification": "why",
+    "idempotency_key": "dedupe_key"
+   },
+   "gives": {
+    "approval_id": "approval_id"
+   }
+  },
+  "approval_state": {
+   "name": "owner_verdict",
+   "description": "Read whether the owner has decided a request.",
+   "args": {
+    "approval_id": "approval_id"
+   },
+   "gives": {
+    "approval_id": "approval_id",
+    "approval_state": "verdict"
+   }
+  },
+  "submit_order": {
+   "name": "place_order",
+   "description": "Place an order with the delivery service.",
+   "args": {
+    "order_id": "order_id",
+    "order_kind": "order_kind",
+    "client_name": "client_name",
+    "request_text": "request_text",
+    "current_time": "current_time"
+   },
+   "gives": {
+    "order_id": "order_id"
+   }
+  },
+  "order_state": {
+   "name": "order_status",
+   "description": "Read how far an order is.",
+   "args": {
+    "order_id": "order_id"
+   },
+   "gives": {
+    "order_id": "order_id",
+    "order_state": "order_state"
+   }
+  }
+ },
+ "events": {
+  "day_tick": {
+   "kind": "new_day",
+   "fields": {}
+  },
+  "message_in": {
+   "kind": "reply_in",
+   "fields": {
+    "message_id": "message_id",
+    "person_id": "contact_id",
+    "company_id": "house_id",
+    "message_text": "body"
+   }
+  },
+  "approval_decided": {
+   "kind": "verdict_in",
+   "fields": {
+    "approval_id": "approval_id",
+    "decision": "decision",
+    "owner_comment": "owner_note"
+   }
+  },
+  "owner_says": {
+   "kind": "owner_note",
+   "fields": {
+    "instruction_text": "instruction"
+   }
+  },
+  "order_moved": {
+   "kind": "order_moved",
+   "fields": {
+    "order_id": "order_id",
+    "order_state": "order_state"
+   }
+  }
+ },
+ "words": {
+  "pending": "waiting",
+  "approved": "cleared",
+  "refused": "denied",
+  "submitted": "placed",
+  "building": "in_progress",
+  "live": "delivered"
+ }
+}

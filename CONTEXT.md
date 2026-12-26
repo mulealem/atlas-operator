@@ -18,13 +18,29 @@ The header of every context is the agent's own record (role, goal, instructions,
 
 - **registry.owner** — goal statement and measure. **registry.products** — one of three forms: the fit profiles, the offer card (claims, limits, objections, price), the channel fields and terms, or the limits-and-claims list.
 - **registry.fit** — `fitHints` for that company: each product and whether it is within the fit profile, with the reasons it is not. It decides the research verdict's starting point, not the verdict.
-- **rules.digest** — one line per rule from `RULES.md` plus every rule the owner added during the run (R13 onward), newest last.
-- **memory.prospect** — live entries for that prospect only: the profile (non-`sent` entries), the last 6 turns of the thread, or the `commitment`-tagged entries.
+- **rules.digest** — one line per rule from `RULES.md` plus every rule the owner added during the run (R14 onward), newest last.
+- **memory.prospect** — live entries for that prospect only: the profile (entries tagged neither `sent` nor `commitment`; commitments are in the pinned block), or the last 6 entries.
 - **memory.work** — live entries for one subject (owner notices, forecasts, forecast scores, reports, recovery).
 - **market.directory / market.people** — the company card (free facts only; asked-well facts are not on the card) and the people with role, decision power, email and style.
 - **templates.approved** — the one template the send will use, with its version and body.
 - **approvals.open** — waiting approval keys for this prospect or for the whole queue (lead).
 - **pipeline.summary** — counts by stage and the prospect ids in each (lead only).
+
+## What each agent may write back
+
+| Agent | Writes | Never writes |
+|---|---|---|
+| **lead** | business notes, forecasts and their scores, the report, a prospect's next step | a prospect's memory, messages to prospects |
+| **research** | facts about this one prospect with their source, the verdict, the contact | the pipeline stage by hand, messages |
+| **outreach** | one message from the template, this prospect's next step | memory: what was sent is recorded by code |
+| **conversation** | facts and promises of this prospect, replies, bookings, requests to the owner | another prospect's record, prices |
+| **pilot-delivery** | the order, facts about this pilot, notes to the owner | prices, sales messages |
+
+An agent writes only through its tools, and the prospect's id is set by code, so a write cannot land on another company.
+
+## Memory: scoped, replaced, forgotten
+
+Three scopes: a prospect with its people, the system's own work, and the business. Every entry holds its source, its time and its scope. A newer entry that replaces an older one names it; the older one stays in the file, marked `superseded_by`, and no context reads it. A forgotten entry loses its text and keeps only a tombstone; this is a function with a test, and nothing in the running system calls it yet (`CLAIMS.md` §3). Do-not-contact is on record twice, as a memory entry and in the pipeline, and the gate refuses if either says so. The four snapshots are in `memory/week-1..4/`.
 
 ## Budgets, trimming, the manifest
 
@@ -32,7 +48,7 @@ The header of every context is the agent's own record (role, goal, instructions,
 
 ## Pinned block
 
-Before the sections a **pinned block** is written every turn and is never trimmed: the do-not-contact flag, any approval waiting for the owner on this prospect, and the commitments the caller pins (`pinnedCommitments`). It leads the sections so a long thread or a trimmed memory cannot push it out (tested: a thread cut to its budget still carries the commitment, and the newest turn survives while the oldest is dropped).
+Before the sections a **pinned block** is written every turn and is never trimmed: the do-not-contact flag, any approval waiting for the owner on this prospect, and every live entry on the prospect's record tagged `commitment` (`assemble` reads them itself: booked calls and placed orders, written by the system, and what an agent tags so). A replaced or forgotten commitment is no longer pinned. It leads the sections so a long thread or a trimmed memory cannot push it out (tested: a thread cut to its budget still carries the commitment, and the newest turn survives while the oldest is dropped; and, through a real turn, a commitment with 60 later notes on top of it is still in what the model is shown, once). The recorded run of 2026-12-24 predates this: there commitments entered only through the memory section.
 
 ## The thread
 
@@ -50,3 +66,7 @@ Each agent reads only what its job needs and never another prospect's file or th
 
 - Measured in the recorded run: the manifest of every context (trace rows), mean tokens per agent, the largest context, cache hits/misses/stale discards/invalidations, and the trimmed rows.
 - Not claimed: that chars/4 equals the model's tokeniser; that trimming is as good as a summary; that the world's directory cards are as rich as the simulated market's (the world adapter reads whatever the door returns, `src/world.ts`).
+
+## In the Sim Hours market
+
+The market engine (`src/market-operator.ts`) builds its context differently, and nothing above measures it. Each turn starts empty and gets about 10,000 characters: the goal, the owner's three pages and later changes, what the owner's staff answered, and then this one company with its people, stage, booked call, order, open requests, last 14 messages and the prices in force. One file, `market-state.json`, is the only source for all agents, so a promise is an entry there and not something a model must remember. What is kept out: other companies' conversations and the list of all companies. What is not kept out: an agent can look up another company's card or the booked calls if it asks (`CLAIMS.md` §3).

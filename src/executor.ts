@@ -9,6 +9,7 @@ import type { InboundMessage } from "./types.js";
 import type { Understanding } from "./understand.js";
 import type { Defenses } from "./defenses.js";
 import { nearest } from "./guards.js";
+import { problem } from "./debug-log.js";
 
 /**
  * The executor: one loop runs every agent record.
@@ -310,6 +311,7 @@ export async function runTurn(env: AgentEnvironment, agent: AgentRecord, ctx: Tu
     try {
       prep = env.prepare(agent, name, args, ctx);
     } catch (error) {
+      problem("action_not_prepared", error, { step, tool: name, args });
       row.outcome = "error";
       row.result = `NOT PREPARED: ${error instanceof Error ? error.message : String(error)}`;
       row.reason = "the action could not be prepared";
@@ -338,6 +340,7 @@ export async function runTurn(env: AgentEnvironment, agent: AgentRecord, ctx: Tu
         if (!ran.repeated || ran.done) outcome.effects.push({ tool: name, args: prep.args, result: ran.result, key: ran.key });
         else row.reason = `${decision.reason}; not repeated`;
       } catch (error) {
+        problem("action_failed", error, { step, tool: name });
         if (error instanceof FatalError) {
           row.outcome = "error";
           row.result = `FATAL: ${error.message}`;

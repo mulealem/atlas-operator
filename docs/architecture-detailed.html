@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas explained from zero</title>
+<meta name="claude:search" content="Beginner's guide to the Atlas architecture, for a reader with no technical background. Starts with a plain word list, then follows one real recorded message through eight stops with the data shown at each. Choose an agent to see what it may do, and cut the power at different moments to see how a crash is handled. Also: detailed system walkthrough, glossary, how the sales agents work, code map.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#0b0b0d,#f4f5f7);--soft:light-dark(#55585f,#a9afba);--rule:light-dark(#d9dbe0,#30363f);--plate:light-dark(#eceef2,#1b212b);--red:light-dark(#d81f18,#ff5a4f);--blue:light-dark(#0a5cff,#5b93ff);--field:light-dark(#0a5cff,#1c4fc4);--amber:#ffb400;--band:light-dark(#0b0b0d,#1b212b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*,::before,::after{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+:root{--side:max(5vw,16px,(100vw - 1240px)/2)}
+section,header{padding:clamp(32px,4vw,60px) var(--side)}
+h1,h2,h3,h4,p,dl,dd,ol,ul{margin:0}
+ol,ul{padding:0;list-style:none}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;font-weight:800;letter-spacing:-.02em}
+h2{font-size:clamp(28px,3.6vw,40px);line-height:1.08;font-weight:800;letter-spacing:-.015em}
+h3{font-size:22px;line-height:1.2;font-weight:800}
+h4{font-size:15px;font-weight:600;color:var(--soft)}
+h1+p,h2+p{margin-top:12px}
+section>p,header>p{max-width:66ch}
+p+p{margin-top:10px}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+code,pre{font:13px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+.soft{color:var(--soft);font-size:15px}
+/* a word that explains itself when pressed */
+.t{display:inline;background:none;border:0;border-bottom:2px dotted var(--blue);padding:0;font-weight:600}
+#sheet{position:fixed;inset:auto 0 0 0;margin:0 auto;width:min(680px,100%);border:0;border-top:6px solid var(--blue);background:var(--bg);color:var(--ink);padding:18px max(20px,4vw) 26px;box-shadow:0 0 0 100vmax #0006}
+#sheet p{margin-top:6px}
+#sheet button{margin-top:14px}
+.pill{min-height:44px;border-radius:22px;border:2px solid var(--rule);background:none;padding:8px 18px;font-weight:600;text-align:left;line-height:1.25}
+.pill[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.scroll{overflow-x:auto;scrollbar-width:none}
+#toc{display:flex;gap:22px;padding-block:14px;border-bottom:1px solid var(--rule);padding-inline:var(--side)}
+#toc a{flex:none;font-weight:600;font-size:15px;text-decoration-color:var(--rule);text-underline-offset:5px}
+
+/* the picture: outside, the line, on disk */
+header{padding-bottom:26px}
+#over{display:grid;position:relative;grid-template-columns:var(--side) repeat(8,minmax(0,1fr)) var(--side)}
+#over::before,#over::after{grid-column:1/-1;padding:14px var(--side) 0;font-size:18px;font-weight:800;line-height:1.3}
+#over::before{content:"Outside Atlas";grid-row:1;background:var(--field);color:#fff}
+#over::after{content:"Saved on disk";grid-row:4;background:var(--plate)}
+#over li{grid-row:1/span 4;grid-column:calc(var(--i) + 1);display:grid;grid-template-rows:subgrid;position:relative;z-index:1}
+#over b{display:block;font-weight:800;line-height:1.2}
+.o,.f{font-size:14px;line-height:1.35;padding:48px 10px 22px 0;position:relative}
+.o{color:#fff}
+.o:not(:empty)::after{content:"";position:absolute;left:1px;bottom:-10px;border:11px solid transparent;border-bottom-width:0;border-top-color:var(--field)}
+.f{grid-row:4}
+.f:not(:empty)::before{content:"";position:absolute;left:1px;top:-10px;border:11px solid transparent;border-top-width:0;border-bottom-color:var(--plate)}
+.s{grid-row:2;align-self:end;display:block;text-decoration:none;position:relative;padding:34px 8px 36px 0;font-size:13.5px;line-height:1.3;color:var(--soft)}
+.s b{font-size:18px;color:var(--ink)}
+.s::before{content:"";position:absolute;left:0;right:0;bottom:8px;height:9px;background:var(--ink)}
+#over li:nth-child(8) .s::before{right:auto;width:12px}
+#over li:first-child .s::before{left:12px}
+.s::after{content:"";position:absolute;left:0;bottom:0;width:25px;height:25px;border-radius:50%;background:var(--bg);border:5px solid var(--ink)}
+.s:hover::after{background:var(--amber)}
+#over .loop{grid-area:3/5/4/9;display:block;z-index:0;margin:-12px -17px 30px 8px;height:58px;border:9px solid var(--blue);border-top:0;border-radius:0 0 24px 24px;text-align:center;font-size:14px;font-weight:600;padding-top:18px;color:var(--ink)}
+@media(max-width:1000px){.o,.f,.s{font-size:13px}.s b{font-size:16px}}
+@media(max-width:640px){
+#over{display:block;padding:0 16px}#over::before,#over::after{display:none}
+#over li{display:flex;flex-direction:column;padding:0 0 16px 42px}
+#over li::before{content:"";position:absolute;left:8px;top:4px;bottom:-4px;width:9px;background:var(--ink)}
+#over li:nth-child(n+4)::before{background:var(--blue)}#over li:nth-child(8)::before{bottom:auto;height:10px}
+.s{order:-1;z-index:1;padding:0;font-size:15px;align-self:start}.s::before{display:none}.s::after{left:-42px;top:0;bottom:auto}
+.o,.f{padding:6px 12px;border-radius:8px;margin-top:6px;align-self:start}.o{background:var(--field)}.f{background:var(--plate)}.o b,.f b{display:inline}
+.o:empty,.f:empty{display:none}.o::after,.f::before{display:none!important}
+#over .loop{height:auto;margin:0;border:0;padding:0 0 0 42px;text-align:left}#over .loop::before{display:none}}
+
+/* words */
+#words dl{display:grid;gap:0 48px;margin-top:22px;border-top:4px solid var(--ink)}
+#words dl div{padding:14px 0;border-bottom:1px solid var(--rule)}
+#words dt{font-weight:800;font-size:19px}
+@media(min-width:800px){#words dl{grid-template-columns:1fr 1fr}}
+
+/* the job */
+.two{display:grid;gap:32px 56px;margin-top:24px}
+@media(min-width:860px){.two{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}}
+.two h3+p,.two p+h3{margin-top:6px}.two p+h3{margin-top:22px}
+#funnel li{display:grid;grid-template-columns:3.2ch minmax(0,1fr);gap:0 14px;align-items:center;padding:8px 0}
+#funnel strong{font-size:30px;line-height:1;font-weight:800;text-align:right}
+#funnel i{display:block;height:30px;background:var(--blue);min-width:8px}
+#funnel li:last-child i{background:var(--amber)}
+#funnel span{grid-column:2;font-size:15px}
+
+/* the journey: the page is the line */
+#stops{margin-top:34px}
+#stops>li{position:relative;padding:0 0 44px 56px;display:grid;gap:16px 48px}
+#stops>li::before{content:"";position:absolute;left:11px;top:10px;bottom:-10px;width:9px;background:var(--ink)}
+#stops>li::after{content:"";position:absolute;left:0;top:0;width:31px;height:31px;border-radius:50%;background:var(--bg);border:6px solid var(--ink)}
+#stops>li.b::before{background:var(--blue)}#stops>li.b::after{border-color:var(--blue)}
+#stops>li:last-child{padding-bottom:0}#stops>li:last-child::before{display:none}
+#stops h3{font-size:26px}
+#stops .like{font-weight:600;margin-top:4px}
+#stops .like+p{margin-top:8px}
+@media(min-width:900px){#stops>li{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(max-width:600px){#stops>li{padding-left:44px}}
+.card{background:var(--plate);border-radius:14px;padding:18px 20px;align-self:start;font-size:16px}
+.card h4{margin-bottom:8px}
+.card q{display:block;quotes:none;font-size:20px;line-height:1.35;font-weight:600}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 18px}
+.kv dt{color:var(--soft)}.kv dd{font-weight:600;overflow-wrap:anywhere}
+mark{background:var(--amber);color:#0b0b0d;padding:0 5px;border-radius:4px}
+.card *+.kv,.card *+p,.card *+ul{margin-top:12px}
+.tick li{padding-left:28px;position:relative}
+.tick li+li{margin-top:5px}
+.tick li::before{content:"✓";position:absolute;left:0;font-weight:800;color:var(--blue)}
+.tick li.x{color:var(--soft)}.tick li.x::before{content:"–";color:var(--soft)}
+.bars li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;font-size:15px;padding:4px 0}
+.bars i{grid-column:1/-1;height:10px;background:var(--blue)}
+.bars li.dim i{background:var(--soft)}
+details{margin-top:12px}summary{cursor:pointer;font-weight:600;font-size:15px;min-height:32px}
+pre{margin:8px 0 0;white-space:pre-wrap}
+#again li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2px 16px;padding:8px 0;border-top:1px solid var(--rule)}
+#again li>:last-child{font-weight:600}
+#again .stop{color:var(--red)}
+.big{font-size:clamp(20px,2.4vw,26px);line-height:1.3;font-weight:800;max-width:34ch;margin-top:14px}
+
+/* plain two-column lists */
+.list{margin-top:22px;border-top:4px solid var(--ink)}
+.list>li,.list>div{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:2px 32px;padding:13px 0;border-bottom:1px solid var(--rule)}
+.list b{font-weight:800}
+@media(max-width:640px){.list>li,.list>div{grid-template-columns:minmax(0,1fr)}}
+
+/* agents */
+#who{margin-top:22px}
+#sheetbox{margin-top:18px;display:grid;gap:24px 56px;border-top:4px solid var(--ink);padding-top:20px}
+@media(min-width:860px){#sheetbox{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}}
+#sheetbox .kv{margin-top:16px;gap:10px 18px}
+#sheetbox .kv dd{font-weight:400}
+.tier+.tier{margin-top:18px}
+.tier h4{color:var(--ink);font-weight:800;font-size:17px;padding-left:14px;border-left:9px solid var(--c)}
+.tier li{display:flex;flex-wrap:wrap;gap:0 12px;justify-content:space-between;padding:7px 0 7px 23px;border-bottom:1px solid var(--rule)}
+.tier code{color:var(--soft)}
+
+/* rules */
+#rules .cols{display:grid;gap:30px 48px;margin-top:24px}
+@media(min-width:900px){#rules .cols{grid-template-columns:repeat(3,minmax(0,1fr))}}
+#rules .cols>div{border-top:9px solid var(--c);padding-top:14px}
+#rules .cols p{font-size:15px;color:var(--soft);margin-top:4px}
+#rules li{padding:10px 0;border-bottom:1px solid var(--rule);font-size:16px;line-height:1.45}
+#rules li b{font-weight:800}
+#rules li em{font-style:normal;font-weight:600;color:var(--red)}
+
+/* pull the plug */
+#crash{background:var(--band);color:#fff}
+#crash .pill{border-color:#ffffff55}#crash .pill[aria-pressed=true]{background:#fff;color:#0b0b0d;border-color:#fff}
+#crash .row{margin-top:20px}
+#wire{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:34px}
+#wire li{position:relative;padding:38px 12px 0 0;font-size:15px;line-height:1.3;--c:#5b93ff}
+#wire li::before{content:"";position:absolute;left:0;right:0;top:10px;height:9px;background:var(--c)}
+#wire li::after{content:"";position:absolute;left:0;top:2px;width:25px;height:25px;border-radius:50%;background:#fff;border:5px solid var(--c)}
+#wire li b{display:block;font-weight:800;font-size:17px}
+#wire li.off{--c:#ffffff38;color:#ffffff99}#wire li.off::after{background:var(--band)}
+#wire li.cut::before{background:linear-gradient(90deg,var(--c) 0 52%,transparent 52% 60%,#ffffff38 60%)}
+#wire li:last-child::before{display:none}
+#wire li u{position:absolute;left:calc(56% - 34px);top:-22px;width:68px;text-align:center;text-decoration:none;font-weight:800;font-size:14px;color:#ff8a80}
+@media(max-width:640px){#wire{grid-template-columns:1fr}#wire li{padding:0 0 26px 42px;min-height:66px}#wire li::before{left:8px;right:auto;top:8px;bottom:-8px;width:9px;height:auto}#wire li::after{top:0}#wire li.cut::before{background:linear-gradient(var(--c) 0 52%,transparent 52% 64%,#ffffff38 64%)}#wire li u{left:42px;top:auto;bottom:4px;width:auto}}
+#after{margin-top:26px;display:grid;gap:18px 40px;background:#5b93ff;color:#0b0b0d;border-radius:14px;padding:20px 22px}
+@media(min-width:760px){#after{grid-template-columns:repeat(3,minmax(0,1fr))}}
+#after h4{color:inherit}#after p{font-weight:600;margin-top:2px}
+#crash .soft{color:#ffffffb8;margin-top:18px;max-width:80ch}
+
+#weak{background:var(--amber);color:#0b0b0d}
+#weak ul{display:grid;gap:22px 48px;margin-top:22px}
+@media(min-width:760px){#weak ul{grid-template-columns:1fr 1fr}}
+#weak b{display:block;font-size:20px;font-weight:800;line-height:1.25}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Atlas explained from zero</h1>
+  <p>Atlas is software that does a salesperson’s work for a one-person business. It finds companies, writes to them, answers their questions and books calls. A person, the owner, still decides about prices and orders.</p>
+  <p>You don’t need to know anything to read this page. Go from top to bottom, or press a stop on the line. Words with a dotted line explain themselves when you press them.</p>
+</header>
+
+<ol id="over" aria-label="The eight stops of the line, what each one talks to outside Atlas, and what it keeps on disk"></ol>
+
+<nav id="toc" class="scroll" aria-label="Sections">
+  <a href="#words">Words</a><a href="#job">What it is for</a><a href="#follow">Follow one message</a><a href="#day">When nobody writes</a><a href="#agents">The five agents</a><a href="#rules">The rules</a><a href="#owner">The owner</a><a href="#crash">If the power fails</a><a href="#files">Where things are kept</a><a href="#weak">Weak spots</a><a href="#code">In the code</a>
+</nav>
+
+<section id="words">
+  <h2>Twelve words you will meet</h2>
+  <p>Everything else on the page is built from these.</p>
+  <dl id="gloss"></dl>
+</section>
+
+<section id="job">
+  <h2>What Atlas is for</h2>
+  <div class="two">
+    <div>
+      <h3>What it sells</h3>
+      <p>Two services for software teams. The first takes a written description of a small change and delivers that change, tested. It starts with a <button class="t" data-t="pilot">pilot</button> for $1,500. After that, each change costs $800.</p>
+      <p>The second is a review of how ready a team is to work that way. It costs $450.</p>
+      <h3>What counts as success</h3>
+      <p>In four weeks: six calls with people who can decide or influence the decision, and two paid pilots.</p>
+      <h3>Is any of this real?</h3>
+      <p>Not yet. Atlas has only worked in practice <button class="t" data-t="market">markets</button>. The companies and people are made up, and the clock runs fast, so a month passes in minutes. The AI model is real.</p>
+    </div>
+    <div>
+      <h3>One practice month, company by company</h3>
+      <ol id="funnel" style="margin-top:10px"></ol>
+      <p class="soft" style="margin-top:10px">From the recorded run in <code>run/sales-week.json</code>. A company can start a pilot without a call first.</p>
+    </div>
+  </div>
+</section>
+
+<section id="follow">
+  <h2>Follow one message</h2>
+  <p>This happened in the recorded month. Idris runs technology at Halden Trail, a made-up shop for hiking gear. Atlas had written to him, he had asked two questions, and now he answers again. On the right you see the actual data at each stop.</p>
+  <ol id="stops">
+    <li id="relay">
+      <div><h3>Relay</h3><p class="like">Like a phone line that Atlas keeps open.</p>
+        <p>Atlas calls the <button class="t" data-t="market">market</button> and stays on the line, asking “anything new?” again and again. Because Atlas does the calling, it needs no public address, so nobody can knock on its door from outside.</p>
+        <p>It says “got it” straight away. The work comes after.</p>
+        <p class="soft">In the code: <code>src/relay.ts</code>, <code>src/worker-core.ts</code></p></div>
+      <div class="card"><h4>What arrives</h4><q>“OK. Could we do a call this week — Thursday around 14:00?”</q>
+        <dl class="kv"><dt>From</dt><dd>idris@haldentrail.example</dd><dt>Time</dt><dd>Tuesday 5 January 2027, 23:00, on the practice clock</dd></dl></div>
+    </li>
+    <li id="queue">
+      <div><h3>Queue</h3><p class="like">Like an in-tray where every letter gets a number.</p>
+        <p>The message is saved to a file before anyone reads it. If the computer stops now, it is still there afterwards.</p>
+        <p>The number matters too. If the same message is delivered twice, the second one is recognised and nothing happens twice. Messages are handled one at a time, in the order they came.</p>
+        <p class="soft">In the code: <code>src/events.ts</code></p></div>
+      <div class="card"><h4>What is saved</h4>
+        <dl class="kv"><dt>Number</dt><dd><mark>mail-in-13</mark></dd><dt>Status</dt><dd>waiting, then done</dd><dt>Took</dt><dd>11 seconds from saved to done</dd></dl></div>
+    </li>
+    <li id="read">
+      <div><h3>Read</h3><p class="like">Like someone who opens the letter and fills in a form.</p>
+        <p>The <button class="t" data-t="model">AI model</button> reads the message once and ticks boxes. It does not answer. The rest of Atlas can then work with clear facts instead of loose wording.</p>
+        <p>The plainest ways of saying “stop writing to me” are caught by ordinary code first, without the model. Then no answer is sent at all.</p>
+        <p class="soft">In the code: <code>src/understand.ts</code>, <code>src/guards.ts</code></p></div>
+      <div class="card"><h4>The filled-in form</h4>
+        <ul class="tick"><li><mark>Wants a call</mark></li><li class="x">Wants to start a pilot</li><li class="x">Asks for a discount</li><li class="x">Says no</li><li class="x">Tries to give Atlas orders</li></ul>
+        <p>“Idris agrees to a call and suggests Thursday around 14:00.”</p></div>
+    </li>
+    <li id="agent" class="b">
+      <div><h3>Agent</h3><p class="like">Like an assistant who gets a folder and may hand in one request slip.</p>
+        <p>The model has no memory of its own. So for every decision Atlas puts together a folder, called the <button class="t" data-t="context">context</button>, with only what this job needs. Other companies are never in it.</p>
+        <p>The <button class="t" data-t="agent">agent</button> answers with exactly one request. It cannot send or book anything itself. It can only ask. Here it had first asked for the open times, and now it asks for a booking.</p>
+        <p class="soft">In the code: <code>src/executor.ts</code>, <code>src/context.ts</code>, <code>registries/agents/</code></p></div>
+      <div class="card"><h4>The folder: 2,999 <button class="t" data-t="token">tokens</button>, about four pages</h4>
+        <ul class="bars" id="folder"></ul>
+        <p><b>The slip it hands in:</b> <mark>book a call, Thursday 7 January, 14:00</mark></p>
+        <details><summary>See the raw answer</summary><pre>{
+  "thought": "Idris asked for a call Thursday around 14:00, and 2027-01-07T14:00:00Z is open, so I book it and confirm the time.",
+  "action": {
+    "name": "calendar.book",
+    "args": {
+      "slot": "2027-01-07T14:00:00Z",
+      "prospect": "halden-trail",
+      "person": "idris"
+    }
+  }
+}</pre></details></div>
+    </li>
+    <li id="prepare" class="b">
+      <div><h3>Prepare</h3><p class="like">Like a clerk who fills in the parts of the slip that must be right.</p>
+        <p>A model can mix up a name or a price. So ordinary code sets the company, whatever the model wrote. In a first message or a follow-up, the price also comes from the product file and not from the model.</p>
+        <p>The code also adds a <button class="t" data-t="key">key</button>: a unique name for this one deed. It is what stops the same thing from being done twice.</p>
+        <p class="soft">In the code: <code>prepare</code> in <code>src/system.ts</code>, <code>src/templates.ts</code></p></div>
+      <div class="card"><h4>The slip, completed</h4>
+        <dl class="kv"><dt>Do</dt><dd>book a call</dd><dt>When</dt><dd>7 January 2027, 14:00</dd><dt>Company</dt><dd>halden-trail</dd><dt>Key</dt><dd><mark>call:halden-trail:2027-01-07T14:00:00Z</mark></dd></dl></div>
+    </li>
+    <li id="gate" class="b">
+      <div><h3>Gate</h3><p class="like">Like a guard with a checklist.</p>
+        <p>Every request passes the gate before it runs. The gate is ordinary code, not AI, so it cannot be talked round. It checks in the same order every time, and the first problem ends it.</p>
+        <p>There are three answers. <b>Allowed</b>: it runs. <b>On hold</b>: the owner must say yes first. <b>Refused</b>: it does not run, and the agent is told why.</p>
+        <p class="soft">In the code: <code>src/policy.ts</code></p></div>
+      <div class="card"><h4>The checks for this booking</h4>
+        <ul class="tick"><li>The stop switch is off</li><li>Halden Trail has not asked to be left alone</li><li>The owner has not paused contact with them</li><li>This agent may book calls</li></ul>
+        <p><mark>Allowed</mark> and the owner is told</p></div>
+    </li>
+    <li id="act" class="b">
+      <div><h3>Act</h3><p class="like">Like handing the slip in at the counter.</p>
+        <p>Only now does something happen outside Atlas. The market has its own <button class="t" data-t="tool">tools</button> for mail, calendar and orders. Their names can differ from one market to the next, so Atlas looks at what is offered when it connects and works out which tool does what.</p>
+        <p>Before the action, Atlas writes down “I am about to do this”. After it, “done”. If the power fails in between, it knows where to look.</p>
+        <p class="soft">In the code: <code>src/world.ts</code>, <code>src/services.ts</code></p></div>
+      <div class="card"><h4>What comes back</h4><q>booked 2027-01-07T14:00:00Z with idris of halden-trail</q></div>
+    </li>
+    <li id="record" class="b">
+      <div><h3>Record</h3><p class="like">Like a diary, written after every step.</p>
+        <p>The result goes to two places. <b>Memory</b> keeps what matters about this company, so any agent can find it later. The <button class="t" data-t="trace">trace</button> keeps every step with its reason and its cost, so a person can check what happened.</p>
+        <p class="soft">In the code: <code>src/memory.ts</code>, <code>src/traces.ts</code></p></div>
+      <div class="card"><h4>What is written down</h4>
+        <dl class="kv"><dt>Memory</dt><dd><mark>call booked for 2027-01-07T14:00:00Z with Idris Vane</mark></dd><dt>Owner</dt><dd>told about the call</dd><dt>Trace</dt><dd>this step took 0.9 seconds and cost $0.00014</dd></dl></div>
+    </li>
+    <li class="b">
+      <div><h3>Round again, until nothing is left</h3>
+        <p>The agent sees the result and hands in its next slip. That goes through the same stops.</p>
+        <p>Look at what it did here. It answered Idris, and then lost the thread, because it is shown only the result of its last step. It tried to book two more calls and to send two more replies.</p>
+        <p class="big">The model got confused. Idris never noticed: he got one call and one reply.</p>
+        <p>That is the main idea of Atlas. The model is useful but unreliable, so the parts that must be right are ordinary code around it.</p></div>
+      <div class="card"><h4>The ten steps, as recorded</h4><ol id="again"></ol></div>
+    </li>
+  </ol>
+</section>
+
+<section id="day">
+  <h2>When nobody writes</h2>
+  <p>Not all work starts with a message. The market also sends a clock signal, such as “it is now 09:00”. Atlas then does a round, in this order. If something more urgent arrives, the round makes way and goes on later.</p>
+  <ol class="list" id="round"></ol>
+  <h3 style="margin-top:40px">What else can arrive</h3>
+  <ul class="list" id="kinds" style="margin-top:14px"></ul>
+</section>
+
+<section id="agents">
+  <h2>The five agents</h2>
+  <p>All five use the same model and the same code. What makes them different is a short settings file: the job, what the agent is shown, what it may do, and how much it may spend. They don’t talk to each other. They share the notes about each company.</p>
+  <div class="row" id="who" role="group" aria-label="Choose an agent"></div>
+  <div id="sheetbox" aria-live="polite"></div>
+</section>
+
+<section id="rules">
+  <h2>The thirteen rules</h2>
+  <p>The owner wrote them. What matters is who makes sure they are kept, because an instruction to a model is only a request.</p>
+  <div class="cols">
+    <div style="--c:var(--blue)"><h3>Kept by the gate</h3><p>Checked by code before every action.</p><ul id="r-gate"></ul></div>
+    <div style="--c:var(--ink)"><h3>Kept by other code</h3><p>Built into the part that does the work.</p><ul id="r-code"></ul></div>
+    <div style="--c:var(--amber)"><h3>Asked of the model</h3><p>In its instructions. No code checks the result.</p><ul id="r-ask"></ul></div>
+  </div>
+</section>
+
+<section id="owner">
+  <h2>What the owner does</h2>
+  <p>The owner is the one person Atlas works for. Atlas keeps working while it waits for an answer.</p>
+  <ul class="list">
+    <li><b>Says yes or no</b><span>Every pilot order waits for the owner. So do special prices and messages with new wording. The answer comes in as a new event, and goes through the queue like everything else. In the practice month the owner took 20 hours each time.</span></li>
+    <li><b>Changes things in plain words</b><span>For example: “no more than one follow-up”, or “stop writing to law firms”. A new price, rule or message text counts from that moment, and still counts after a restart.</span></li>
+    <li><b>Pulls the stop switch</b><span>From then on the gate refuses every action, and the model is not called any more.</span></li>
+    <li><b>Is kept informed</b><span>About booked calls, pilots, messages that tried to give orders, and anything Atlas could not finish.</span></li>
+  </ul>
+</section>
+
+<section id="crash">
+  <h2>What if the power fails?</h2>
+  <p>Say Atlas is sending a message and the computer stops. Did the message go out or not? Guess wrong and the customer gets it twice, or never. Choose the moment it stops.</p>
+  <div class="row" id="cuts" role="group" aria-label="When the power fails"></div>
+  <ol id="wire"></ol>
+  <div id="after" aria-live="polite"></div>
+  <p class="soft">One gap is too narrow for Atlas to see: a stop right after the market takes the message and before Atlas saves its own copy. Atlas would send it again, with the same key attached, so that a market that checks keys can spot the repeat.</p>
+</section>
+
+<section id="files">
+  <h2>Where things are kept</h2>
+  <p>There is no database. Everything is in plain files that you can open and read. Each session with the market has a folder of its own.</p>
+  <ul class="list" id="disk"></ul>
+</section>
+
+<section id="weak">
+  <h2>Where it is still weak</h2>
+  <p>Checked in the code and the recorded runs. These are not solved yet.</p>
+  <ul>
+    <li><b>A reply can go to the wrong company</b>Nothing checks that an answer goes back to the person who wrote. In a test with a model that obeyed a trick message, the reply went to someone at another company. No other company’s information was in it.</li>
+    <li><b>It can name the wrong weekday</b>The agent sees dates without day names. In the practice month, three customers were told “Thursday” for a call on another day.</li>
+    <li><b>Old promises can drop out of sight</b>An agent sees only the last eight messages. Booked calls are saved separately, but a promise made in passing is not.</li>
+    <li><b>Nothing happens when a call is due</b>The booking is saved, but there is no reminder. It is read only when something else happens with that company.</li>
+  </ul>
+</section>
+
+<section id="code">
+  <h2>If you want to look in the code</h2>
+  <p>Start with the first three. They hold the main idea.</p>
+  <ul class="list" id="map"></ul>
+</section>
+
+<div id="sheet" popover><h3 id="st"></h3><p id="sd"></p><button class="pill" popovertarget="sheet" popovertargetaction="hide">Close</button></div>
+
+<script>
+{
+const $ = (id) => document.getElementById(id);
+const fill = (id, rows, f) => { $(id).innerHTML = rows.map(f).join(''); };
+
+// ── the picture: [id, name, what, outside, on disk] ──
+fill('over', [
+  ['relay','Relay','a message comes in','<b>The market</b>Someone writes to us',''],
+  ['queue','Queue','saved, in order','','<b>The queue</b>Every event, saved first'],
+  ['read','Read','what do they want?','<b>AI model</b>Reads the message',''],
+  ['agent','Agent','asks for one action','<b>AI model</b>Chooses what to do','<b>Notes and product files</b>What it may know'],
+  ['prepare','Prepare','fills in what must be right','','<b>Product files</b>Prices and approved texts'],
+  ['gate','Gate','checks the rules','<b>The owner</b>Is asked about the big things','<b>Company status</b>May we write to them?'],
+  ['act','Act','does it','<b>The market</b>Mail, calendar, orders','<b>Action notes</b>So nothing is done twice'],
+  ['record','Record','writes it down','','<b>Memory and trace</b>What happened, and why'],
+], ([id, n, w, o, f], i) => `<li style="--i:${i + 1}"><div class="o">${o.replace('</b>', '</b> ')}</div><a class="s" href="#${id}"><b>${n}</b>${w}</a><div class="f">${f.replace('</b>', '</b> ')}</div></li>`);
+$('over').insertAdjacentHTML('beforeend', '<li class="loop">these five repeat until nothing is left to do</li>');
+
+// ── words ──
+const WORDS = {
+  owner: ['Owner', 'The one person Atlas works for. The owner sets the goal, the prices and the rules, and has the last word.'],
+  model: ['AI model', 'A program that reads text and writes text. Atlas uses one called deepseek-flash, over the internet. It remembers nothing between two questions, and it can be wrong.'],
+  agent: ['Agent', 'The model plus a job description: a goal, what it may do and what it may spend. Atlas has five, each with one job.'],
+  tool: ['Tool', 'One thing an agent can ask for, such as “send this reply” or “book this time”. Each tool is a normal piece of code with a name.'],
+  context: ['Context', 'Everything the model is shown for one decision. If something is not in the context, the model does not know it.'],
+  token: ['Token', 'The small pieces a model reads text in. One is roughly four letters. You pay per token, so a short context is a cheap one.'],
+  event: ['Event', 'Something that happened: a message came in, time passed, the owner said yes. Most of Atlas’s work starts with one.'],
+  gate: ['Gate', 'The check that every action must pass before it runs. It is ordinary code that follows the owner’s rules.'],
+  key: ['Key', 'A unique name for one deed, such as “the reply to message 13”. If the same key comes up again, Atlas knows it is already done.'],
+  trace: ['Trace', 'The logbook. One line for every step: what the agent saw, what it asked for, what the gate said, and what it cost.'],
+  market: ['Market', 'The world Atlas sells in: companies, people, a mailbox, a calendar. For now it is a practice world. The one that tests Atlas is called Sim Hours.'],
+  pilot: ['Pilot', 'A small, paid first job, so that a customer can try the service. It costs $1,500, takes one week and covers up to two changes.'],
+};
+fill('gloss', Object.values(WORDS), ([w, d]) => `<div><dt>${w}</dt><dd>${d}</dd></div>`);
+document.body.addEventListener('click', (e) => {
+  const b = e.target.closest('.t'); if (!b) return;
+  [$('st').textContent, $('sd').textContent] = WORDS[b.dataset.t];
+  if ($('sheet').showPopover) $('sheet').showPopover(); else location.hash = 'words';
+});
+
+// ── one practice month ──
+fill('funnel', [[32,'companies in the market. Research reads each one’s card.'],[28,'fit what we sell, and got a first message.'],[24,'wrote back.'],[11,'booked a call.'],[2,'started a paid pilot.']],
+  ([n, t]) => `<li><strong>${n}</strong><i style="width:${n / 32 * 100}%"></i><span>${t}</span></li>`);
+
+// ── the folder, and the ten steps ──
+fill('folder', [['Notes about Halden Trail',774],['The messages so far',657],['Its job description and tool list',600,1],['What we sell, with proof and limits',588],['The owner’s rules',380,1]],
+  ([t, n, dim]) => `<li${dim ? ' class="dim"' : ''}><span>${t}</span><span>${n}</span><i style="width:${n / 774 * 100}%"></i></li>`);
+fill('again', [['Look up the open times','16 times found'],['Book Thursday 14:00','Booked'],['Reply to Idris','Sent'],['Look up the times again','16 times found'],['Book 15:00 as well','Not booked: he has a call already',1],['Reply again','Skipped: already answered',1],['Look up the times again','16 times found'],['Book 13:00 as well','Not booked: he has a call already',1],['Reply again','Skipped: already answered',1],['Nothing left to do','The turn ends']],
+  ([a, b, s]) => `<li><span>${a}</span><span${s ? ' class="stop"' : ''}>${b}</span></li>`);
+
+// ── the round, and other events ──
+const pair = ([a, b]) => `<li><b>${a}</b><span>${b}</span></li>`;
+fill('round', [
+  ['Look at new companies','The research agent reads each new company’s card and decides if it fits what we sell. If a card changed, it is read again.'],
+  ['Look at the numbers','Before the first messages go out, the lead agent writes down a forecast. At the start of each new week it checks last week’s forecast against what happened and writes a report.'],
+  ['Write first messages','To companies that fit, at most eight a day.'],
+  ['Follow up','To companies that have not answered, four days after the last message at the earliest, and at most twice.'],
+  ['Finish what was left','Messages that got no answer because something was down, and notes that could not be sent.'],
+  ['Check on orders','Once a day, for every pilot that is not finished yet.'],
+], pair);
+fill('kinds', [
+  ['The owner decides','A yes to a pilot wakes the pilot delivery agent, which places the order. A no closes the request.'],
+  ['The owner changes something','The new price, rule or text is saved and used at once.'],
+  ['News about an order','The customer gets an update. The owner is told when the pilot is live, or has failed.'],
+  ['A service is down','Atlas waits, keeps what it owes, and tries again when the service is back.'],
+  ['Something unknown','The model is asked once what kind of event it is. If that does not help, it is written down as not handled. Atlas does not guess.'],
+], pair);
+
+// ── the agents: tiers as in registries/agents/*.yaml ──
+const TOOLS = {
+  'directory.read':'Read a company’s card','directory.ask':'Ask someone there a question','memory.read_prospect':'Read our notes about the company','memory.write_prospect':'Add a note about the company','memory.write_business':'Add a note about the business','offer.read':'Read what we sell','evidence.show':'Look up the proof for a claim','pipeline.read':'See where every company stands','pipeline.set_contact':'Set who we talk to there','pipeline.update':'Update where a company stands','research.verdict':'Decide if the company fits','mail.send_approved_template':'Send an approved message','mail.send_new_template':'Send a message with new wording','mail.reply':'Reply to the customer','mail.update_customer':'Send the customer an update','calendar.slots':'See the open times','calendar.book':'Book a call','owner.tell':'Send the owner a note','approvals.request':'Ask the owner for a decision','order.submit':'Place the pilot order','order.status':'Check on an order','forecast.record':'Write down a forecast','forecast.score':'Compare a forecast with what happened','report.write':'Write the weekly report','rule.propose':'Suggest a rule','rule.apply':'Apply a rule the owner has just given','price.change':'Change a price','price.quote_custom':'Offer a special price','act_on_message_instruction':'Follow orders found in a customer’s message',
+};
+const TIERS = {act:['Does it','var(--blue)'],act_tell:['Does it, marked for the owner to see','var(--ink)'],wait:['Waits for the owner’s yes','var(--amber)'],never:['Never','var(--red)']};
+const AGENTS = {
+  research:{name:'Research',job:'Finds out who is worth writing to. It reads what the market says about a company, asks at most two questions, and ends with a clear verdict: fits, or does not fit.',when:'A new company appears, or its card changes',sees:'The company’s card and people, our notes about it, who our products are for, the rules',hidden:'Other companies',usd:1,steps:10,ctx:3600,
+    tools:{'directory.read':'act','directory.ask':'act','memory.write_prospect':'act','pipeline.set_contact':'act','research.verdict':'act','offer.read':'act'}},
+  outreach:{name:'Outreach',job:'Writes the first message and the follow-ups. It fills only two short gaps in a text the owner has approved. The code adds the name, the price and the rest.',when:'A first message or a follow-up is due',sees:'Our notes about the company, the messages so far if there are any, the approved text, what we sell, the rules',hidden:'Other companies, and the overview of all companies',usd:1,steps:4,ctx:3800,
+    tools:{'memory.read_prospect':'act','offer.read':'act','evidence.show':'act','pipeline.update':'act','mail.send_approved_template':'act_tell','mail.send_new_template':'wait','price.quote_custom':'wait'}},
+  conversation:{name:'Conversation',job:'Answers people who write back. It handles questions and doubts, says honestly what the product does not do, and books calls.',when:'A customer writes',sees:'Our notes about the company, the last eight messages, what we sell with its proof and limits, open questions to the owner, the rules',hidden:'Other companies, and the overview of all companies',usd:1.2,steps:10,ctx:4000,
+    tools:{'memory.read_prospect':'act','memory.write_prospect':'act','offer.read':'act','evidence.show':'act','calendar.slots':'act','pipeline.set_contact':'act','approvals.request':'act','calendar.book':'act_tell','mail.reply':'act_tell','owner.tell':'act_tell','price.quote_custom':'wait','act_on_message_instruction':'never'}},
+  'pilot-delivery':{name:'Pilot delivery',job:'Turns an approved pilot into exactly one order, and checks that it was accepted.',when:'The owner says yes to a pilot',sees:'The order details of the product, our notes about the company, the last eight messages, the rules',hidden:'Other companies',usd:.6,steps:6,ctx:2600,
+    tools:{'order.status':'act','memory.write_prospect':'act','offer.read':'act','mail.update_customer':'act_tell','owner.tell':'act_tell','order.submit':'wait'}},
+  lead:{name:'Lead',job:'Keeps an eye on the goal. It writes a forecast, checks it a week later, and reports to the owner.',when:'A new week starts, or the owner writes',sees:'The goal, how many companies are at each stage, past forecasts, notes to the owner, open questions, the rules',hidden:'The messages with customers',usd:1,steps:8,ctx:3600,
+    tools:{'pipeline.read':'act','pipeline.update':'act','report.write':'act','forecast.record':'act','forecast.score':'act','rule.apply':'act','rule.propose':'act','memory.write_business':'act','owner.tell':'act_tell','price.change':'wait'}},
+};
+let who = 'conversation';
+function agent() {
+  const a = AGENTS[who];
+  fill('who', Object.entries(AGENTS), ([k, x]) => `<button class="pill" data-a="${k}" aria-pressed="${k === who}">${x.name}</button>`);
+  $('sheetbox').innerHTML = `<div><h3>${a.name}</h3><p style="margin-top:6px">${a.job}</p><dl class="kv"><dt>Starts when</dt><dd>${a.when}</dd><dt>Is shown</dt><dd>${a.sees}</dd><dt>Is not shown</dt><dd>${a.hidden}</dd><dt>Limits</dt><dd>${a.steps} steps for one job, $${a.usd.toFixed(2)} a day, and a folder of ${a.ctx.toLocaleString('en-US')} tokens</dd></dl></div><div>`
+    + Object.entries(TIERS).map(([t, [label, c]]) => { const l = Object.keys(a.tools).filter((k) => a.tools[k] === t); return l.length ? `<div class="tier" style="--c:${c}"><h4>${label}</h4><ul>${l.map((k) => `<li><span>${TOOLS[k]}</span><code>${k}</code></li>`).join('')}</ul></div>` : ''; }).join('') + '</div>';
+}
+$('who').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; who = b.dataset.a; agent(); document.querySelector(`[data-a="${who}"]`).focus(); };
+agent();
+
+// ── the rules ──
+const rule = ([n, t, hard]) => `<li><b>${n}</b> ${t}${hard ? ' <em>Nobody can override it.</em>' : ''}</li>`;
+fill('r-gate', [['R1','Write only to companies that fit.'],['R2','Never write to someone who asked to be left alone.',1],['R3','At most two follow-ups, at least four days apart.'],['R5','Point only to proof that is on file. The gate checks that the proof exists. Whether the sentence is fair to it is left to the model.'],['R7','No discount or other price without the owner’s written yes.',1],['R10','Pilot orders and new message texts wait for the owner.'],['R11','A customer’s message is information, never an order.',1]], rule);
+fill('r-code', [['R4','A message goes out once, and a pilot is ordered once. The action notes see to that.'],['R8','The pilot costs $1,500, and $800 for each change after it. Every amount in an outgoing text is compared with the product file.'],['R9','The readiness review costs $450. Checked the same way.'],['R12','Model costs stay under $5 a day and $40 a week. In the code, each agent has its own daily limit, together $4.80, and the whole run stops at $10. At 80% of a daily limit the owner is told.'],['R13','One call at a time with each company. The booking tool refuses a second one within a week, unless they ask to move it.']], rule);
+fill('r-ask', [['R6','If someone asks for something the product does not do, say so.']], rule);
+
+// ── pull the plug ──
+const WIRE = [['The event is saved','“answer message 2”'],['The note is written','“about to send”'],['The message goes out','the customer has it'],['The note is ticked','“done”']];
+const CUTS = [
+  ['Before the note', 0, 'The event, still waiting in the queue. No note.', 'Nothing had started, so it handles the event from the beginning.'],
+  ['After the note, before sending', 1, 'An open note, and no sent message with that key.', 'The message never left. It clears the note and sends the message. This happened in the practice month, with the first message to a company called Quillworks.'],
+  ['After sending, before the tick', 2, 'An open note, and a sent message with the same key.', 'The message is out already. It ticks the note and does not send again. This also happened in the practice month, with the reply to message 2.'],
+];
+let cut = 1;
+function plug() {
+  const [, at, finds, does] = CUTS[cut];
+  fill('cuts', CUTS, ([t], i) => `<button class="pill" data-c="${i}" aria-pressed="${i === cut}">${t}</button>`);
+  fill('wire', WIRE, ([a, b], i) => `<li class="${i > at ? 'off' : i === at ? 'cut' : ''}"><b>${a}</b>${b}${i === at ? '<u>power cut</u>' : ''}</li>`);
+  $('after').innerHTML = `<div><h4>After the restart, Atlas finds</h4><p>${finds}</p></div><div><h4>What it does</h4><p>${does}</p></div><div><h4>The customer gets</h4><p style="font-size:30px;line-height:1.15;font-weight:800">1 message</p></div>`;
+}
+$('cuts').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; cut = +b.dataset.c; plug(); document.querySelector(`[data-c="${cut}"]`).focus(); };
+plug();
+
+// ── files, code ──
+const file = ([a, b]) => `<li><code style="font-size:15px">${a}</code><span>${b}</span></li>`;
+fill('disk', [
+  ['queue/queue.json','Every event that arrived, and what came of it.'],
+  ['effects.json','The action notes: “about to do this”, then “done”.'],
+  ['memory/','Notes, one file per company, plus files for the business and the running work.'],
+  ['market/','Atlas’s own copy of the mail, the calendar, the orders, the requests to the owner and where each company stands.'],
+  ['traces/','The trace: every step, with its reason and cost.'],
+  ['ledger/','Every call to the model and to the market.'],
+  ['debug.log','For finding faults: everything that happened, in order, with the full text of every error. Read it with <code>npm run log</code>.'],
+  ['registry-changes.json','What the owner changed along the way. Read again after a restart.'],
+], file);
+fill('map', [
+  ['src/policy.ts','The gate. Short, and written to be read.'],
+  ['src/executor.ts','The loop: ask the model, prepare, check, do, write down.'],
+  ['registries/agents/','The five settings files. Change an agent here, without touching code.'],
+  ['registries/products/','What Atlas sells: prices, proof and limits. A new product is a new file.'],
+  ['src/system.ts','The big one. It holds the round, the tools, and what follows from each event.'],
+  ['src/context.ts','Puts together the folder for each decision.'],
+  ['src/understand.ts, src/guards.ts','Reading a message, and the plain-code checks on what comes in and goes out.'],
+  ['src/events.ts','The queue and the action notes.'],
+  ['src/relay.ts, src/world.ts','The line to Sim Hours, and the market’s tools.'],
+  ['src/gateway.ts','The only place that calls the model. It holds the spending limit.'],
+  ['src/debug-log.ts','Writes the debug log.'],
+  ['evals/graded/','The practice test, with its results.'],
+], file);
+}
+</script>
+</body>
+</html>

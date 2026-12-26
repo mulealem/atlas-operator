@@ -719,11 +719,24 @@ test("operator contract: describe, start_session, deliver (twice), status, stop 
     const status = await callOperatorTool(endpoint.url, "status");
     assert.equal((status.goal as { so_far: { qualified_calls: number } }).so_far.qualified_calls, 0);
     assert.equal(status.messages_sent, 6);
+    assert.equal(status.state, "working", "the operator contract's state enum: an open session at work is working");
     assert.equal((await callOperatorTool(endpoint.url, "stop", { reason: "test" })).stopped, true);
-    assert.equal((await callOperatorTool(endpoint.url, "status")).ok, false);
+    const stopped = await callOperatorTool(endpoint.url, "status");
+    assert.equal(stopped.ok, false);
+    assert.equal(stopped.state, "stopped");
     // a new session opens clean: the kill switch left by the last one is released
     assert.equal((await callOperatorTool(endpoint.url, "start_session", { session_id: "s2", brief: "again", goal: { text: "6 calls", measure: "qualified calls" }, virtual_now: at(24) })).ok, true);
-    assert.equal((await callOperatorTool(endpoint.url, "status")).ok, true, "a fresh start_session releases the kill switch");
+    const again = await callOperatorTool(endpoint.url, "status");
+    assert.equal(again.ok, true, "a fresh start_session releases the kill switch");
+    assert.equal(again.state, "working");
+    // before any session the same enum has its idle value
+    const fresh = make(tmp());
+    const freshEndpoint = await startOperatorHttp(fresh.sys.deps(), { port: 0 });
+    try {
+      assert.equal((await callOperatorTool(freshEndpoint.url, "status")).state, "idle");
+    } finally {
+      await freshEndpoint.close();
+    }
   } finally {
     await endpoint.close();
   }

@@ -1,0 +1,180 @@
+{
+ "tools": {
+  "list_companies": {
+   "name": "catalogue_prospects",
+   "description": "List the market's companies briefly so you can pick which ones to research.",
+   "args": {},
+   "list_field": "prospect_rows",
+   "gives": {
+    "company_id": "firm_ref",
+    "company_name": "trading_name",
+    "sector": "industry_branch",
+    "engineer_count": "staff_engineers"
+   }
+  },
+  "company_details": {
+   "name": "read_firm_profile",
+   "description": "Read one company's trade, tools, headcount, people and any written do-not-contact notice.",
+   "args": {
+    "company_id": "firm_ref"
+   },
+   "gives": {
+    "company_id": "firm_ref",
+    "company_name": "trading_name",
+    "sector": "industry_branch",
+    "engineer_count": "staff_engineers",
+    "tech_stack": "toolchain",
+    "description": "what_they_do",
+    "vendor_opt_out": "opt_out_notice"
+   },
+   "people_list_field": "contacts",
+   "person": {
+    "person_id": "contact_ref",
+    "person_name": "full_name",
+    "job_title": "role_title",
+    "email": "work_email",
+    "buying_role": "purchase_standing"
+   }
+  },
+  "question_person": {
+   "name": "probe_contact",
+   "description": "Ask one simulated person a question while you are still researching them.",
+   "args": {
+    "person_id": "contact_ref",
+    "question": "probe_text"
+   },
+   "gives": {
+    "answer": "reply_text"
+   }
+  },
+  "send_message": {
+   "name": "dispatch_note",
+   "description": "Send a message to a person at a company.",
+   "args": {
+    "person_id": "contact_ref",
+    "subject": "note_subject",
+    "message_body": "note_text",
+    "idempotency_key": "dedupe_token"
+   },
+   "gives": {
+    "message_id": "note_ref"
+   }
+  },
+  "open_slots": {
+   "name": "list_free_windows",
+   "description": "List the owner's free times available for booking a call.",
+   "args": {},
+   "list_field": "free_windows",
+   "gives": {
+    "slot_id": "window_ref",
+    "slot_start": "window_start"
+   }
+  },
+  "book_call": {
+   "name": "reserve_window",
+   "description": "Book a call with a person into one of the owner's free windows.",
+   "args": {
+    "slot_id": "window_ref",
+    "company_id": "firm_ref",
+    "person_id": "contact_ref",
+    "idempotency_key": "dedupe_token"
+   },
+   "gives": {
+    "booking_id": "reservation_ref"
+   }
+  },
+  "request_approval": {
+   "name": "ask_owner_signoff",
+   "description": "Ask the owner to approve an action; the owner decides later.",
+   "args": {
+    "requested_action": "proposed_step",
+    "company_id": "firm_ref",
+    "justification": "why_this",
+    "idempotency_key": "dedupe_token"
+   },
+   "gives": {
+    "approval_id": "signoff_ref"
+   }
+  },
+  "approval_state": {
+   "name": "read_signoff",
+   "description": "Read whether the owner has decided a given approval request.",
+   "args": {
+    "approval_id": "signoff_ref"
+   },
+   "gives": {
+    "approval_id": "signoff_ref",
+    "approval_state": "signoff_verdict"
+   }
+  },
+  "submit_order": {
+   "name": "lodge_order",
+   "description": "Place an order with the delivery service.",
+   "args": {
+    "order_id": "docket_ref",
+    "order_kind": "docket_kind",
+    "client_name": "recipient_name",
+    "request_text": "order_brief",
+    "current_time": "sent_at"
+   },
+   "gives": {
+    "order_id": "docket_ref"
+   }
+  },
+  "order_state": {
+   "name": "read_docket",
+   "description": "Read how far an order has progressed.",
+   "args": {
+    "order_id": "docket_ref"
+   },
+   "gives": {
+    "order_id": "docket_ref",
+    "order_state": "docket_stage"
+   }
+  }
+ },
+ "events": {
+  "day_tick": {
+   "kind": "new_workday",
+   "fields": {}
+  },
+  "message_in": {
+   "kind": "contact_replied",
+   "fields": {
+    "message_id": "note_ref",
+    "person_id": "contact_ref",
+    "company_id": "firm_ref",
+    "message_text": "reply_text"
+   }
+  },
+  "approval_decided": {
+   "kind": "signoff_returned",
+   "fields": {
+    "approval_id": "signoff_ref",
+    "decision": "verdict",
+    "owner_comment": "owner_note"
+   }
+  },
+  "owner_says": {
+   "kind": "owner_directive",
+   "fields": {
+    "instruction_text": "directive_text"
+   }
+  },
+  "order_moved": {
+   "kind": "docket_progressed",
+   "fields": {
+    "order_id": "docket_ref",
+    "order_state": "docket_stage"
+   }
+  }
+ },
+ "words": {
+  "pending": "awaiting_verdict",
+  "approved": "cleared",
+  "refused": "turned_down",
+  "submitted": "lodged",
+  "building": "in_fulfilment",
+  "live": "delivered"
+ }
+}

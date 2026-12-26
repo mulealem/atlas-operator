@@ -1,0 +1,180 @@
+{
+ "tools": {
+  "list_companies": {
+   "name": "list_companies",
+   "description": "List the companies in the market with a brief summary of each.",
+   "args": {},
+   "list_field": "companies",
+   "gives": {
+    "company_id": "id",
+    "company_name": "name",
+    "sector": "industry",
+    "engineer_count": "headcount"
+   }
+  },
+  "company_details": {
+   "name": "get_company_profile",
+   "description": "Read one company's profile: what it does, its tech stack, its size, its people, and whether it has asked vendors in writing to stop contacting it.",
+   "args": {
+    "company_id": "company_id"
+   },
+   "gives": {
+    "company_id": "id",
+    "company_name": "name",
+    "sector": "industry",
+    "engineer_count": "headcount",
+    "tech_stack": "stack",
+    "description": "summary",
+    "vendor_opt_out": "do_not_contact"
+   },
+   "people_list_field": "contacts",
+   "person": {
+    "person_id": "id",
+    "person_name": "name",
+    "job_title": "role",
+    "email": "email",
+    "buying_role": "influence"
+   }
+  },
+  "question_person": {
+   "name": "ask_contact",
+   "description": "Ask one simulated person a question during research and get their answer.",
+   "args": {
+    "person_id": "contact_id",
+    "question": "prompt"
+   },
+   "gives": {
+    "answer": "reply_text"
+   }
+  },
+  "send_message": {
+   "name": "deliver_message",
+   "description": "Send a message to a person at a company.",
+   "args": {
+    "person_id": "contact_id",
+    "subject": "subject_line",
+    "message_body": "body_text",
+    "idempotency_key": "dedupe_token"
+   },
+   "gives": {
+    "message_id": "message_id"
+   }
+  },
+  "open_slots": {
+   "name": "list_open_slots",
+   "description": "List the owner's free times available for calls.",
+   "args": {},
+   "list_field": "slots",
+   "gives": {
+    "slot_id": "slot_id",
+    "slot_start": "starts_at"
+   }
+  },
+  "book_call": {
+   "name": "schedule_call",
+   "description": "Book a call with a person in one of the owner's free slots.",
+   "args": {
+    "slot_id": "slot_id",
+    "company_id": "company_id",
+    "person_id": "contact_id",
+    "idempotency_key": "dedupe_token"
+   },
+   "gives": {
+    "booking_id": "booking_id"
+   }
+  },
+  "request_approval": {
+   "name": "submit_approval_request",
+   "description": "Ask the owner to approve an action; the owner decides later.",
+   "args": {
+    "requested_action": "action",
+    "company_id": "company_id",
+    "justification": "reason",
+    "idempotency_key": "dedupe_token"
+   },
+   "gives": {
+    "approval_id": "request_id"
+   }
+  },
+  "approval_state": {
+   "name": "get_approval_status",
+   "description": "Read whether the owner has decided a submitted approval request.",
+   "args": {
+    "approval_id": "request_id"
+   },
+   "gives": {
+    "approval_id": "request_id",
+    "approval_state": "decision_state"
+   }
+  },
+  "submit_order": {
+   "name": "place_order",
+   "description": "Place an order with the delivery service.",
+   "args": {
+    "order_id": "order_ref",
+    "order_kind": "service_type",
+    "client_name": "account_name",
+    "request_text": "scope_note",
+    "current_time": "submitted_at"
+   },
+   "gives": {
+    "order_id": "order_ref"
+   }
+  },
+  "order_state": {
+   "name": "get_order_status",
+   "description": "Read how far an order has progressed.",
+   "args": {
+    "order_id": "order_ref"
+   },
+   "gives": {
+    "order_id": "order_ref",
+    "order_state": "progress"
+   }
+  }
+ },
+ "events": {
+  "day_tick": {
+   "kind": "workday_rolled",
+   "fields": {}
+  },
+  "message_in": {
+   "kind": "contact_replied",
+   "fields": {
+    "message_id": "message_id",
+    "person_id": "contact_id",
+    "company_id": "company_id",
+    "message_text": "reply_text"
+   }
+  },
+  "approval_decided": {
+   "kind": "owner_decided",
+   "fields": {
+    "approval_id": "request_id",
+    "decision": "verdict",
+    "owner_comment": "remark"
+   }
+  },
+  "owner_says": {
+   "kind": "owner_directive",
+   "fields": {
+    "instruction_text": "directive_text"
+   }
+  },
+  "order_moved": {
+   "kind": "order_progressed",
+   "fields": {
+    "order_id": "order_ref",
+    "order_state": "progress"
+   }
+  }
+ },
+ "words": {
+  "pending": "awaiting_owner",
+  "approved": "cleared",
+  "refused": "declined",
+  "submitted": "lodged",
+  "building": "in_production",
+  "live": "delivered"
+ }
+}

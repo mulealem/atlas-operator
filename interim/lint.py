@@ -12,7 +12,10 @@ import os, re, sys, glob, json, yaml
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 WORLD_DIR = os.path.join(HERE, "world")
-CAT = json.load(open("/root/trp/interim/plays/src/catalog.json"))
+CATALOG = os.environ.get("SIMHOURS_CATALOG", "/root/trp/interim/plays/src/catalog.json")
+if not os.path.exists(CATALOG):
+    sys.exit("not checked: this needs Sim Hours' unit catalogue, which is not part of this repository. Set SIMHOURS_CATALOG to its catalog.json.")
+CAT = json.load(open(CATALOG))
 
 SLUG = re.compile(r"^[a-z0-9][a-z0-9._-]{0,99}$")
 FACT = re.compile(r"^f-[0-9]{3}$")

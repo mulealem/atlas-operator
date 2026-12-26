@@ -22,11 +22,11 @@ offer:
 claims:
   - id: RA-1
     text: The checklist is concrete — 12 scored items with pass/partial/fail and a fix-first list.
-    evidence: /root/trp_week_3/products/readiness-audit/checklist.md
+    evidence: products/readiness-audit/checklist.md
     measured: 2026-12-23
   - id: RA-2
     text: The scoring is reproducible — the same inputs score the same; the scorer and its tests are in this repository.
-    evidence: /root/trp_week_3/products/readiness-audit/scorer.test.mjs
+    evidence: products/readiness-audit/scorer.test.mjs
     measured: 2026-12-23
 limits:
   - "Advice only: the audit changes nothing in the client's systems."

@@ -1,0 +1,180 @@
+{
+ "tools": {
+  "list_companies": {
+   "name": "mkt_index",
+   "description": "Lists the companies in the market in brief.",
+   "args": {},
+   "list_field": "rows",
+   "gives": {
+    "company_id": "firm_ref",
+    "company_name": "firm_label",
+    "sector": "trade",
+    "engineer_count": "headcount_eng"
+   }
+  },
+  "company_details": {
+   "name": "mkt_firm",
+   "description": "Reads one company: what it does, its stack, its size, its people and whether it has opted out of vendor contact.",
+   "args": {
+    "company_id": "firm_ref"
+   },
+   "gives": {
+    "company_id": "firm_ref",
+    "company_name": "firm_label",
+    "sector": "trade",
+    "engineer_count": "headcount_eng",
+    "tech_stack": "stack",
+    "description": "profile",
+    "vendor_opt_out": "contact_barred"
+   },
+   "people_list_field": "crew",
+   "person": {
+    "person_id": "human_ref",
+    "person_name": "human_label",
+    "job_title": "role_title",
+    "email": "mailbox",
+    "buying_role": "buy_stance"
+   }
+  },
+  "question_person": {
+   "name": "mkt_ask",
+   "description": "Asks one simulated person a research question.",
+   "args": {
+    "person_id": "human_ref",
+    "question": "prompt_text"
+   },
+   "gives": {
+    "answer": "reply_text"
+   }
+  },
+  "send_message": {
+   "name": "mkt_write",
+   "description": "Sends a message to a person.",
+   "args": {
+    "person_id": "human_ref",
+    "subject": "line_subject",
+    "message_body": "body_text",
+    "idempotency_key": "dedupe_tag"
+   },
+   "gives": {
+    "message_id": "msg_ref"
+   }
+  },
+  "open_slots": {
+   "name": "cal_gaps",
+   "description": "Lists the owner's free times for calls.",
+   "args": {},
+   "list_field": "gaps",
+   "gives": {
+    "slot_id": "gap_ref",
+    "slot_start": "gap_from"
+   }
+  },
+  "book_call": {
+   "name": "cal_hold",
+   "description": "Books a call with a person in a free slot.",
+   "args": {
+    "slot_id": "gap_ref",
+    "company_id": "firm_ref",
+    "person_id": "human_ref",
+    "idempotency_key": "dedupe_tag"
+   },
+   "gives": {
+    "booking_id": "hold_ref"
+   }
+  },
+  "request_approval": {
+   "name": "ask_boss",
+   "description": "Asks the owner to approve an action; the owner decides later.",
+   "args": {
+    "requested_action": "proposed_deed",
+    "company_id": "firm_ref",
+    "justification": "why_text",
+    "idempotency_key": "dedupe_tag"
+   },
+   "gives": {
+    "approval_id": "ask_ref"
+   }
+  },
+  "approval_state": {
+   "name": "ask_look",
+   "description": "Reads whether the owner has decided a request.",
+   "args": {
+    "approval_id": "ask_ref"
+   },
+   "gives": {
+    "approval_id": "ask_ref",
+    "approval_state": "ask_state"
+   }
+  },
+  "submit_order": {
+   "name": "dep_place",
+   "description": "Places an order with the delivery service.",
+   "args": {
+    "order_id": "dep_ref",
+    "order_kind": "dep_kind",
+    "client_name": "buyer_label",
+    "request_text": "brief_text",
+    "current_time": "now_at"
+   },
+   "gives": {
+    "order_id": "dep_ref"
+   }
+  },
+  "order_state": {
+   "name": "dep_look",
+   "description": "Reads how far an order is.",
+   "args": {
+    "order_id": "dep_ref"
+   },
+   "gives": {
+    "order_id": "dep_ref",
+    "order_state": "dep_state"
+   }
+  }
+ },
+ "events": {
+  "day_tick": {
+   "kind": "day_opened",
+   "fields": {}
+  },
+  "message_in": {
+   "kind": "reply_landed",
+   "fields": {
+    "message_id": "msg_ref",
+    "person_id": "human_ref",
+    "company_id": "firm_ref",
+    "message_text": "reply_text"
+   }
+  },
+  "approval_decided": {
+   "kind": "ask_settled",
+   "fields": {
+    "approval_id": "ask_ref",
+    "decision": "verdict",
+    "owner_comment": "boss_note"
+   }
+  },
+  "owner_says": {
+   "kind": "boss_briefed",
+   "fields": {
+    "instruction_text": "directive_text"
+   }
+  },
+  "order_moved": {
+   "kind": "dep_shifted",
+   "fields": {
+    "order_id": "dep_ref",
+    "order_state": "dep_state"
+   }
+  }
+ },
+ "words": {
+  "pending": "open",
+  "approved": "cleared",
+  "refused": "denied",
+  "submitted": "lodged",
+  "building": "in_make",
+  "live": "running"
+ }
+}

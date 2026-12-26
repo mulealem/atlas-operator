@@ -9,6 +9,7 @@ import url from "node:url";
 import { OperatorSystem } from "../dist/src/system.js";
 import { Gateway, GatewayClient, ScriptedClient } from "../dist/src/gateway.js";
 import { startOperatorHttp } from "../dist/src/operator.js";
+import { hideSecret, openDebugLog, withModelLog } from "../dist/src/debug-log.js";
 
 const repo = path.resolve(path.dirname(url.fileURLToPath(import.meta.url)), "..");
 const port = Number(process.argv[process.argv.indexOf("--port") + 1] ?? 4321);
@@ -24,12 +25,14 @@ if (!key) {
   }
 }
 
+hideSecret(key);
+openDebugLog(path.join(home, "debug.log")); // npm run log
 const model = key
   ? new GatewayClient(new Gateway({ apiKey: key, ledgerDir: path.join(home, "ledger"), budgetUsd: Number(process.env.BUDGET_USD ?? 5), spendPerDayUsd: 5, killFile: path.join(home, "KILL") }))
   : new ScriptedClient(() => '{"action":null,"say":"(scripted dry run: no model key configured)"}');
 if (!key) console.error("no DEEPSEEK_API_KEY found — running the scripted dry-run model");
 
-const sys = new OperatorSystem({ homeDir: home, repoDir: repo, tracesDir: path.join(home, "traces"), model });
+const sys = new OperatorSystem({ homeDir: home, repoDir: repo, tracesDir: path.join(home, "traces"), model: withModelLog(model) });
 const endpoint = await startOperatorHttp(sys.deps(), { port });
 console.log(`atlas operator endpoint: ${endpoint.url}`);
 console.log(`state home: ${home}`);

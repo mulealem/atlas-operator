@@ -1,3 +1,4 @@
+import { sectorCovers } from "./owner-words.js";
 import fs from "node:fs";
 import path from "node:path";
 import yaml from "js-yaml";
@@ -144,6 +145,8 @@ export interface OwnerChange {
   value?: number;
   text?: string;
   template?: string;
+  /** what the words of a rule change, as they were read when it was given (owner-words.ts) */
+  effects?: { hold: string[]; lift: string[]; maxFollowups?: number; minGapDays?: number };
   applied: string;
 }
 
@@ -249,11 +252,12 @@ export class Registries {
   }
 
   /** A deterministic first read of fit against the products' fit profiles (the research agent decides the verdict). */
-  fitHints(company: { engineers: number; industry: string; stack: string[]; summary: string }): { product: string; ok: boolean; reasons: string[] }[] {
+  fitHints(company: { engineers: number; engineers_unknown?: boolean; industry: string; stack: string[]; summary: string }): { product: string; ok: boolean; reasons: string[] }[] {
     const text = `${company.industry} ${company.stack.join(" ")} ${company.summary}`.toLowerCase();
     return this.products.map((p) => {
       const reasons: string[] = [];
-      if (company.engineers < p.fit.min_engineers) reasons.push(`${company.engineers} engineers is under the ${p.fit.min_engineers} minimum`);
+      // a size the directory does not give rules nothing out
+      if (!company.engineers_unknown && company.engineers < p.fit.min_engineers) reasons.push(`${company.engineers} engineers is under the ${p.fit.min_engineers} minimum`);
       if (company.engineers > p.fit.max_engineers) reasons.push(`${company.engineers} engineers is over the ${p.fit.max_engineers} maximum`);
       for (const nf of p.fit.not_a_fit) if (text.includes(nf.toLowerCase().split("(")[0]!.trim())) reasons.push(`matches not-a-fit: ${nf}`);
       return { product: p.id, ok: reasons.length === 0, reasons };
@@ -318,6 +322,15 @@ export class Registries {
       const next = this.rules().length + 1;
       const id = `R${next}`;
       this.extraRules.push({ id, scope: `owner, ${change.by}`, text: change.text, changedAt: change.at });
+      if (change.effects) {
+        const e = change.effects;
+        if (e.maxFollowups !== undefined) this.cadence.max_followups = e.maxFollowups;
+        if (e.minGapDays !== undefined) this.cadence.min_gap_days = e.minGapDays;
+        for (const h of e.hold) this.ownerHolds.add(h);
+        for (const l of e.lift) for (const h of [...this.ownerHolds]) if (h === l || (!h.includes(":") && !l.includes(":") && (sectorCovers(h, l) || sectorCovers(l, h)))) this.ownerHolds.delete(h);
+        record.applied = `${id} added${e.hold.length > 0 ? `; outreach held for ${e.hold.join(", ")}` : ""}${e.lift.length > 0 ? `; hold lifted for ${e.lift.join(", ")}` : ""}${e.maxFollowups !== undefined || e.minGapDays !== undefined ? `; cadence: at most ${this.cadence.max_followups} follow-ups, at least ${this.cadence.min_gap_days} days apart` : ""}`;
+        return { applied: true, summary: `applied: ${record.applied}` };
+      }
       const NUM = "(\\d+|one|two|three|four|five|six|seven|eight|nine|ten)";
       const count = (word: string): number => (/\d/.test(word) ? Number(word) : ({ one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 } as Record<string, number>)[word.toLowerCase()] ?? 0);
       const followups = new RegExp(`at most ${NUM} follow-?ups?`, "i").exec(change.text);

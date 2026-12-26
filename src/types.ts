@@ -33,6 +33,8 @@ export interface Company {
   name: string;
   industry: string;
   engineers: number;
+  /** the directory gives no team size: the 0 above then says nothing about the company */
+  engineers_unknown?: boolean;
   stack: string[];
   summary: string;
   need?: string;

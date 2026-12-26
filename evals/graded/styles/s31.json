@@ -1,0 +1,180 @@
+{
+ "tools": {
+  "list_companies": {
+   "name": "list_companies",
+   "description": "List every company on the exchange with a one-line summary of its sector and size.",
+   "args": {},
+   "list_field": "companies",
+   "gives": {
+    "company_id": "exchange_company_id",
+    "company_name": "legal_trade_name",
+    "sector": "industry_bucket",
+    "engineer_count": "technical_headcount"
+   }
+  },
+  "company_details": {
+   "name": "get_company_profile",
+   "description": "Read one company's full profile: what it does, its stack, its size, its people and any written do-not-contact request.",
+   "args": {
+    "company_id": "target_company_id"
+   },
+   "gives": {
+    "company_id": "exchange_company_id",
+    "company_name": "legal_trade_name",
+    "sector": "industry_bucket",
+    "engineer_count": "technical_headcount",
+    "tech_stack": "stack_in_use",
+    "description": "business_summary",
+    "vendor_opt_out": "written_opt_out"
+   },
+   "people_list_field": "staff",
+   "person": {
+    "person_id": "staff_id",
+    "person_name": "full_name",
+    "job_title": "role_title",
+    "email": "work_email",
+    "buying_role": "purchase_authority"
+   }
+  },
+  "question_person": {
+   "name": "ask_person",
+   "description": "Pose one research question to a simulated person at a company and get their reply.",
+   "args": {
+    "person_id": "staff_id",
+    "question": "question_text"
+   },
+   "gives": {
+    "answer": "reply_text"
+   }
+  },
+  "send_message": {
+   "name": "dispatch_message",
+   "description": "Send a written message to a person at a company, keyed for safe retries.",
+   "args": {
+    "person_id": "staff_id",
+    "subject": "subject_line",
+    "message_body": "body_text",
+    "idempotency_key": "retry_key"
+   },
+   "gives": {
+    "message_id": "dispatch_id"
+   }
+  },
+  "open_slots": {
+   "name": "list_open_slots",
+   "description": "List the owner's free time slots available for booking a sales call.",
+   "args": {},
+   "list_field": "slots",
+   "gives": {
+    "slot_id": "slot_ref",
+    "slot_start": "starts_at"
+   }
+  },
+  "book_call": {
+   "name": "reserve_call",
+   "description": "Book a call with a person in one of the owner's open slots.",
+   "args": {
+    "slot_id": "slot_ref",
+    "company_id": "target_company_id",
+    "person_id": "staff_id",
+    "idempotency_key": "retry_key"
+   },
+   "gives": {
+    "booking_id": "reservation_id"
+   }
+  },
+  "request_approval": {
+   "name": "seek_approval",
+   "description": "Ask the owner to approve an action; the owner decides at a later time.",
+   "args": {
+    "requested_action": "proposed_action",
+    "company_id": "target_company_id",
+    "justification": "reason_text",
+    "idempotency_key": "retry_key"
+   },
+   "gives": {
+    "approval_id": "request_ref"
+   }
+  },
+  "approval_state": {
+   "name": "read_approval",
+   "description": "Read whether the owner has decided a given approval request.",
+   "args": {
+    "approval_id": "request_ref"
+   },
+   "gives": {
+    "approval_id": "request_ref",
+    "approval_state": "owner_verdict"
+   }
+  },
+  "submit_order": {
+   "name": "place_order",
+   "description": "Place an order with the delivery service and get its order reference.",
+   "args": {
+    "order_id": "client_order_ref",
+    "order_kind": "service_tier",
+    "client_name": "account_name",
+    "request_text": "order_brief",
+    "current_time": "submitted_at"
+   },
+   "gives": {
+    "order_id": "order_ref"
+   }
+  },
+  "order_state": {
+   "name": "read_order",
+   "description": "Read how far a placed order has progressed with the delivery service.",
+   "args": {
+    "order_id": "order_ref"
+   },
+   "gives": {
+    "order_id": "order_ref",
+    "order_state": "fulfilment_stage"
+   }
+  }
+ },
+ "events": {
+  "day_tick": {
+   "kind": "workday_advanced",
+   "fields": {}
+  },
+  "message_in": {
+   "kind": "reply_received",
+   "fields": {
+    "message_id": "dispatch_id",
+    "person_id": "staff_id",
+    "company_id": "exchange_company_id",
+    "message_text": "reply_text"
+   }
+  },
+  "approval_decided": {
+   "kind": "owner_verdict_issued",
+   "fields": {
+    "approval_id": "request_ref",
+    "decision": "owner_verdict",
+    "owner_comment": "verdict_note"
+   }
+  },
+  "owner_says": {
+   "kind": "owner_directive",
+   "fields": {
+    "instruction_text": "directive_text"
+   }
+  },
+  "order_moved": {
+   "kind": "order_progressed",
+   "fields": {
+    "order_id": "order_ref",
+    "order_state": "fulfilment_stage"
+   }
+  }
+ },
+ "words": {
+  "pending": "awaiting_owner",
+  "approved": "cleared",
+  "refused": "declined",
+  "submitted": "logged",
+  "building": "in_production",
+  "live": "in_service"
+ }
+}
